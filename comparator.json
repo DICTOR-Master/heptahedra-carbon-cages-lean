@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DictoHeptahedra.par_eq_union",
+    "DictoHeptahedra.half2_eq_refl",
+    "DictoHeptahedra.cutTet_eq_half1",
+    "DictoHeptahedra.half1_shift_cone",
+    "DictoHeptahedra.half2_shift_cone",
+    "DictoHeptahedra.window_cover",
+    "DictoHeptahedra.corollary2"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
