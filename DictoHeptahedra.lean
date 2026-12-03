@@ -5,3 +5,11 @@ public import DictoHeptahedra.Corollary
 public import DictoHeptahedra.Shells
 public import DictoHeptahedra.Tiling
 public import DictoHeptahedra.Skins
+public import DictoHeptahedra.ZPhi
+public import DictoHeptahedra.BuildData
+public import DictoHeptahedra.Builds
+public import DictoHeptahedra.GPGraphs
+public import DictoHeptahedra.IsoDefs
+public import DictoHeptahedra.Glue
+public import DictoHeptahedra.IsoData
+public import DictoHeptahedra.Iso
