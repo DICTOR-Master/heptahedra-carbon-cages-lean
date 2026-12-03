@@ -116,4 +116,203 @@ theorem corollary2 (O X₁ X₂ X₃ : V)
 
 end Topology
 
+/-! ## Theorem 8 (skins have the networks of Goldberg cages): the cone part and the walls
+
+Cone coordinates: `coordMap o a b c x = o + x₀ a + x₁ b + x₂ c` with the steps `a, b, c = (2/3)(Xᵢ - O)`. The piece at
+`n ∈ ℤ³` is the half `∑ tᵢ ≤ 3/2` (`t = x - n`) of the unit cell at `n`, the window piece the other half (`coordMap_piece`,
+`coordMap_window`: the translates of `half1`, `half2`). A contact of positive area is three points not on a line in the
+intersection (`areaContact`); for these convex pieces and faces this is overlap in positive area. -/
+
+/-- A set has positive area (in the sense used here) when it contains three points not on a line. -/
+def areaSet (S : Set V) : Prop :=
+  ∃ p ∈ S, ∃ q ∈ S, ∃ r ∈ S, LinearIndependent ℝ ![q - p, r - p]
+
+/-- Two sets have a contact of positive area when their intersection contains three points not on a line. -/
+def areaContact (A B : Set V) : Prop := areaSet (A ∩ B)
+
+/-- Two sets have a contact of positive length when their intersection contains two different points. -/
+def lineContact (A B : Set V) : Prop := ∃ p ∈ A ∩ B, ∃ q ∈ A ∩ B, p ≠ q
+
+/-- Cone coordinates. -/
+abbrev Pt3 := Fin 3 → ℝ
+
+/-- Lattice indices. -/
+abbrev Z3 := Fin 3 → ℤ
+
+/-- The unit cell at `n`. -/
+def cell (n : Z3) : Set Pt3 :=
+  {x | ((n 0 : ℝ) ≤ x 0 ∧ x 0 ≤ n 0 + 1) ∧ ((n 1 : ℝ) ≤ x 1 ∧ x 1 ≤ n 1 + 1) ∧
+    ((n 2 : ℝ) ≤ x 2 ∧ x 2 ≤ n 2 + 1)}
+
+/-- The sum of the coordinates of `x` measured from the corner `n`. -/
+def tsum (n : Z3) (x : Pt3) : ℝ := (x 0 - n 0) + (x 1 - n 1) + (x 2 - n 2)
+
+/-- The piece at `n`: the half `∑ tᵢ ≤ 3/2` of the cell (a heptahedron: three pentagons on the planes `sᵢ = nᵢ`, three
+triangles on `sᵢ = nᵢ + 1`, one hexagon). -/
+def piece (n : Z3) : Set Pt3 := {x | x ∈ cell n ∧ tsum n x ≤ 3 / 2}
+
+/-- The window piece at `m`: the other half `∑ tᵢ ≥ 3/2` (three pentagons on `sᵢ = mᵢ + 1`, three triangles on `sᵢ = mᵢ`). -/
+def window (m : Z3) : Set Pt3 := {x | x ∈ cell m ∧ 3 / 2 ≤ tsum m x}
+
+/-- The pentagon face of the piece at `n` on the plane `s_k = n_k`. -/
+def pentPiece (n : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ piece n ∧ x k = n k}
+
+/-- The pentagon face of the window piece at `m` on the plane `s_k = m_k + 1`. -/
+def pentWindow (m : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ window m ∧ x k = m k + 1}
+
+/-- The triangle face of the window piece at `m` on the plane `s_k = m_k`. -/
+def triWindow (m : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ window m ∧ x k = m k}
+
+/-- The unit lattice vector `e_k`. -/
+def eIdx (k : Fin 3) : Z3 := fun l => if l = k then 1 else 0
+
+/-- Indices with no negative entry (the pieces of the build). -/
+def nonneg (n : Z3) : Prop := 0 ≤ n 0 ∧ 0 ≤ n 1 ∧ 0 ≤ n 2
+
+/-- The shell number `n₀ + n₁ + n₂`. -/
+def isum (n : Z3) : ℤ := n 0 + n 1 + n 2
+
+/-- The plane `s₀ + s₁ + s₂ = c` (the outer face of the cone's tetrahedron scaled by `2c/3`). -/
+def level (c : ℝ) : Set Pt3 := {x | x 0 + x 1 + x 2 = c}
+
+/-- The up triangle at `n`: corners `n + e₀, n + e₁, n + e₂`. -/
+def upTri (n : Z3) : Set Pt3 :=
+  {x | ((n 0 : ℝ) ≤ x 0 ∧ (n 1 : ℝ) ≤ x 1 ∧ (n 2 : ℝ) ≤ x 2) ∧ tsum n x = 1}
+
+/-- The down triangle at `m`: corners `m + e₀ + e₁, m + e₀ + e₂, m + e₁ + e₂`. -/
+def downTri (m : Z3) : Set Pt3 :=
+  {x | (x 0 ≤ m 0 + 1 ∧ x 1 ≤ m 1 + 1 ∧ x 2 ≤ m 2 + 1) ∧ tsum m x = 2}
+
+/-- Members of a skin: `Sum.inl n` is the piece at `n`, `Sum.inr m` the window piece at `m`. -/
+abbrev Tile := Z3 ⊕ Z3
+
+/-- The solid of a member. -/
+def solid (X : Tile) : Set Pt3 := Sum.elim piece window X
+
+/-- The section of a member by the plane `∑ sᵢ = d + 1`: up triangle or down triangle. -/
+def sect (X : Tile) : Set Pt3 := Sum.elim upTri downTri X
+
+/-- The pentagon faces of a member. -/
+def pent (X : Tile) (k : Fin 3) : Set Pt3 := Sum.elim (fun n => pentPiece n k) (fun m => pentWindow m k) X
+
+/-- Membership of skin `d`: pieces of shell `d` and the window pieces that come in with it (shell number `d - 1`). -/
+def inSkin (d : ℕ) (X : Tile) : Prop := Sum.elim (fun n => nonneg n ∧ isum n = d) (fun m => nonneg m ∧ isum m + 1 = d) X
+
+/-- The pentagon contact between two members. -/
+def pentContact (X Y : Tile) : Prop := ∃ k l, areaContact (pent X k) (pent Y l)
+
+/-- The point of the cone with coordinates `x` (steps `a, b, c` from `o`). -/
+def coordMap (o a b c : V) (x : Pt3) : V := o + x 0 • a + x 1 • b + x 2 • c
+
+/-- **Contacts of positive area are kept by the affine coordinate map**, so they can be read in unit cubes. -/
+theorem areaContact_image_iff (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
+    (A B : Set Pt3) : areaContact (coordMap o a b c '' A) (coordMap o a b c '' B) ↔ areaContact A B := by
+  sorry
+
+/-- The piece at `n` is the first half of the parallelepiped (`half1`, the cut tetrahedron) moved by the lattice vector `n`. -/
+theorem coordMap_piece (o a b c : V) (n : Z3) :
+    coordMap o a b c '' piece n = tshift (latv a b c (n 0) (n 1) (n 2)) (half1 o a b c) := by
+  sorry
+
+/-- The window piece at `m` is the second half of the parallelepiped (`half2`) moved by the lattice vector `m`. -/
+theorem coordMap_window (o a b c : V) (m : Z3) :
+    coordMap o a b c '' window m = tshift (latv a b c (m 0) (m 1) (m 2)) (half2 o a b c) := by
+  sorry
+
+/-- **Unit-cube contact lemma (pentagons).** In the lattice tiling by pieces and window pieces, a pentagon face of the piece
+at `n` and a pentagon face of the window piece at `m` overlap in positive area exactly when `m = n - e_k` for some `k`. -/
+theorem pent_contact_iff (n m : Z3) :
+    (∃ k l, areaContact (pentPiece n k) (pentWindow m l)) ↔ ∃ k, m = n - eIdx k := by
+  sorry
+
+/-- Two different pieces of the tiling never have overlapping pentagon faces. -/
+theorem pent_piece_piece {n n' : Z3} {k l : Fin 3} (hc : areaContact (pentPiece n k) (pentPiece n' l)) : n = n' := by
+  sorry
+
+/-- Two different window pieces of the tiling never have overlapping pentagon faces. -/
+theorem pent_window_window {m m' : Z3} {k l : Fin 3} (hc : areaContact (pentWindow m k) (pentWindow m' l)) :
+    m = m' := by
+  sorry
+
+/-- The whole contact of the piece at `n` and the window piece at `n - e_k` lies in their pentagon faces on `s_k = n_k`. -/
+theorem contact_in_pentagons (n : Z3) (k : Fin 3) :
+    piece n ∩ window (n - eIdx k) ⊆ pentPiece n k ∩ pentWindow (n - eIdx k) k := by
+  sorry
+
+/-- **The overlap is a hexagon**: the pentagon of the piece at `n` on `s_k = n_k` and the pentagon of the window piece at
+`n - e_k` overlap in the points of the cell on that plane with `1/2 ≤ ∑ tᵢ ≤ 3/2` (`t = s - n`). -/
+theorem pent_overlap (n : Z3) (k : Fin 3) (x : Pt3) :
+    x ∈ pentPiece n k ∩ pentWindow (n - eIdx k) k ↔
+      x ∈ cell n ∧ x k = n k ∧ 1 / 2 ≤ tsum n x ∧ tsum n x ≤ 3 / 2 := by
+  sorry
+
+/-- In a skin, the piece at `n` and the window piece at `m` (shell numbers `d` and `d - 1`) meet in positive area exactly when
+`m = n - e_k`. -/
+theorem skin_piece_window {n m : Z3} (hs : isum m + 1 = isum n) :
+    areaContact (piece n) (window m) ↔ ∃ k, m = n - eIdx k := by
+  sorry
+
+/-- **Sections.** The section of a member of skin `d` by the plane `∑ sᵢ = d + 1` is its small triangle. -/
+theorem section_eq (d : ℕ) {X : Tile} (hX : inSkin d X) : solid X ∩ level ((d : ℝ) + 1) = sect X := by
+  sorry
+
+/-- **The sections cover the triangle** `sᵢ ≥ 0, ∑ sᵢ = d + 1`: every point of it lies in the up triangle of a piece of skin
+`d` or in the down triangle of a window piece of skin `d`. -/
+theorem skin_sections_cover (d : ℕ) {x : Pt3} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) (h2 : 0 ≤ x 2)
+    (hs : x 0 + x 1 + x 2 = d + 1) : ∃ X : Tile, inSkin d X ∧ x ∈ sect X := by
+  sorry
+
+/-- **No overlaps**: two different small triangles of skin `d` meet in no positive area. -/
+theorem sections_no_overlap (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
+    ¬ areaContact (sect X) (sect Y) := by
+  sorry
+
+/-- **Theorem 8, one cone.** For two different members of skin `d` in one cone, a pentagon contact, and also any contact of
+positive area, happens exactly when their small triangles in the plane `∑ sᵢ = d + 1` share a side. So the bond network of
+skin `d` in a cone is the dual graph of the triangle cut into `(d + 1)²` small triangles (pieces up, window pieces down). -/
+theorem skin_network (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
+    (pentContact X Y ↔ lineContact (sect X) (sect Y)) ∧
+      (areaContact (solid X) (solid Y) ↔ lineContact (sect X) (sect Y)) := by
+  sorry
+
+/-- **Theorem 8, one cone, real pieces.** The same statement for the real pieces of the cone of any tetrahedron (edges from
+`o` independent). -/
+theorem skin_network_real (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
+    (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
+    ((∃ k l, areaContact (coordMap o a b c '' pent X k) (coordMap o a b c '' pent Y l)) ↔
+        lineContact (sect X) (sect Y)) ∧
+      (areaContact (coordMap o a b c '' solid X) (coordMap o a b c '' solid Y) ↔ lineContact (sect X) (sect Y)) := by
+  sorry
+
+/-- **Wall, pieces.** A piece of one cone (index `n ≥ 0`) and a piece of the neighbouring cone (index `n' ≥ 0`, coordinates
+of the neighbour) meet in positive area exactly when both sit on the wall (`n₂ = 0`) in the same wall cell (`n' = n`); then
+they meet in their pentagon faces on the wall. -/
+theorem wall_piece_piece (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
+    {α β γ : ℝ} (hγ : 0 < γ) {n n' : Z3} (hn : nonneg n) (hn' : nonneg n') :
+    (areaContact (coordMap o a b c '' piece n) (coordMap o a b (α • a + β • b - γ • c) '' piece n') ↔
+        n 2 = 0 ∧ n' = n) ∧
+      (areaContact (coordMap o a b c '' pentPiece n 2) (coordMap o a b (α • a + β • b - γ • c) '' pentPiece n' 2) ↔
+        n 2 = 0 ∧ n' = n) := by
+  sorry
+
+/-- **Wall, window pieces.** A window piece of one cone and one of the neighbouring cone meet in positive area exactly when
+both sit on the wall in the same wall cell; they meet in a triangle face (on the wall), and no pentagon face of either takes
+part in any contact of positive area across the wall. -/
+theorem wall_window_window (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
+    {α β γ : ℝ} (hγ : 0 < γ) {m m' : Z3} (hm : nonneg m) (hm' : nonneg m') :
+    (areaContact (coordMap o a b c '' window m) (coordMap o a b (α • a + β • b - γ • c) '' window m') ↔
+        m 2 = 0 ∧ m' = m) ∧
+      (∀ k l : Fin 3, ¬ areaContact (coordMap o a b c '' pentWindow m k)
+        (coordMap o a b (α • a + β • b - γ • c) '' pentWindow m' l)) ∧
+      (coordMap o a b c '' window m ∩ coordMap o a b (α • a + β • b - γ • c) '' window m' ⊆
+        coordMap o a b c '' triWindow m 2) := by
+  sorry
+
+/-- **Wall, a piece and a window piece** of the two cones never meet in positive area. -/
+theorem wall_piece_window (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
+    {α β γ : ℝ} (hγ : 0 < γ) {n m : Z3} (hn : nonneg n) (hm : nonneg m) :
+    ¬ areaContact (coordMap o a b c '' piece n) (coordMap o a b (α • a + β • b - γ • c) '' window m) ∧
+      ¬ areaContact (coordMap o a b c '' window m) (coordMap o a b (α • a + β • b - γ • c) '' piece n) := by
+  sorry
+
 end DictoHeptahedra

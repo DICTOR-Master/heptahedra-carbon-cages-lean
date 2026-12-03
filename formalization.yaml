@@ -15,9 +15,17 @@ project:
     The development also proves the cone part of the shells-and-windows theorem
     of the source: pieces moved by whole-number steps stay in the cone of their
     tetrahedron, and every cone point with s + t + r < d + 1 lies in a first
-    half of depth at most d or a second half of depth at most d - 1. This
-    formalises Corollary 2, Proposition 3 and the cone part of Theorem 7 of
-    DICTO's paper #126.
+    half of depth at most d or a second half of depth at most d - 1. For
+    Theorem 8 (the skins of a build have the bond networks of Goldberg cages)
+    it proves the core: in the lattice tiling a pentagon face of a piece and
+    one of a second half overlap in positive area exactly for the piece at n
+    and the second half at n - e_k (in a hexagon); in one cone the bond network
+    of skin d is the dual graph of the triangle cut into (d + 1)^2 small
+    triangles (pieces up, second halves down); and across a wall between two
+    cones pieces meet in whole pentagons, second halves only in triangles, and
+    a piece never meets a second half. This formalises Corollary 2,
+    Proposition 3, the cone part of Theorem 7 and the one-cone and wall part of
+    Theorem 8 of DICTO's paper #126.
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -29,18 +37,21 @@ classification:
   msc2020: ["52C22", "52B10", "52B45"]
 
 sources:
-  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126; Corollary 2, Proposition 3, Theorem 7)"
+  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, version 2; Corollary 2, Proposition 3, Theorems 7 and 8)"
     authors:
       - "DICTO"
-    id: "doi:10.5281/zenodo.24698638"
+    id: "doi:10.5281/zenodo.24769694"
     type: "paper"
-    location: "https://doi.org/10.5281/zenodo.24698638"
+    location: "https://doi.org/10.5281/zenodo.24769694"
     relationship: "formalizes"
     note: >-
-      Corollary 2 (tiling part), Proposition 3 and the cone part of Theorem 7
-      are formalised; the congruence clause of Corollary 2, the Dehn invariant
-      (Proposition 4), the fractal dissection (Proposition 5), the statement
-      for every dimension (Proposition 8) and the geometry of the solids are not.
+      Corollary 2 (tiling part), Proposition 3, the cone part of Theorem 7 and
+      the one-cone and wall part of Theorem 8 are formalised; the congruence
+      clause of Corollary 2, the Dehn invariant (Proposition 4), the fractal
+      dissection (Proposition 5), the statement for every dimension
+      (Proposition 8), the geometry of the solids, the gluing of all cones of a
+      triangulated surface, the identification with Goldberg polyhedra and the
+      lattice refinement of Theorem 8 are not.
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "Packing, tiling, and covering with tetrahedra"
@@ -62,6 +73,29 @@ sources:
     location: "Phys. Rev. E 86 (2012) 041141"
     relationship: "background"
 
+  - title: "A class of multi-symmetric polyhedra"
+    authors:
+      - "M. Goldberg"
+    type: "paper"
+    location: "Tohoku Mathematical Journal 43 (1937) 104-108"
+    relationship: "background"
+    note: "The Goldberg polyhedra GP(h, k) whose graphs the skins' networks have (Theorem 8; the identification is not formalised here)."
+  - title: "Physical principles in the construction of regular viruses"
+    authors:
+      - "D. L. D. Caspar"
+      - "A. Klug"
+    type: "paper"
+    location: "Cold Spring Harbor Symposia on Quantitative Biology 27 (1962) 1-24"
+    relationship: "background"
+    note: "The classes (h, k) of icosahedral triangulations."
+  - title: "Virus macromolecules and geodesic domes"
+    authors:
+      - "H. S. M. Coxeter"
+    type: "paper"
+    location: "In J. C. Butcher (ed.), A Spectrum of Mathematics, Auckland University Press, 1971, 98-107"
+    relationship: "background"
+    note: "The classes (h, k) of geodesic triangulations and their subdivision."
+
 related_formalizations: []
 
 status:
@@ -74,6 +108,20 @@ status:
     half2_shift_cone, window_cover). Not formalised: that the cones of the
     tetrahedra of a convex solid have disjoint interiors; the counts of
     Theorem 7; the congruence clause of Corollary 2; Propositions 4, 5, 6 and 8.
+    Theorem 8, formalised: contacts of positive area are kept by the affine
+    cone coordinates (areaContact_image_iff); the pieces and second halves in
+    coordinates are the translates of half1 and half2 (coordMap_piece,
+    coordMap_window); the pentagon contact lemma in the lattice tiling
+    (pent_contact_iff, pent_piece_piece, pent_window_window, pent_overlap,
+    contact_in_pentagons); one cone: the contacts of skin d are exactly the
+    side contacts of its sections, the up and down triangles of the triangle
+    cut into (d + 1)^2, which cover it without overlap (skin_piece_window,
+    section_eq, skin_sections_cover, sections_no_overlap, skin_network,
+    skin_network_real); a wall between two cones (wall_piece_piece,
+    wall_window_window, wall_piece_window). Theorem 8, not formalised: the
+    gluing of all cones over a triangulated surface into one network, the
+    identification of the dual of the subdivided triangulation with GP(h, k),
+    the lattice refinement, and Steinitz's theorem (cited).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -88,7 +136,7 @@ automation:
         session, compiling with Lake against Mathlib v4.35.0-rc2 on a Linux
         workstation; plain Mathlib tactics (linarith, nlinarith, module, omega).
       cost:
-        wall_time: "about one day (30 November - 1 December 2026)"
+        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core on 3 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux workstation"
       prompting_notes: >-
@@ -113,7 +161,16 @@ fidelity:
     The tiling is stated as cover plus disjoint interiors of different tiles,
     for the lattice of the steps (2/3)(Xi - O); the paper's Corollary 2 also
     states when the point reflection is directly congruent, which is not
-    formalised.
+    formalised. (4) Theorem 8: overlap in positive area is stated as three
+    points not on a line in the intersection (areaContact); for the convex
+    pieces and faces here this is the same as an intersection of positive
+    area, but no area measure is used, and the paper's "6/7 of each" pentagon
+    is not formalised (the overlap is given as the hexagon set). The
+    neighbouring cone of a wall is the cone over the same two steps a, b with
+    third step alpha a + beta b - gamma c, gamma > 0 (on the other side of the
+    wall). Members of a skin are indexed by Z3 + Z3 (pieces left, second
+    halves right); the dual graph of the subdivision is given by side contact
+    (two common points) of the sections by the plane sum x_i = d + 1.
 
 review:
   status: "self-assessed"
@@ -122,8 +179,11 @@ review:
   notes: >-
     The statement file was compared with #126 (correspondence table in
     README.md). Negative controls: cutting at 3/5 instead of a third, and the
-    window bound d + 2 instead of d + 1, make the proofs fail; a changed
-    Challenge statement is rejected by the comparator. The paper #126 had an
+    window bound d + 2 instead of d + 1, make the proofs fail; for Theorem 8
+    the window piece at n + e_k instead of n - e_k, the sections at
+    sum x_i = d + 2 instead of d + 1, and gamma >= 0 instead of gamma > 0 at a
+    wall make the proofs fail; a changed Challenge
+    statement is rejected by the comparator. The paper #126 had an
     adversarial AI review; it has not had human peer review.
 
 alignment:
@@ -144,8 +204,23 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "With half1_shift_cone and half2_shift_cone; disjointness is part of corollary2."
+    - source: "#126 Theorem 8, proof: the contacts in unit cubes"
+      lean: "DictoHeptahedra.pent_contact_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "With pent_piece_piece, pent_window_window, pent_overlap, contact_in_pentagons, areaContact_image_iff, coordMap_piece, coordMap_window."
+    - source: "#126 Theorem 8, proof: one cone, the dual of the (d + 1)^2 subdivision"
+      lean: "DictoHeptahedra.skin_network"
+      module: "Challenge"
+      status: "proved"
+      note: "With skin_network_real (real pieces), skin_piece_window, section_eq, skin_sections_cover, sections_no_overlap."
+    - source: "#126 Theorem 8, proof: contacts across a cone wall"
+      lean: "DictoHeptahedra.wall_piece_piece"
+      module: "Challenge"
+      status: "proved"
+      note: "With wall_window_window and wall_piece_window."
 
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the Palomar template. Mathematical
   credits as listed under sources: Conway and Torquato, Gabbrielli, Jiao and
-  Torquato.
+  Torquato; Goldberg; Caspar and Klug; Coxeter.
