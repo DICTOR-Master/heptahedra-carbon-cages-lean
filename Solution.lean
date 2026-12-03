@@ -316,7 +316,7 @@ A closed fan (`ClosedFan`) is the cone-adjacency hypothesis: independent steps p
 sharing two steps, its third step strictly on the other side; any two cones that are not partners separated by a linear form
 vanishing at most along one edge ray. The two concrete builds are given by exact data in `ℤ[φ]` (`a + b φ` as `(a, b)`) and
 are proved to be closed fans from their coordinates. The Goldberg graphs are built from coordinates (dodecahedron,
-truncated icosahedron) and the chamfer (Goldberg–Coxeter operation GC(2,0)). -/
+truncated icosahedron), the chamfer (Goldberg–Coxeter operation GC(2,0)) and the leapfrog (GC(1,1)). -/
 
 /-- `a + b φ`. -/
 abbrev ZP := ℤ × ℤ
@@ -652,6 +652,77 @@ def gpC60 : SimpleGraph (Fin 60) := listGraph 60 tiPoly.nbrs
 /-- GP(2,2) = C240, the chamfered truncated icosahedron. -/
 def gpC240 : SimpleGraph (Fin 240) := listGraph 240 tiPoly.chNbrs
 
+/-- A plane graph: vertices `0, …, n - 1`, neighbour lists, faces as vertex lists. -/
+structure PG where
+  n : ℕ
+  nb : List (List ℕ)
+  faces : List (List ℕ)
+
+namespace PG
+
+def nbrs (G : PG) (v : ℕ) : List ℕ := G.nb.getD v []
+def face (G : PG) (f : ℕ) : List ℕ := G.faces.getD f []
+def nf (G : PG) : ℕ := G.faces.length
+
+/-- The edges `(a, b)`, `a < b`, of face `f`. -/
+def fedges (G : PG) (f : ℕ) : List (ℕ × ℕ) :=
+  (G.face f).flatMap fun a => ((G.face f).filter fun b => decide (a < b) && decide (b ∈ G.nbrs a)).map fun b => (a, b)
+
+/-- Corners before face `f`. -/
+def foff (G : PG) (f : ℕ) : ℕ := ((List.range f).map fun g => (G.face g).length).sum
+
+/-- Face edges before face `f`. -/
+def eoff (G : PG) (f : ℕ) : ℕ := ((List.range f).map fun g => (G.fedges g).length).sum
+
+/-- The chamfer vertex of corner `(f, v)`. -/
+def chC (G : PG) (f v : ℕ) : ℕ := G.n + G.foff f + (G.face f).idxOf v
+
+/-- The chamfer (GC(2,0)). -/
+def chamfer (G : PG) : PG where
+  n := G.n + (G.faces.map List.length).sum
+  nb := (List.range G.n).map (fun v => ((List.range G.nf).filter fun f => decide (v ∈ G.face f)).map fun f => G.chC f v) ++
+    (List.range G.nf).flatMap fun f => (G.face f).map fun v =>
+      v :: ((G.face f).filter fun w => decide (w ∈ G.nbrs v)).map fun w => G.chC f w
+  faces := (List.range G.nf).map (fun f => (G.face f).map fun v => G.chC f v) ++
+    (List.range G.n).flatMap fun u => ((G.nbrs u).filter fun v => decide (u < v)).map fun v =>
+      [u, v] ++ ((List.range G.nf).filter fun f => decide (u ∈ G.face f) && decide (v ∈ G.face f)).flatMap
+        fun f => [G.chC f u, G.chC f v]
+
+/-- The leapfrog vertex of face `f` and its edge `e`. -/
+def lfD (G : PG) (f : ℕ) (e : ℕ × ℕ) : ℕ := G.eoff f + (G.fedges f).idxOf e
+
+/-- The leapfrog (GC(1,1)). -/
+def leapfrog (G : PG) : PG where
+  n := ((List.range G.nf).map fun f => (G.fedges f).length).sum
+  nb := (List.range G.nf).flatMap fun f => (G.fedges f).map fun e =>
+    (((G.fedges f).filter fun e' => decide (e' ≠ e) &&
+        decide (e'.1 = e.1 ∨ e'.1 = e.2 ∨ e'.2 = e.1 ∨ e'.2 = e.2)).map fun e' => G.lfD f e') ++
+      (((List.range G.nf).filter fun g => decide (g ≠ f) && decide (e.1 ∈ G.face g) && decide (e.2 ∈ G.face g)).map
+        fun g => G.lfD g e)
+  faces := (List.range G.nf).map (fun f => (G.fedges f).map (G.lfD f)) ++
+    (List.range G.n).map fun v => (List.range G.nf).flatMap fun f =>
+      ((G.fedges f).filter fun e => decide (e.1 = v ∨ e.2 = v)).map (G.lfD f)
+
+end PG
+
+/-- The dodecahedron as a plane graph (GP(1,0)). -/
+def dodPG : PG := ⟨20, (List.range 20).map dodPoly.nbrs, dodFaces⟩
+
+/-- The truncated icosahedron as a plane graph (GP(1,1)). -/
+def tiPG : PG := ⟨60, (List.range 60).map tiPoly.nbrs, tiFaces⟩
+
+/-- GP(3,0) = C180: the leapfrog of C60. -/
+def gpC180 : SimpleGraph (Fin 180) := listGraph 180 (PG.leapfrog tiPG).nbrs
+
+/-- GP(4,0) = C320: the chamfer of C80, the chamfer of C20. -/
+def gpC320 : SimpleGraph (Fin 320) := listGraph 320 (PG.chamfer (PG.chamfer dodPG)).nbrs
+
+/-- GP(3,3) = C540: the leapfrog of C180. -/
+def gpC540 : SimpleGraph (Fin 540) := listGraph 540 (PG.leapfrog (PG.leapfrog tiPG)).nbrs
+
+/-- GP(4,4) = C960: the chamfer of C240, the chamfer of C60. -/
+def gpC960 : SimpleGraph (Fin 960) := listGraph 960 (PG.chamfer (PG.chamfer tiPG)).nbrs
+
 /-- **Theorem 8, the whole build.** For a closed fan (the cone-adjacency hypothesis), two different members of skin `d`
 have a bond exactly when their small triangles share a side: the bond network is the dual graph of the surface cut into
 `(d + 1)²` small triangles per face. -/
@@ -736,5 +807,25 @@ theorem dod_skin0_C60 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
 theorem dod_skin1_C240 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 1 ≃g gpC240) := by
   exact DictoHeptahedraProof.dod_skin1_C240 lam hlam
+
+/-- **Icosahedron build, skin 2: C180 = GP(3,0).** -/
+theorem ico_skin2_C180 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) 2 ≃g gpC180) := by
+  exact DictoHeptahedraProof.ico_skin2_C180 lam hlam
+
+/-- **Icosahedron build, skin 3: C320 = GP(4,0).** -/
+theorem ico_skin3_C320 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) 3 ≃g gpC320) := by
+  exact DictoHeptahedraProof.ico_skin3_C320 lam hlam
+
+/-- **Dodecahedron build, skin 2: C540 = GP(3,3).** -/
+theorem dod_skin2_C540 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 2 ≃g gpC540) := by
+  exact DictoHeptahedraProof.dod_skin2_C540 lam hlam
+
+/-- **Dodecahedron build, skin 3: C960 = GP(4,4).** -/
+theorem dod_skin3_C960 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 3 ≃g gpC960) := by
+  exact DictoHeptahedraProof.dod_skin3_C960 lam hlam
 
 end DictoHeptahedra

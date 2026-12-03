@@ -13,3 +13,5 @@ public import DictoHeptahedra.IsoDefs
 public import DictoHeptahedra.Glue
 public import DictoHeptahedra.IsoData
 public import DictoHeptahedra.Iso
+public import DictoHeptahedra.FaceData
+public import DictoHeptahedra.GCOps
