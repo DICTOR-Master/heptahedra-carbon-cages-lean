@@ -19,3 +19,8 @@ public import DictoHeptahedra.OcData
 public import DictoHeptahedra.OcIsoData
 public import DictoHeptahedra.OctBody
 public import DictoHeptahedra.OcBuilds
+public import DictoHeptahedra.Builds2
+public import DictoHeptahedra.GPNet
+public import DictoHeptahedra.ClassData
+public import DictoHeptahedra.ClassIsoData
+public import DictoHeptahedra.ClassBuilds
