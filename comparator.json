@@ -44,7 +44,19 @@
     "DictoHeptahedra.ico_skin2_C180",
     "DictoHeptahedra.ico_skin3_C320",
     "DictoHeptahedra.dod_skin2_C540",
-    "DictoHeptahedra.dod_skin3_C960"
+    "DictoHeptahedra.dod_skin3_C960",
+    "DictoHeptahedra.octBody",
+    "DictoHeptahedra.octBody_disjoint",
+    "DictoHeptahedra.oct_closedFan",
+    "DictoHeptahedra.oct_surface",
+    "DictoHeptahedra.oct_network",
+    "DictoHeptahedra.oct_bonds",
+    "DictoHeptahedra.cub_closedFan",
+    "DictoHeptahedra.cub_surface",
+    "DictoHeptahedra.cub_network",
+    "DictoHeptahedra.cub_bonds",
+    "DictoHeptahedra.oct_skin0_Q3",
+    "DictoHeptahedra.cub_skin0_truncOct"
   ],
   "definition_names": [],
   "permitted_axioms": [

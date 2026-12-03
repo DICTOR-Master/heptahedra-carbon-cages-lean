@@ -15,3 +15,7 @@ public import DictoHeptahedra.IsoData
 public import DictoHeptahedra.Iso
 public import DictoHeptahedra.FaceData
 public import DictoHeptahedra.GCOps
+public import DictoHeptahedra.OcData
+public import DictoHeptahedra.OcIsoData
+public import DictoHeptahedra.OctBody
+public import DictoHeptahedra.OcBuilds

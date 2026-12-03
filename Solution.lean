@@ -723,6 +723,106 @@ def gpC540 : SimpleGraph (Fin 540) := listGraph 540 (PG.leapfrog (PG.leapfrog ti
 /-- GP(4,4) = C960: the chamfer of C240, the chamfer of C60. -/
 def gpC960 : SimpleGraph (Fin 960) := listGraph 960 (PG.chamfer (PG.chamfer tiPG)).nbrs
 
+/-- The steps of the cone over the face of the octahedron with signs `ε` (`true`: negative). -/
+noncomputable def octStep (ε : Fin 3 → Bool) (i : Fin 3) : Fin 3 → ℝ := Pi.single i (if ε i then -2 else 2)
+
+/-- The truncated octahedron. -/
+def truncOct : Set (Fin 3 → ℝ) := {x | (∀ i, |x i| ≤ 2) ∧ |x 0| + |x 1| + |x 2| ≤ 3}
+
+/-- Corner directions (`a + b φ` per coordinate). -/
+def octDirs : List ZV :=
+  [((1, 0), (0, 0), (0, 0)),
+   ((-1, 0), (0, 0), (0, 0)),
+   ((0, 0), (1, 0), (0, 0)),
+   ((0, 0), (-1, 0), (0, 0)),
+   ((0, 0), (0, 0), (1, 0)),
+   ((0, 0), (0, 0), (-1, 0))]
+
+/-- The triangles (cones), corner labels. -/
+def octTri : List (ℕ × ℕ × ℕ) :=
+  [(0, 2, 4), (0, 2, 5), (0, 3, 4), (0, 3, 5), (1, 2, 4), (1, 2, 5), (1, 3, 4), (1, 3, 5)]
+
+/-- The partner cone across the wall opposite position 0, 1, 2. -/
+def octPart : List (ℕ × ℕ × ℕ) :=
+  [(4, 2, 1), (5, 3, 0), (6, 0, 3), (7, 1, 2), (0, 6, 5), (1, 7, 4), (2, 4, 7), (3, 5, 6)]
+
+/-- The permutation (`perm6N`) of the cone at each wall. -/
+def octSg : List (ℕ × ℕ × ℕ) :=
+  [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
+
+/-- The permutation (`perm6N`) of the partner at each wall. -/
+def octSg' : List (ℕ × ℕ × ℕ) :=
+  [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
+
+/-- Corner directions (`a + b φ` per coordinate). -/
+def cubDirs : List ZV :=
+  [((1, 0), (1, 0), (1, 0)),
+   ((1, 0), (1, 0), (-1, 0)),
+   ((1, 0), (-1, 0), (1, 0)),
+   ((1, 0), (-1, 0), (-1, 0)),
+   ((-1, 0), (1, 0), (1, 0)),
+   ((-1, 0), (1, 0), (-1, 0)),
+   ((-1, 0), (-1, 0), (1, 0)),
+   ((-1, 0), (-1, 0), (-1, 0)),
+   ((1, 0), (0, 0), (0, 0)),
+   ((-1, 0), (0, 0), (0, 0)),
+   ((0, 0), (1, 0), (0, 0)),
+   ((0, 0), (-1, 0), (0, 0)),
+   ((0, 0), (0, 0), (1, 0)),
+   ((0, 0), (0, 0), (-1, 0))]
+
+/-- The triangles (cones), corner labels. -/
+def cubTri : List (ℕ × ℕ × ℕ) :=
+  [(8, 0, 1), (8, 0, 2), (8, 1, 3), (8, 2, 3), (9, 4, 5), (9, 4, 6), (9, 5, 7), (9, 6, 7), (10, 0, 1), (10, 0, 4), (10, 1, 5), (10, 4, 5), (11, 2, 3), (11, 2, 6), (11, 3, 7), (11, 6, 7), (12, 0, 2), (12, 0, 4), (12, 2, 6), (12, 4, 6), (13, 1, 3), (13, 1, 5), (13, 3, 7), (13, 5, 7)]
+
+/-- The partner cone across the wall opposite position 0, 1, 2. -/
+def cubPart : List (ℕ × ℕ × ℕ) :=
+  [(8, 2, 1), (16, 3, 0), (20, 3, 0), (12, 2, 1), (11, 6, 5), (19, 7, 4), (23, 7, 4), (15, 6, 5), (0, 10, 9), (17, 11, 8), (21, 11, 8), (4, 10, 9), (3, 14, 13), (18, 15, 12), (22, 15, 12), (7, 14, 13), (1, 18, 17), (9, 19, 16), (13, 19, 16), (5, 18, 17), (2, 22, 21), (10, 23, 20), (14, 23, 20), (6, 22, 21)]
+
+/-- The permutation (`perm6N`) of the cone at each wall. -/
+def cubSg : List (ℕ × ℕ × ℕ) :=
+  [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
+
+/-- The permutation (`perm6N`) of the partner at each wall. -/
+def cubSg' : List (ℕ × ℕ × ℕ) :=
+  [(4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3)]
+
+/-- The octahedron surface: 6 directions `±e_i`; 8 different triangles of mutually adjacent corners (distance `√2`). -/
+def octSurfOk : Bool :=
+  decide (octDirs.length = 6) && decide (octTri.length = 8) &&
+  (List.range 8).all (fun t => (List.range 3).all fun i => (List.range 3).all fun j =>
+    decide (triAt octTri t i < 6) && (decide (i = j) || decide (zvD2 (dirAt octDirs (triAt octTri t i))
+      (dirAt octDirs (triAt octTri t j)) = (2, 0)))) &&
+  (List.range 8).all (fun t => (List.range 8).all fun t' => decide (t = t') ||
+    !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt octTri t i = triAt octTri t' j)))
+
+/-- The tetrakis hexahedron surface: labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 different
+triangles `(c, a, b)` with `a, b` adjacent cube vertices on the face of `c`. -/
+def cubSurfOk : Bool :=
+  decide (cubDirs.length = 14) && decide (cubTri.length = 24) &&
+  (List.range 24).all (fun t =>
+    decide (8 ≤ triAt cubTri t 0) && decide (triAt cubTri t 0 < 14) && decide (triAt cubTri t 1 < 8) &&
+    decide (triAt cubTri t 2 < 8) &&
+    decide (zvD2 (dirAt cubDirs (triAt cubTri t 1)) (dirAt cubDirs (triAt cubTri t 2)) = (4, 0)) &&
+    decide (zvDot (dirAt cubDirs (triAt cubTri t 0)) (dirAt cubDirs (triAt cubTri t 1)) =
+      zvDot (dirAt cubDirs (triAt cubTri t 0)) (dirAt cubDirs (triAt cubTri t 2))) &&
+    (List.range 8).all fun v => zpNonneg (zpSub (zvDot (dirAt cubDirs (triAt cubTri t 0)) (dirAt cubDirs (triAt cubTri t 1)))
+      (zvDot (dirAt cubDirs (triAt cubTri t 0)) (dirAt cubDirs v)))) &&
+  (List.range 24).all (fun t => (List.range 24).all fun t' => decide (t = t') ||
+    !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt cubTri t i = triAt cubTri t' j)))
+
+/-- The cube `(±1, ±1, ±1)`, edges at distance 2. -/
+def cubePoly : Poly := ⟨cube1, [], (4, 0), []⟩
+
+/-- The truncated octahedron, vertices the permutations of `(0, ±1, ±2)`, edges at distance `√2`. -/
+def truncOctPoly : Poly := ⟨cyc0 (1, 0) (2, 0) ++ cyc0 (2, 0) (1, 0), [], (2, 0), []⟩
+
+/-- The graph of the cube, Q3. -/
+def gpQ3 : SimpleGraph (Fin 8) := listGraph 8 cubePoly.nbrs
+
+/-- The graph of the truncated octahedron (the permutohedron of order 4). -/
+def gpTruncOct : SimpleGraph (Fin 24) := listGraph 24 truncOctPoly.nbrs
+
 /-- **Theorem 8, the whole build.** For a closed fan (the cone-adjacency hypothesis), two different members of skin `d`
 have a bond exactly when their small triangles share a side: the bond network is the dual graph of the surface cut into
 `(d + 1)²` small triangles per face. -/
@@ -787,6 +887,71 @@ theorem dod_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (∀ P, (bondGraph (stepsOf dodDirs dodTri 60 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf dodDirs dodTri 60 lam) d).edgeFinset.card = 90 * (d + 1) ^ 2 := by
   exact DictoHeptahedraProof.dod_bonds lam hlam d
+
+/-- **The octahedron body is the truncated octahedron**: the union of the 8 half cubes. -/
+theorem octBody : (⋃ ε : Fin 3 → Bool, cmap (octStep ε) '' piece 0) = truncOct := by
+  exact DictoHeptahedraProof.octBody
+
+/-- Two different half cubes of the body meet only on a coordinate plane. -/
+theorem octBody_disjoint {ε ε' : Fin 3 → Bool} (h : ε ≠ ε') {x : Fin 3 → ℝ}
+    (hx : x ∈ cmap (octStep ε) '' piece 0) (hx' : x ∈ cmap (octStep ε') '' piece 0) : ∃ i, x i = 0 := by
+  exact DictoHeptahedraProof.octBody_disjoint h hx hx'
+
+/-- **The octahedron build is a closed fan**, from exact coordinates. -/
+theorem oct_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    ClosedFan (stepsOf octDirs octTri 8 lam) (partOf octPart 8) (sgOf octSg 8) (sgOf octSg' 8) := by
+  have h := DictoHeptahedraProof.oct_closedFan lam hlam
+  exact ⟨h.ind, h.opp, h.ne, h.inj, h.wall, h.sep⟩
+
+/-- The triangles of the octahedron build are the faces of the octahedron. -/
+theorem oct_surface : octSurfOk = true := by
+  exact DictoHeptahedraProof.oct_surface
+
+/-- Octahedron build, skin `d`: the bond network is the dual graph of the `(d + 1)²` subdivision. -/
+theorem oct_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q : Fin 8 × Tile} (hP : inSkin d P.2)
+    (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
+    rPentContact (stepsOf octDirs octTri 8 lam) P Q ↔ lineContact (rSect (stepsOf octDirs octTri 8 lam) P) (rSect (stepsOf octDirs octTri 8 lam) Q) := by
+  exact DictoHeptahedraProof.oct_network lam hlam d hP hQ hPQ
+
+open Classical in
+/-- Octahedron build: `8 (d + 1)²` members, three bonds each, `12 (d + 1)²` bonds. -/
+theorem oct_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    (skinMembers (N := 8) d).card = 8 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf octDirs octTri 8 lam) d).degree P = 3) ∧
+      (bondGraph (stepsOf octDirs octTri 8 lam) d).edgeFinset.card = 12 * (d + 1) ^ 2 := by
+  exact DictoHeptahedraProof.oct_bonds lam hlam d
+
+/-- **The cube build is a closed fan**, from exact coordinates. -/
+theorem cub_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    ClosedFan (stepsOf cubDirs cubTri 24 lam) (partOf cubPart 24) (sgOf cubSg 24) (sgOf cubSg' 24) := by
+  have h := DictoHeptahedraProof.cub_closedFan lam hlam
+  exact ⟨h.ind, h.opp, h.ne, h.inj, h.wall, h.sep⟩
+
+/-- The triangles of the cube build are the faces of the tetrakis hexahedron. -/
+theorem cub_surface : cubSurfOk = true := by
+  exact DictoHeptahedraProof.cub_surface
+
+/-- Cube build, skin `d`: the bond network is the dual graph of the `(d + 1)²` subdivision. -/
+theorem cub_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q : Fin 24 × Tile} (hP : inSkin d P.2)
+    (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
+    rPentContact (stepsOf cubDirs cubTri 24 lam) P Q ↔ lineContact (rSect (stepsOf cubDirs cubTri 24 lam) P) (rSect (stepsOf cubDirs cubTri 24 lam) Q) := by
+  exact DictoHeptahedraProof.cub_network lam hlam d hP hQ hPQ
+
+open Classical in
+/-- Cube build: `24 (d + 1)²` members, three bonds each, `36 (d + 1)²` bonds. -/
+theorem cub_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    (skinMembers (N := 24) d).card = 24 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf cubDirs cubTri 24 lam) d).degree P = 3) ∧
+      (bondGraph (stepsOf cubDirs cubTri 24 lam) d).edgeFinset.card = 36 * (d + 1) ^ 2 := by
+  exact DictoHeptahedraProof.cub_bonds lam hlam d
+
+/-- **Swap 1: the octahedron build's body has the bond network of the cube.** -/
+theorem oct_skin0_Q3 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    Nonempty (bondGraph (stepsOf octDirs octTri 8 lam) 0 ≃g gpQ3) := by
+  exact DictoHeptahedraProof.oct_skin0_Q3 lam hlam
+
+/-- **Swap 2: the cube build's body has the bond network of the truncated octahedron** (the octahedron build's body). -/
+theorem cub_skin0_truncOct (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    Nonempty (bondGraph (stepsOf cubDirs cubTri 24 lam) 0 ≃g gpTruncOct) := by
+  exact DictoHeptahedraProof.cub_skin0_truncOct lam hlam
 
 /-- **Icosahedron build, skin 0: C20 = GP(1,0).** -/
 theorem ico_skin0_C20 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
