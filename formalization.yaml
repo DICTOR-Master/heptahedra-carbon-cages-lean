@@ -57,12 +57,12 @@ classification:
   msc2020: ["52C22", "52B10", "52B45"]
 
 sources:
-  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, version 3; Corollary 2, Proposition 3, Theorems 7, 8 and 10)"
+  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, Version 3, 4 December 2026; Corollary 2, Proposition 3, Theorems 7 and 8, Proposition 10)"
     authors:
       - "DICTO"
-    id: "doi:10.5281/zenodo.24698637"
+    id: "doi:10.5281/zenodo.24822634"
     type: "paper"
-    location: "https://doi.org/10.5281/zenodo.24698637"
+    location: "https://doi.org/10.5281/zenodo.24822634"
     relationship: "formalizes"
     note: >-
       Corollary 2 (tiling part), Proposition 3, the cone part of Theorem 7 and
@@ -208,12 +208,12 @@ automation:
         spend_usd: "subscription-based"
         hardware: "local Linux workstation"
       prompting_notes: >-
-        DICTO set the question (the heptahedron from the Cleo-Icos), the
+        DICTO had the idea (the heptahedron from the Cleo-Icos), the
         construction and the order of work; the agent followed the paper's
         proofs module by module, with milestone builds and negative controls.
   spend_usd: "subscription-based"
   notes: >-
-    DICTO asked the question, found the construction and directed the work;
+    DICTO had the idea, found the construction and directed the work;
     the Lean statements and proofs were written by the agent. Every milestone
     was checked by a clean Lake build and by #print axioms (only propext,
     Classical.choice and Quot.sound). No independent human line-by-line audit

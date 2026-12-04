@@ -2,9 +2,9 @@
 
 A Lean 4 / Mathlib formalisation of **Corollary 2, Proposition 3, the cone part of Theorem 7, Theorem 8 for the
 icosahedron, dodecahedron, octahedron and cube builds, and Proposition 10 (the star law) of DICTO's paper #126**, *The DICTO
-Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space* (Zenodo 2026, version 3; version 2
-[doi:10.5281/zenodo.24769694](https://doi.org/10.5281/zenodo.24769694); all versions
-[doi:10.5281/zenodo.24698637](https://doi.org/10.5281/zenodo.24698637)).
+Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space* (Version 3, 4 December 2026,
+DICTO DOI: [10.5281/zenodo.24822634](https://doi.org/10.5281/zenodo.24822634); all versions
+[10.5281/zenodo.24698637](https://doi.org/10.5281/zenodo.24698637)).
 
 **Known, new, and the question answered.** The piece is known as a type: a plane through the centre of a parallelepiped that
 cuts all six faces divides it into two congruent space-filling heptahedra (Goldberg 1978, Section 4 and types 7-XVI, 7-XVII;
@@ -223,8 +223,9 @@ Submission, when the author decides: <https://submit.palomar-registry.org/>.
 
 ## Authorship
 
-DICTO: the question of the heptahedron, the construction (centre tetrahedra, three corners cut, pits covered by the solid's
-own pieces), the name DICTO Heptahedra, the shells, and the correspondence of the skins with Goldberg cages (Theorem 8).
+DICTO: the idea of the heptahedron, the construction (centre tetrahedra, three corners cut, pits covered by the solid's
+own pieces), the name DICTO Heptahedra, the shells, and the correspondence of the skins with Goldberg cages (Theorem 8); DICTO proposed the T and O heptahedra
+connecting and turning, from which the stars came (Proposition 10).
 Proofs, computations, the Lean statements and proofs, and drafting were done with Claude (Anthropic); see
 `formalization.yaml`, section `automation`. The paper had an adversarial AI review and has not had human peer review; no
 independent human line-by-line audit of the Lean code has been made.

@@ -10,7 +10,7 @@ public import Mathlib
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean`.
 
 Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126,
-Zenodo 2026, version 3 (all versions: DOI 10.5281/zenodo.24698637; version 2: 10.5281/zenodo.24769694): Corollary 2,
+Version 3, 4 December 2026, DICTO DOI: 10.5281/zenodo.24822634 (all versions: 10.5281/zenodo.24698637): Corollary 2,
 Proposition 3, the cone part of Theorem 7, Theorem 8 and Proposition 10 (the star law)
 (the skins of a build have the networks of Goldberg cages; proved for every closed fan, for the icosahedron, dodecahedron,
 octahedron and cube builds from exact coordinates; the cage graphs matched for skins 0 to 3 of the icosahedron and
