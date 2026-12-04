@@ -1,8 +1,8 @@
 # The DICTO Heptahedra in Lean
 
-A Lean 4 / Mathlib formalisation of **Corollary 2, Proposition 3, the cone part of Theorem 7 and Theorem 8 for the
-icosahedron and dodecahedron builds of DICTO's paper #126**, *The DICTO Heptahedra: Every Tetrahedron Cut at Three
-Corners by a Third Fills Space* (Zenodo 2026, version 2,
+A Lean 4 / Mathlib formalisation of **Corollary 2, Proposition 3, the cone part of Theorem 7, Theorem 8 for the
+icosahedron, dodecahedron, octahedron and cube builds, and Theorem 10 (the star law) of DICTO's paper #126**, *The DICTO
+Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space* (Zenodo 2026, version 3; version 2
 [doi:10.5281/zenodo.24769694](https://doi.org/10.5281/zenodo.24769694); all versions
 [doi:10.5281/zenodo.24698637](https://doi.org/10.5281/zenodo.24698637)).
 
@@ -19,7 +19,9 @@ that graph and one pentagon contact for each edge. For the dodecahedron and icos
 hypothesis from exact coordinates) this is the network of the Goldberg cages GP(d + 1, d + 1) (C60, C240, C540, C960, …) and
 GP(d + 1, 0) (C20, C80, C180, C320, …), matched to independently built cage graphs by kernel-checked isomorphisms for
 `d = 0` to `3`; the octahedron and cube builds give the cube graph and the truncated octahedron. Question answered (DICTO's):
-which pieces cut from the centre of a solid fill space, and what do their skins build around it?
+which pieces cut from the centre of a solid fill space, and what do their skins build around it? And where do the cut
+corners go: the corner cut at a point is the one-third homothety of its tetrahedron (1/27 of the volume, the heptahedron
+keeping exactly 8/9), and at an atom of the close-packed honeycomb the 48 corners cut there form one solid star.
 
 Author and maintainer: DICTO. The Lean code was written with an AI agent (Claude Code, Opus); see `formalization.yaml`,
 section `automation`.
@@ -102,6 +104,15 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   GP(h, k) from its mirror GP(k, h). These theorems are proved and checked by Lean's kernel when the library builds, but
   they are not in `Challenge.lean`: replaying them in the independent kernel con-ron exceeded the memory limit.
 
+* **The star law, Theorem 10** (`Challenge.lean`, section Stars). The corner cut at `v` is the image of the tetrahedron
+  under the homothety of centre `v` and ratio `1/3` (`cornerAt_eq_third`); a tetrahedron is its heptahedron and its three cut
+  corners (`tetra_eq_cut_union`); the corner has `1/27` of the volume for any Haar measure in dimension 3
+  (`volume_cornerAt`), and in `ℝ³` the heptahedron has exactly `8/9` (`volume_cutTet`). The vertex star of the
+  tetrahedral-octahedral honeycomb (atom `0`, neighbours `(±6, ±6, 0)`, …; 48 corners indexed by `SIdx`): the corners
+  cover the octahedron `|x₀| + |x₁| + |x₂| ≤ 2` (`fcc_star_cover`), their open cones are disjoint (`fcc_star_disjoint`),
+  each wall through the atom belongs to exactly two corners (`fcc_star_walls`, kernel computation in 18 blocks), and there
+  are 48 (`fcc_star_card`).
+
 ## Correspondence with the paper
 
 | #126 | Lean (`Challenge.lean`) |
@@ -119,6 +130,8 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Theorem 8 (a): one heptahedron per atom, 3 bonds per piece | `ico_pieces`, `dod_pieces`, `ico_bonds`, `dod_bonds` |
 | Theorem 8 (a): C20, C80, C180, C320 (icosahedron), C60, C240, C540, C960 (dodecahedron) | `ico_skin0_C20` … `ico_skin3_C320`, `dod_skin0_C60` … `dod_skin3_C960` |
 | Theorem 8 (a): the octahedron body is the truncated octahedron; the cube and octahedron networks (Figure 10) | `octBody`, `octBody_disjoint`, `oct_skin0_Q3`, `cub_skin0_truncOct`, `oct_bonds`, `cub_bonds` |
+| Theorem 10 (a), (c): the cut corner is the one-third homothety; 1/27 and 8/9 of the volume | `cornerAt_eq_third`, `tetra_eq_cut_union`, `volume_cornerAt`, `volume_cutTet` |
+| Theorem 10 (b), the close-packed vertex star: one solid star of 48 corners | `fcc_star_cover`, `fcc_star_disjoint`, `fcc_star_walls`, `fcc_star_card` |
 
 Not formalised: the congruence clause of Corollary 2; that the cones of a convex solid's tetrahedra have disjoint interiors
 and the counts of Theorem 7; Propositions 4 (Dehn), 5 (fractal dissection), 6 (pits) and 9 (every dimension). From
@@ -126,6 +139,8 @@ Theorem 8: the identification of the dual of the subdivided triangulation with t
 GP(d + 1, 0) for `d ≥ 4` (Goldberg 1937; Caspar and Klug 1962; Coxeter 1971; checked here for `d = 0` to `3`); the lattice
 refinement (class `(h, k)` cut into `(d + 1)²` gives class `((d + 1)h, (d + 1)k)`); part (b) (for the five classes above only in the library, not compared; other classes not at all), and Steinitz's theorem for part (b), which the paper cites. The cone-adjacency hypothesis is proved
 for the icosahedron, dodecahedron, octahedron and cube builds (general convex solids: stated as the hypothesis `ClosedFan`).
+From Theorem 10: part (b) for honeycombs other than the tetrahedral-octahedral vertex star (the paper's proof, through the
+triangulation of space by the tetrahedra), and parts (d) (Vacuus fins) and (e) (Voronoi corners).
 
 ## Proof account
 
@@ -170,12 +185,12 @@ atom, is new; the pieces as a type and the cages are not. We know of no earlier 
 
 ## Files
 
-- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 55 compared theorems; read this
+- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 63 compared theorems; read this
   first.
 - `Solution.lean`: the same definitions and statements with proofs, each transferred from the library by definitional
   unfolding.
 - `DictoHeptahedra/`: the proof library (see the proof account).
-- `comparator.json`: the 55 compared theorems and the permitted axioms.
+- `comparator.json`: the 63 compared theorems and the permitted axioms.
 - `formalization.yaml`: metadata (v0.4).
 
 ## Build and check
@@ -198,7 +213,11 @@ of `d + 1`; for Theorem 8, the window piece at `n + e_k` instead of `n - e_k` in
 the whole build, the icosahedron data with one corner direction reversed fails the certificate check, a C240 certificate
 composed with a transposition fails the isomorphism check, and the global statement with every contact of positive area in
 place of the pentagon contacts does not follow (window pieces of neighbouring cones meet along small triangles). Changed
-Challenge statements (`n + e_k` in `pent_contact_iff`, `(d + 2)²` in `ico_pieces`) are rejected by the comparator.
+For Theorem 10, these fail to compile: the star cover claimed out to `3` (the corners reach only `2` along the axes), the
+disjointness claimed for the closed cones, a corner cut at a half taken for the one-third homothety, and the wall count with
+one corner removed (the kernel evaluates it to false).
+Challenge statements (`n + e_k` in `pent_contact_iff`, `(d + 2)²` in `ico_pieces`, skin 2 for C960, `9 *` for `27 *` in
+`volume_cornerAt`, one corner per wall in `fcc_star_walls`) are rejected by the comparator.
 
 Submission, when the author decides: <https://submit.palomar-registry.org/>.
 
