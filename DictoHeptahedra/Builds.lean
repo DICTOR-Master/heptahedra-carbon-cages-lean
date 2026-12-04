@@ -248,7 +248,71 @@ def dodData : BData := ⟨dodDirs, dodTri, dodPart, dodSg, dodSg', dodW, dodS⟩
 
 theorem ico_check : checkBuild icoData 20 = true := by decide +kernel
 
-theorem dod_check : checkBuild dodData 60 = true := by decide +kernel
+/-- A check over `0, …, N - 1` from checks over blocks of length `B` (each block its own declaration). -/
+lemma all_range_of_blocks_b (f : ℕ → Bool) (N B : ℕ) (hB : 0 < B)
+    (h : ∀ j, j * B < N → (List.range' (j * B) B).all f = true) : (List.range N).all f = true := by
+  rw [List.all_eq_true]
+  intro t ht
+  rw [List.mem_range] at ht
+  have hj := h (t / B) (lt_of_le_of_lt (Nat.div_mul_le_self t B) ht)
+  rw [List.all_eq_true] at hj
+  exact hj t (List.mem_range'_1.mpr ⟨Nat.div_mul_le_self t B, by have := Nat.lt_div_mul_add (a := t) hB; omega⟩)
+
+/-- The certificates of the dodecahedron build, five cones per declaration. -/
+theorem dod_check_b0 : (List.range' (0 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b1 : (List.range' (1 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b2 : (List.range' (2 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b3 : (List.range' (3 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b4 : (List.range' (4 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b5 : (List.range' (5 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b6 : (List.range' (6 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b7 : (List.range' (7 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b8 : (List.range' (8 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b9 : (List.range' (9 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b10 : (List.range' (10 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check_b11 : (List.range' (11 * 5) 5).all (fun t => chkInd dodData t && chkInj dodData t && (List.range 3).all (chkWall dodData 60 t) &&
+    (List.range 60).all (chkSep dodData t)) = true := by decide +kernel
+
+theorem dod_check : checkBuild dodData 60 = true := by
+  unfold checkBuild
+  exact
+    all_range_of_blocks_b _ (60) 5 (by norm_num) fun j hj => by
+      have hj' : j < 12 := by first | omega | (norm_num at hj; omega)
+      interval_cases j
+      · exact dod_check_b0
+      · exact dod_check_b1
+      · exact dod_check_b2
+      · exact dod_check_b3
+      · exact dod_check_b4
+      · exact dod_check_b5
+      · exact dod_check_b6
+      · exact dod_check_b7
+      · exact dod_check_b8
+      · exact dod_check_b9
+      · exact dod_check_b10
+      · exact dod_check_b11
 
 /-- The squared distance of two directions. -/
 def zvD2 (u v : ZV) : ZP := zvDot (zvSub u v) (zvSub u v)

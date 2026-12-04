@@ -10,11 +10,15 @@ public import Mathlib
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean`.
 
 Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126,
-Zenodo 2026, DOI 10.5281/zenodo.24698638: Corollary 2, Proposition 3 and the cone part of Theorem 7.
+Zenodo 2026, version 2, DOI 10.5281/zenodo.24769694: Corollary 2, Proposition 3, the cone part of Theorem 7 and Theorem 8
+(the skins of a build have the networks of Goldberg cages; proved for every closed fan, for the icosahedron, dodecahedron,
+octahedron and cube builds from exact coordinates; the cage graphs matched for skins 0 to 3 of the icosahedron and
+dodecahedron builds and for the bodies of the octahedron and cube builds).
 
 The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut each other corner off by the plane parallel to the
 opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the
-lattice spanned by `(2/3)(Xᵢ - O)`. For the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
+lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type
+found by Goldberg (Geom. Dedicata 1978); for the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
 
 With Claude (Anthropic).
 -/
