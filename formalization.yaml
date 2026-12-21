@@ -64,12 +64,12 @@ classification:
   msc2020: ["52C22", "52B10", "52B45"]
 
 sources:
-  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, Version 3, 4 December 2026; Corollary 2, Proposition 3, Theorems 7 and 8, Proposition 10)"
+  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, Version 4, 4 December 2026; Corollary 2, Proposition 3, Theorems 7 and 8, Proposition 10)"
     authors:
       - "DICTO"
-    id: "doi:10.5281/zenodo.24822634"
+    id: "doi:10.5281/zenodo.24830778"
     type: "paper"
-    location: "https://doi.org/10.5281/zenodo.24822634"
+    location: "https://doi.org/10.5281/zenodo.24830778"
     relationship: "formalizes"
     note: >-
       Corollary 2 (tiling part), Proposition 3, the cone part of Theorem 7 and
@@ -155,6 +155,13 @@ sources:
     location: "Electronic Journal of Combinatorics 11 (2004) R20"
     relationship: "background"
     note: "The chamfer and the leapfrog as the Goldberg-Coxeter operations GC(2,0) and GC(1,1), used to define C80, C240, C320, C960 and C180, C540."
+  - title: "Euler's Polyhedron Formula"
+    authors:
+      - "L. C. Paulson"
+    type: "other"
+    location: "Archive of Formal Proofs, https://isa-afp.org/entries/Euler_Polyhedron_Formula.html"
+    relationship: "background"
+    note: "The Isabelle proof of the Euler-Poincare relation of which Wallace's eulers-gem proof is a port."
 
 related_formalizations:
   - id: "https://github.com/tangentproofs/eulers-gem/tree/02c67906ae6b427f7c5c73fab0c89e7956a8a3c1/lean"
@@ -219,7 +226,9 @@ status:
     platonic_types (counting step, Euler's formula as a hypothesis),
     platonic_types_of_polytope (actual convex polyhedra, no hypothesis beyond
     IsPolytope, affine dimension 3 and the regularity counts a and b), and
-    the controls no_four_four_polytope and affDim_needed.
+    the controls no_four_four_polytope and affDim_needed. Not formalised:
+    that each of the five types occurs, and that the polytope is
+    combinatorially or metrically the solid.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -227,14 +236,14 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus (Anthropic)"]
+      models: ["Claude (Anthropic)"]
       framework: "Claude Code (Opus)"
       tool_setup: >-
         A Claude Code agent wrote the Lean statements and proofs in a terminal
         session, compiling with Lake against Mathlib v4.35.0-rc2 on a Linux
         workstation; plain Mathlib tactics (linarith, nlinarith, module, omega).
       cost:
-        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026"
+        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026; Proposition 10 and the version 2 work (the Platonic types) on 20-22 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux workstation"
       prompting_notes: >-
@@ -279,8 +288,10 @@ fidelity:
     chamfer is GP(2,0) and GP(2,2) is the Goldberg-Coxeter construction,
     cited, not formalised. (6) The Platonic types: the definitions of
     polytope (convex hull of a finite set), face (convex extreme subset),
-    affine dimension and the faces of dimension d are restated from
-    eulers-gem word for word; the regularity of the polyhedron is stated as
+    affine dimension and the faces of dimension d are Wallace's
+    (EulersGem.affDim, EulersGem.IsPolytope, EulersGem.IsFaceOf,
+    EulersGem.Platonic.facesOfDim); definition bodies restated verbatim, doc
+    comments ours; the regularity of the polyhedron is stated as
     counts only (a edges on every 2-face, b edges at every vertex), not as
     congruence of faces.
 
@@ -375,5 +386,6 @@ acknowledgements: >-
   credits as listed under sources: Goldberg (1977, 1978; 1937); Conway and
   Torquato; Gabbrielli, Jiao and Torquato; Caspar and Klug; Coxeter; Dutour Sikiric and Deza.
   Euler's formula for convex polyhedra: Michal Wallace (eulers-gem, the main
-  proof) and Kim Morrison (euler-polyhedron, the final layers), vendored with
+  proof, a port of L. C. Paulson's Isabelle proof in the Archive of Formal
+  Proofs) and Kim Morrison (euler-polyhedron, the final layers), vendored with
   their licences (vendor/NOTICE.md).

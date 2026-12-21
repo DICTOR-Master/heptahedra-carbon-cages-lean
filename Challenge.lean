@@ -6,7 +6,7 @@ public import Mathlib
 # The DICTO Heptahedra (DICTO, paper #126): statements
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean`.
 Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126,
-Version 3, 4 December 2026, DICTO DOI: 10.5281/zenodo.24822634 (all versions: 10.5281/zenodo.24698637): Corollary 2,
+Version 4, 4 December 2026, DICTO DOI: 10.5281/zenodo.24830778 (all versions: 10.5281/zenodo.24698637): Corollary 2,
 Proposition 3, the cone part of Theorem 7, Theorem 8 and Proposition 10 (the star law)
 (the skins of a build have the networks of Goldberg cages; proved for every closed fan, for the icosahedron, dodecahedron,
 octahedron and cube builds from exact coordinates; the cage graphs matched for skins 0 to 3 of the icosahedron and
@@ -937,12 +937,14 @@ end Stars
 
 /-! The five Platonic types (classical: Euclid XIII; Euler, Schläfli): the counting step, and the theorem for actual
 convex polyhedra in real three-space, proved with Euler's formula from Wallace's eulers-gem and Morrison's
-euler-polyhedron (vendored in `vendor/`, Apache-2.0). The four definitions are theirs (`EulersGem.affDim`,
-`EulersGem.IsPolytope`, `EulersGem.IsFaceOf`, `EulersGem.Platonic.facesOfDim`), restated word for word. -/
+euler-polyhedron (vendored in `vendor/` with their licences, see `vendor/NOTICE.md`). The four definitions are Wallace's
+(`EulersGem.affDim`, `EulersGem.IsPolytope`, `EulersGem.IsFaceOf`, `EulersGem.Platonic.facesOfDim`); definition bodies
+restated verbatim, doc comments ours. -/
 namespace Platonic
 section Geometry
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-/-- Affine dimension of a set: `-1` for the empty set, else the dimension of its affine span. -/
+/-- Affine dimension of a set: `-1` for the empty set, else the dimension of its affine span (Wallace: junk value `0`
+when that span is infinite-dimensional). -/
 noncomputable def affDim (s : Set E) : ℤ :=
   match (affineSpan ℝ s).finDim with
   | ⊥ => -1
@@ -979,7 +981,7 @@ theorem no_four_four_polytope {p : Set (EuclideanSpace ℝ (Fin 3))} (hp : IsPol
     (hface_edges : ∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = 4)
     (hvert_edges : ∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = 4) : False := by
   sorry
-/-- Control: without `affDim p = 3` the statement is false (the empty polytope has no faces at all). -/
+/-- Control: without `affDim p = 3` the statement is false (the empty polytope has no faces of dimension 0, 1 or 2). -/
 theorem affDim_needed : ¬ ∀ (p : Set (EuclideanSpace ℝ (Fin 3))) (a b : ℕ), IsPolytope p →
     (∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = a) →
     (∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = b) →

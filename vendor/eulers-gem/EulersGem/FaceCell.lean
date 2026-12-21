@@ -3,6 +3,7 @@ Copyright (c) 2026 Michal Wallace / tangentproofs. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michal Wallace, Grok Bot
 -/
+-- Changed for vendoring (DICTO, 22 Dec 2026): Lean module header only; see vendor/NOTICE.md.
 module
 
 public import EulersGem.Cone

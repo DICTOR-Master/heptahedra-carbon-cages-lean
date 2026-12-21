@@ -17,8 +17,8 @@ Euler relation for polyhedral cones (sum of `(-1)^dim` over faces is `0`) then l
 two 2-faces.
 
 Not ours, and used here:
-* `EulersGem` (Michal Wallace / tangentproofs, Apache-2.0): `IsPolytope`, `IsFaceOf`, `affDim`,
-  `facesOfDim`, `conicHull`, the Euler relation for polyhedral cones
+* `EulersGem` (Michal Wallace / tangentproofs; file headers Apache 2.0, repository licence MIT):
+  `IsPolytope`, `IsFaceOf`, `affDim`, `facesOfDim`, `conicHull`, the Euler relation for polyhedral cones
   (`faceEulerSum_polyhedral_cone_diff_zero`, Paulson's `Euler_polyhedral_cone`), face
   finiteness, `faces_dim_eq_finrank_eq_singleton`, `affDim_image_affine`,
   `isConic_of_isFaceOf`, `eq_singleton_of_affDim_eq_zero`, `interior_closedHalfspace`.

@@ -1,7 +1,7 @@
 # Claims and the theorems that prove them
 
 Each line: claim :: kind :: checked theorems :: why the theorems prove the claim itself and not only instances of it.
-Claims of #126 (Version 3) formalised here and of the `Challenge.lean` header; what is not formalised is listed in
+Claims of #126 (Version 4, DICTO DOI 10.5281/zenodo.24830778) formalised here and of the `Challenge.lean` header; what is not formalised is listed in
 README.md and formalization.yaml.
 
 - Corollary 2, tiling part: every tetrahedron cut at three corners by a third tiles space with its point reflection, by the lattice spanned by (2/3)(Xᵢ - O) :: structure :: corollary2, cutTet_eq_half1 :: stated for every tetrahedron (any independent spanning edges) in any real topological vector space: cover of the whole space and disjoint interiors of any two different tiles
@@ -19,4 +19,4 @@ README.md and formalization.yaml.
 - The five Platonic types, counting step: V - E + F = 2 with p-gon faces and q faces at every corner (p, q ≥ 3) forces the type of the tetrahedron, octahedron, cube, icosahedron or dodecahedron :: classification :: platonic_types :: for all natural numbers p, q, V, E, F; Euler's formula is a hypothesis here
 - The five Platonic types for actual convex polyhedra: a convex polytope in ℝ³ of affine dimension 3 with a edges on every 2-face and b edges at every vertex has (a, b, V, E, F) one of the five Platonic types :: classification :: platonic_types_of_polytope :: for every finite convex hull in ℝ³, V, E, F the numbers of its geometric faces of dimension 0, 1, 2; Euler's formula, the two 2-faces at every edge and a, b ≥ 3 are proved, not assumed
 - The square-tiling type (4, 4) is impossible for a convex polyhedron :: impossibility :: no_four_four_polytope :: for every convex polytope of affine dimension 3
-- The hypothesis affDim p = 3 cannot be dropped :: impossibility :: affDim_needed :: refutes the statement without it (the empty polytope has no faces)
+- The hypothesis affDim p = 3 cannot be dropped :: impossibility :: affDim_needed :: refutes the statement without it (the empty polytope has no faces of dimension 0, 1 or 2)

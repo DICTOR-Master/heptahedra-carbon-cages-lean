@@ -1173,12 +1173,14 @@ end Stars
 
 /-! The five Platonic types (classical: Euclid XIII; Euler, Schläfli): the counting step, and the theorem for actual
 convex polyhedra in real three-space, proved with Euler's formula from Wallace's eulers-gem and Morrison's
-euler-polyhedron (vendored in `vendor/`, Apache-2.0). The four definitions are theirs (`EulersGem.affDim`,
-`EulersGem.IsPolytope`, `EulersGem.IsFaceOf`, `EulersGem.Platonic.facesOfDim`), restated word for word. -/
+euler-polyhedron (vendored in `vendor/` with their licences, see `vendor/NOTICE.md`). The four definitions are Wallace's
+(`EulersGem.affDim`, `EulersGem.IsPolytope`, `EulersGem.IsFaceOf`, `EulersGem.Platonic.facesOfDim`); definition bodies
+restated verbatim, doc comments ours. -/
 namespace Platonic
 section Geometry
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-/-- Affine dimension of a set: `-1` for the empty set, else the dimension of its affine span. -/
+/-- Affine dimension of a set: `-1` for the empty set, else the dimension of its affine span (Wallace: junk value `0`
+when that span is infinite-dimensional). -/
 noncomputable def affDim (s : Set E) : ℤ :=
   match (affineSpan ℝ s).finDim with
   | ⊥ => -1
@@ -1227,7 +1229,7 @@ theorem no_four_four_polytope {p : Set (EuclideanSpace ℝ (Fin 3))} (hp : IsPol
     (hvert_edges : ∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = 4) : False := by
   have h := platonic_types_of_polytope hp hdim hface_edges hvert_edges
   simp at h
-/-- Control: without `affDim p = 3` the statement is false (the empty polytope has no faces at all). -/
+/-- Control: without `affDim p = 3` the statement is false (the empty polytope has no faces of dimension 0, 1 or 2). -/
 theorem affDim_needed : ¬ ∀ (p : Set (EuclideanSpace ℝ (Fin 3))) (a b : ℕ), IsPolytope p →
     (∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = a) →
     (∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = b) →

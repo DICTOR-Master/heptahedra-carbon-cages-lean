@@ -2,15 +2,16 @@
 Euler bridge for the five Platonic types.
 
 Euler's formula and the face-lattice tools used here are not ours:
-* `EulersGem` (Michal Wallace / tangentproofs, Apache-2.0): the main Euler–Poincaré proof,
-  face finiteness (`facesOfDim_finite_of_isPolytope`), "every edge has exactly two vertices"
+* `EulersGem` (Michal Wallace / tangentproofs; file headers Apache 2.0, repository licence MIT):
+  the main Euler–Poincaré proof, face finiteness (`facesOfDim_finite_of_isPolytope`), "every
+  edge has exactly two vertices"
   (`ncard_vertices_of_edge`), and the `Set.ncard` double-counting lemma
   (`Platonic.ncard_mul_eq_ncard_mul`). Wallace's own `schlafli_pair_mem_of_regular_polytope`
   already proves this classification under an extra halfspace-presentation hypothesis.
 * `EulerPolyhedron` (Kim Morrison, Apache-2.0): the final layers that remove the halfspace
   hypothesis, giving `euler_polyhedron` for every polytope with `affDim p = 3`.
-The counting step (`key`, `platonic_types`, `no_four_four`) is copied from our
-PlatonicTypes file (#126). Classical (Euclid XIII; Euler, Schläfli). With Claude (Anthropic).
+The counting step (`key`, `platonic_types`, `no_four_four`) is from our study PlatonicTypes
+(20 December 2026). Classical (Euclid XIII; Euler, Schläfli). With Claude (Anthropic).
 -/
 module
 
@@ -23,7 +24,7 @@ public import Mathlib.Tactic
 
 namespace EulerBridge
 
-/-! ## The counting step (copied from PlatonicTypes, #126) -/
+/-! ## The counting step (from our study PlatonicTypes, 20 December 2026) -/
 
 /-- The key identity: `E (2p + 2q - pq) = 2pq`. -/
 theorem key (p q V E F : ℕ) (heuler : (V : ℤ) - E + F = 2) (hf : p * F = 2 * E) (hv : q * V = 2 * E) :
@@ -145,7 +146,7 @@ theorem platonic_types_of_polytope' {p : Set (EuclideanSpace ℝ (Fin 3))} {a b 
     · omega
   exact platonic_types_of_polytope hp hdim ha3 hb3 hface_edges hedge_faces hvert_edges
 
-/-- The pair form asked for: `(a, b)` is one of the five Schläfli pairs. -/
+/-- The pair form: `(a, b)` is one of the five Schläfli pairs. -/
 theorem schlafli_pair_of_polytope {p : Set (EuclideanSpace ℝ (Fin 3))} {a b : ℕ}
     (hp : IsPolytope p) (hdim : affDim p = 3) (ha : 3 ≤ a) (hb : 3 ≤ b)
     (hface_edges : ∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = a)
