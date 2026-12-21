@@ -113,6 +113,17 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   each wall through the atom belongs to exactly two corners (`fcc_star_walls`, kernel computation in 18 blocks), and there
   are 48 (`fcc_star_card`).
 
+* **The five Platonic types for actual convex polyhedra** (`Challenge.lean`, section Platonic; classical: Euclid XIII;
+  Euler, Schläfli). `platonic_types_of_polytope`: let `p` be a convex polytope in `ℝ³` (the convex hull of finitely many
+  points, `IsPolytope`) of affine dimension 3, with `V, E, F` the numbers of its geometric faces (`IsFaceOf`: convex extreme
+  subsets) of dimension 0, 1, 2. If every 2-face contains exactly `a` edges and every vertex lies in exactly `b` edges,
+  then `(a, b, V, E, F)` is `(3, 3, 4, 6, 4)`, `(3, 4, 6, 12, 8)`, `(4, 3, 8, 12, 6)`, `(3, 5, 12, 30, 20)` or
+  `(5, 3, 20, 30, 12)`: the types of the tetrahedron, octahedron, cube, icosahedron and dodecahedron. Nothing else is
+  assumed: Euler's formula `V - E + F = 2` is Michal Wallace's proof (eulers-gem) with Kim Morrison's final layers
+  (euler-polyhedron), vendored in `vendor/`; that every edge lies in exactly two 2-faces, and `a, b ≥ 3`, are proved here.
+  `platonic_types` is the counting step alone, with Euler's formula as a hypothesis. The four definitions are restated in
+  `Challenge.lean` word for word from eulers-gem (`affDim`, `IsPolytope`, `IsFaceOf`, `facesOfDim`).
+
 ## Correspondence with the paper
 
 | #126 | Lean (`Challenge.lean`) |
@@ -132,6 +143,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Theorem 8 (a): the octahedron body is the truncated octahedron; the cube and octahedron networks (Figure 10) | `octBody`, `octBody_disjoint`, `oct_skin0_Q3`, `cub_skin0_truncOct`, `oct_bonds`, `cub_bonds` |
 | Proposition 10 (a), (c): the cut corner is the one-third homothety; 1/27 and 8/9 of the volume | `cornerAt_eq_third`, `tetra_eq_cut_union`, `volume_cornerAt`, `volume_cutTet` |
 | Proposition 10 (b), the close-packed vertex star: one solid star of 48 corners | `fcc_star_cover`, `fcc_star_disjoint`, `fcc_star_walls`, `fcc_star_card` |
+| The five Platonic solids D, I, C, T, O of #126 are the only types (classical; not a theorem of #126) | `platonic_types_of_polytope`, `platonic_types`; controls `no_four_four_polytope`, `affDim_needed` |
 
 Not formalised: the congruence clause of Corollary 2; that the cones of a convex solid's tetrahedra have disjoint interiors
 and the counts of Theorem 7; Propositions 4 (Dehn), 5 (fractal dissection), 6 (pits) and 9 (every dimension). From
@@ -155,6 +167,14 @@ meet only where every differing coordinate is one fixed number; the cone wall by
 chamfer and leapfrog tables of C540 and C960) are split into blocks, each its own declaration evaluated by `decide +kernel`
 and combined by `all_range_of_blocks` and `list_eq_of_blocks`, so that each stays near 1 GB in the independent checkers.
 `Solution.lean` transfers each theorem by definitional unfolding.
+The Platonic types: `EdgeTwoFaces` (every edge of a 3-dimensional convex polytope lies in exactly two 2-faces: take the
+midpoint `x` of the edge and the tangent cone `K` of `p` at `x`; the maps `G ↦ {y ∈ p | y - x ∈ G}` and
+`g ↦ conicHull (g - x)` match the faces of `K` with the faces of `p` through the edge, keeping dimension; every nonempty face
+of `K` contains the line of the edge, so `K` has no 0-face, one 1-face and one 3-face, and the Euler relation for polyhedral
+cones leaves exactly two 2-faces; at least four vertices, by Krein-Milman; not exactly two 2-faces) and `EulerBridge` (double
+counting `aF = 2E`, `bV = 2E` with Wallace's two-vertices-per-edge lemma, Euler's formula, `a, b ≥ 3`, then the counting
+step). Euler's formula itself is `EulerPolyhedron.euler_polyhedron` from the vendored sources (`vendor/NOTICE.md`); in
+`Solution.lean` the restated definitions are shown equal to the vendored ones (`affDim_eq`, `facesOfDim_eq`).
 
 ## Why it is of interest
 
@@ -182,15 +202,21 @@ are cited from secondary reports, not read; Dutour Sikirić and Deza 2004 for ch
 operations. A web search (3 December 2026) for heptahedra or tetrahedra cut from the centre of geodesic polyhedra and fullerenes
 found none. As far as these sources show, the use of these pieces to build the cages' networks skin by skin, one piece per
 atom, is new; the pieces as a type and the cages are not. We know of no earlier formalisation of these statements.
+For the Platonic types: the classification is classical, and Wallace's eulers-gem already proves it in Lean
+(`schlafli_pair_mem_of_regular_polytope`) with every edge in two faces and a halfspace presentation as hypotheses; Morrison's
+euler-polyhedron removes the second, and the first, with `a, b ≥ 3`, is proved here (`EdgeTwoFaces`).
 
 ## Files
 
-- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 63 compared theorems; read this
+- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 67 compared theorems; read this
   first.
 - `Solution.lean`: the same definitions and statements with proofs, each transferred from the library by definitional
   unfolding.
 - `DictoHeptahedra/`: the proof library (see the proof account).
-- `comparator.json`: the 63 compared theorems and the permitted axioms.
+- `vendor/`: Euler's formula for convex polyhedra, by Michal Wallace (eulers-gem) and Kim Morrison (euler-polyhedron),
+  with their licences; sources, commits and the one change made (Lean module headers) in `vendor/NOTICE.md`.
+- `CLAIMS.md`: each claim and the compared theorems that prove it.
+- `comparator.json`: the 67 compared theorems and the permitted axioms.
 - `formalization.yaml`: metadata (v0.4).
 
 ## Build and check
@@ -199,7 +225,7 @@ atom, is new; the pieces as a type and the cages are not. We know of no earlier 
 lake exe cache get
 lake build
 python3 scripts/check-lean-sources.py
-./scripts/verify-comparator.sh
+CON_RON_JOBS=1 ./scripts/verify-comparator.sh
 ```
 
 Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. `scripts/verify-comparator.sh` runs the toolchain's
@@ -218,6 +244,9 @@ disjointness claimed for the closed cones, a corner cut at a half taken for the 
 one corner removed (the kernel evaluates it to false).
 Challenge statements (`n + e_k` in `pent_contact_iff`, `(d + 2)²` in `ico_pieces`, skin 2 for C960, `9 *` for `27 *` in
 `volume_cornerAt`, one corner per wall in `fcc_star_walls`) are rejected by the comparator.
+For the Platonic types the false variants are refuted in Lean and compared: the square-tiling type `(4, 4)` is impossible for
+a convex polyhedron (`no_four_four_polytope`), and without `affDim p = 3` the statement is false (`affDim_needed`, the empty
+polytope).
 
 Submission, when the author decides: <https://submit.palomar-registry.org/>.
 
@@ -232,4 +261,6 @@ independent human line-by-line audit of the Lean code has been made.
 
 ## Licence
 
-Apache-2.0 (`LICENSE`). The paper is CC BY-SA 4.0.
+Apache-2.0 (`LICENSE`). The paper is CC BY-SA 4.0. The vendored sources in `vendor/` keep their own licences and headers
+(`vendor/NOTICE.md`): eulers-gem by Michal Wallace (headers Apache 2.0; repository licence MIT) and euler-polyhedron by Kim
+Morrison (Apache-2.0).

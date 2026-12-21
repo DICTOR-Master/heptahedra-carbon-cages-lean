@@ -86,7 +86,23 @@ jobs:
         run: python3 scripts/check-lean-sources.py
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
-          build: true
+          build: false
+      - name: Give the Lean build memory headroom
+        # The kernel certificates of the builds and cage graphs and the three kernels of the comparator need memory; extra swap
+        # and memory overcommit keep the runner from being starved. Swap goes on the larger disk when there is one.
+        run: |
+          sudo sysctl -w vm.overcommit_memory=1
+          if [ -d /mnt ] && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -gt 45 ]; then SW=/mnt/leanbuild.swap; SZ=40G; else SW=/leanbuild.swap; SZ=24G; fi
+          sudo fallocate -l $SZ $SW
+          sudo chmod 600 $SW
+          sudo mkswap $SW
+          sudo swapon $SW
+          free -g
+          df -h / /mnt || true
+      - name: Build the library one module at a time
+        # lake build takes no -j flag; scripts/build-serial.sh builds module by module (in dependency order), which keeps
+        # at most one heavy module in memory.
+        run: bash scripts/build-serial.sh
 
   docs:
     name: Build API documentation
@@ -106,10 +122,11 @@ jobs:
         # memory)" when Lake started its many source-link processes; extra swap and memory overcommit let those start.
         run: |
           sudo sysctl -w vm.overcommit_memory=1
-          sudo fallocate -l 16G /docbuild.swap
-          sudo chmod 600 /docbuild.swap
-          sudo mkswap /docbuild.swap
-          sudo swapon /docbuild.swap
+          if [ -d /mnt ] && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -gt 45 ]; then SW=/mnt/docbuild.swap; SZ=40G; else SW=/docbuild.swap; SZ=24G; fi
+          sudo fallocate -l $SZ $SW
+          sudo chmod 600 $SW
+          sudo mkswap $SW
+          sudo swapon $SW
           free -g
       - name: Build doc-gen4 output
         working-directory: docbuild
@@ -144,5 +161,22 @@ jobs:
           sudo apt-get update -qq >/dev/null
           sudo apt-get install -y -qq bubblewrap >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Give the comparator memory headroom
+        # The kernel certificates of the builds and cage graphs and the three kernels of the comparator need memory; extra swap
+        # and memory overcommit keep the runner from being starved. Swap goes on the larger disk when there is one.
+        run: |
+          sudo sysctl -w vm.overcommit_memory=1
+          if [ -d /mnt ] && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -gt 45 ]; then SW=/mnt/comparator.swap; SZ=40G; else SW=/comparator.swap; SZ=24G; fi
+          sudo fallocate -l $SZ $SW
+          sudo chmod 600 $SW
+          sudo mkswap $SW
+          sudo swapon $SW
+          free -g
+          df -h / /mnt || true
+      - name: Build the library one module at a time
+        # Built here one after the other (in dependency order), the comparator finds the modules already built.
+        run: bash scripts/build-serial.sh
       - name: Run the toolchain's lake comparator
         run: ./scripts/verify-comparator.sh
+        env:
+          CON_RON_JOBS: "1"

@@ -17,3 +17,15 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+# Vendored with their Apache-2.0 headers, changed only to Lean module form (see vendor/NOTICE.md):
+# eulers-gem by Michal Wallace (the Euler-Poincare proof) and euler-polyhedron by Kim Morrison (its final layers).
+[[lean_lib]]
+name = "EulersGem"
+srcDir = "vendor/eulers-gem"
+globs = ["EulersGem.+"]
+
+[[lean_lib]]
+name = "EulerPolyhedron"
+srcDir = "vendor/euler-polyhedron"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }

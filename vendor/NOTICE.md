@@ -1,0 +1,46 @@
+# Vendored sources: Euler's formula for convex polyhedra
+
+The theorem `DictoHeptahedra.Platonic.platonic_types_of_polytope` (the five Platonic types for actual convex polyhedra in
+real three-space) uses Euler's formula V - E + F = 2 for the geometric faces of a convex polytope. That proof is not ours.
+The files it needs are copied here, so that the entry builds against Mathlib alone.
+
+## `vendor/eulers-gem/` (Michal Wallace)
+
+- Source: <https://github.com/tangentproofs/eulers-gem>, directory `lean/`, commit `02c67906ae6b427f7c5c73fab0c89e7956a8a3c1`.
+- Author: Michal Wallace (tangentproofs). The main Euler-Poincaré proof (after Paulson's Isabelle development), face
+  finiteness, every edge of a polytope has exactly two vertices (`ncard_vertices_of_edge`), the `Set.ncard` double
+  counting, the Euler relation for polyhedral cones, and the definitions `affDim`, `IsPolytope`, `IsFaceOf`, `facesOfDim`
+  restated in `Challenge.lean`.
+- Files (17): `EulersGem/AffDim`, `CellGeometry`, `Cone`, `ConeFaceCell`, `ConeSlice`, `EdgeVertices`, `Embed`,
+  `EulerChar`, `EulerPoincare`, `FaceCell`, `Faces`, `Hyperplane`, `Platonic`, `PlatonicOfEuler`, `Polytope`,
+  `PolytopeFaces`, `SimplexEuler` (the import closure of what is used).
+- Licence: the file headers state "Released under Apache 2.0 license"; the repository's `LICENSE` file is the MIT licence
+  (copyright 2024 tangentstorm). Both permit this redistribution. The headers are kept unchanged and the repository's
+  `LICENSE` is copied as `vendor/eulers-gem/LICENSE`.
+
+## `vendor/euler-polyhedron/` (Kim Morrison)
+
+- Source: <https://github.com/kim-em/euler-polyhedron>, commit `f3e9e90d5f2a3cde517ed8e51a8d59cdeae092cb`.
+- Author: Kim Morrison. The final layers: a finite convex hull has a finite halfspace presentation (Fourier-Motzkin
+  elimination), which removes the halfspace hypothesis and gives `EulerPolyhedron.euler_polyhedron` for every polytope `p`
+  with `affDim p = 3`.
+- Files (4): `EulerPolyhedron`, `EulerPolyhedron/Elimination`, `EulerPolyhedron/Representation`,
+  `EulerPolyhedron/Halfspaces`.
+- Licence: Apache-2.0 (`vendor/euler-polyhedron/LICENSE`); headers kept unchanged.
+
+## Changes made here
+
+Only the Lean module header, so that the files can be imported by this entry's modules: the keyword `module` before the
+imports, `import` changed to `public import`, and `@[expose] public section` after the imports (`Elimination` and
+`Representation` were already modules and are unchanged). No statement or proof was changed. Upstream both projects use
+Lean v4.35.0-rc1 with Mathlib commit `09a9e06e`; here they build unchanged on this entry's toolchain v4.35.0-rc2 with
+Mathlib `v4.35.0-rc2`.
+
+## Ours
+
+`DictoHeptahedra/EdgeTwoFaces.lean`: every edge of a 3-dimensional convex polytope lies in exactly two 2-faces (through the
+tangent cone at the midpoint of the edge, whose faces correspond to the faces of the polytope through the edge; the Euler
+relation for polyhedral cones leaves exactly two 2-faces), a 3-dimensional polytope has at least four vertices
+(Krein-Milman), and the case of exactly two 2-faces is excluded. `DictoHeptahedra/EulerBridge.lean`: the counting step and
+the completed classification `EulerBridge.platonic_types_of_polytope'`, which assumes only `IsPolytope p`, `affDim p = 3`,
+`a` edges in every 2-face and `b` edges at every vertex.

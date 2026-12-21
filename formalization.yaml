@@ -45,7 +45,14 @@ project:
     and in R^3 the heptahedron has exactly 8/9 of the volume; at an atom of
     the tetrahedral-octahedral honeycomb the 48 corners cut there cover a
     neighbourhood of the atom, have disjoint open cones, and each wall
-    through the atom belongs to exactly two of them.
+    through the atom belongs to exactly two of them. Finally (classical) the
+    five Platonic types for actual convex polyhedra: a convex polytope in R^3
+    of affine dimension 3 with a edges on every 2-face and b edges at every
+    vertex has (a, b, V, E, F) of the tetrahedron, octahedron, cube,
+    icosahedron or dodecahedron, V, E, F the numbers of its geometric faces;
+    Euler's formula is the vendored proof of Michal Wallace (eulers-gem) with
+    Kim Morrison's final layers (euler-polyhedron), and that every edge lies
+    in exactly two 2-faces is proved here.
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -149,7 +156,25 @@ sources:
     relationship: "background"
     note: "The chamfer and the leapfrog as the Goldberg-Coxeter operations GC(2,0) and GC(1,1), used to define C80, C240, C320, C960 and C180, C540."
 
-related_formalizations: []
+related_formalizations:
+  - id: "https://github.com/tangentproofs/eulers-gem/tree/02c67906ae6b427f7c5c73fab0c89e7956a8a3c1/lean"
+    relationship: "other"
+    note: >-
+      Michal Wallace's eulers-gem: the main Lean proof of the Euler-Poincare
+      relation for convex polytopes (after Paulson), face finiteness, two
+      vertices on every edge, the Euler relation for polyhedral cones and the
+      definitions affDim, IsPolytope, IsFaceOf, facesOfDim. Its own
+      schlafli_pair_mem_of_regular_polytope proves the Platonic classification
+      with every edge in two faces and a halfspace presentation as hypotheses.
+      Seventeen of its files are vendored in vendor/eulers-gem (headers Apache
+      2.0, repository licence MIT), changed only to Lean module form.
+  - id: "https://github.com/kim-em/euler-polyhedron/tree/f3e9e90d5f2a3cde517ed8e51a8d59cdeae092cb"
+    relationship: "other"
+    note: >-
+      Kim Morrison's euler-polyhedron (Apache-2.0): the final layers, a finite
+      halfspace presentation for every finite convex hull, giving
+      euler_polyhedron for every polytope of affine dimension 3. Vendored in
+      vendor/euler-polyhedron, changed only to Lean module form.
 
 status:
   scope: >-
@@ -190,6 +215,11 @@ status:
     volume_cornerAt, volume_cutTet, fcc_star_cover, fcc_star_disjoint,
     fcc_star_walls, fcc_star_card. Not formalised: part (b) for other
     honeycombs and points, (d) and (e).
+    The Platonic types (classical, not a theorem of #126), formalised:
+    platonic_types (counting step, Euler's formula as a hypothesis),
+    platonic_types_of_polytope (actual convex polyhedra, no hypothesis beyond
+    IsPolytope, affine dimension 3 and the regularity counts a and b), and
+    the controls no_four_four_polytope and affDim_needed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -247,7 +277,12 @@ fidelity:
     Goldberg graphs C80 and C240 are defined as chamfers of the dodecahedron
     and truncated icosahedron graphs (faces from exact outer normals); that the
     chamfer is GP(2,0) and GP(2,2) is the Goldberg-Coxeter construction,
-    cited, not formalised.
+    cited, not formalised. (6) The Platonic types: the definitions of
+    polytope (convex hull of a finite set), face (convex extreme subset),
+    affine dimension and the faces of dimension d are restated from
+    eulers-gem word for word; the regularity of the polyhedron is stated as
+    counts only (a edges on every 2-face, b edges at every vertex), not as
+    congruence of faces.
 
 review:
   status: "self-assessed"
@@ -265,7 +300,10 @@ review:
     the global statement with all contacts of positive area does not follow;
     for Proposition 10 the star cover claimed out to 3, disjointness of the closed
     cones, a corner cut at a half and the wall count with one corner removed
-    fail; changed Challenge statements are rejected by the comparator. The paper #126 had an
+    fail; for the Platonic types the false variants are refuted in Lean
+    (the type (4, 4), no_four_four_polytope; dropping affine dimension 3,
+    affDim_needed); changed Challenge statements are rejected by the
+    comparator. The paper #126 had an
     adversarial AI review; it has not had human peer review.
 
 alignment:
@@ -326,8 +364,16 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "With fcc_star_cover, fcc_star_disjoint, fcc_star_card."
+    - source: "The five Platonic types (classical: Euclid XIII; Euler, Schläfli), for the solids D, I, C, T, O of #126"
+      lean: "DictoHeptahedra.Platonic.platonic_types_of_polytope"
+      module: "Challenge"
+      status: "proved"
+      note: "With platonic_types (counting step) and the controls no_four_four_polytope, affDim_needed. Euler's formula from the vendored eulers-gem (Wallace) and euler-polyhedron (Morrison)."
 
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the Palomar template. Mathematical
   credits as listed under sources: Goldberg (1977, 1978; 1937); Conway and
   Torquato; Gabbrielli, Jiao and Torquato; Caspar and Klug; Coxeter; Dutour Sikiric and Deza.
+  Euler's formula for convex polyhedra: Michal Wallace (eulers-gem, the main
+  proof) and Kim Morrison (euler-polyhedron, the final layers), vendored with
+  their licences (vendor/NOTICE.md).

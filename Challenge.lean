@@ -15,6 +15,7 @@ The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut ea
 opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the
 lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type
 found by Goldberg (Geom. Dedicata 1978); for the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
+Also (classical, last section): the five Platonic types of the solids D, I, C, T, O, for actual convex polyhedra in ℝ³.
 With Claude (Anthropic).
 -/
 
@@ -933,5 +934,58 @@ theorem fcc_star_card : Fintype.card SIdx = 48 := by
   sorry
 
 end Stars
+
+/-! The five Platonic types (classical: Euclid XIII; Euler, Schläfli): the counting step, and the theorem for actual
+convex polyhedra in real three-space, proved with Euler's formula from Wallace's eulers-gem and Morrison's
+euler-polyhedron (vendored in `vendor/`, Apache-2.0). The four definitions are theirs (`EulersGem.affDim`,
+`EulersGem.IsPolytope`, `EulersGem.IsFaceOf`, `EulersGem.Platonic.facesOfDim`), restated word for word. -/
+namespace Platonic
+section Geometry
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+/-- Affine dimension of a set: `-1` for the empty set, else the dimension of its affine span. -/
+noncomputable def affDim (s : Set E) : ℤ :=
+  match (affineSpan ℝ s).finDim with
+  | ⊥ => -1
+  | (n : ℕ) => n
+/-- A polytope: the convex hull of a finite set. -/
+def IsPolytope (S : Set E) : Prop :=
+  ∃ V : Set E, V.Finite ∧ S = convexHull ℝ V
+/-- `T` is a face of `S`: an extreme subset of `S` that is convex. -/
+structure IsFaceOf (S T : Set E) : Prop where
+  isExtreme : IsExtreme ℝ S T
+  convex : Convex ℝ T
+/-- The faces of `p` of affine dimension `d` (`d = 0, 1, 2`: vertices, edges, 2-faces). -/
+def facesOfDim (p : Set E) (d : ℤ) : Set (Set E) :=
+  {f : Set E | IsFaceOf p f ∧ affDim f = d}
+end Geometry
+/-- **The five Platonic types, counting step.** `V - E + F = 2` assumed; every face a `p`-gon, `q` faces at every corner:
+`(p, q, V, E, F)` is that of the tetrahedron, octahedron, cube, icosahedron or dodecahedron. -/
+theorem platonic_types (p q V E F : ℕ) (hp : 3 ≤ p) (hq : 3 ≤ q)
+    (heuler : (V : ℤ) - E + F = 2) (hf : p * F = 2 * E) (hv : q * V = 2 * E) :
+    (p, q, V, E, F) ∈ [(3, 3, 4, 6, 4), (3, 4, 6, 12, 8), (4, 3, 8, 12, 6), (3, 5, 12, 30, 20), (5, 3, 20, 30, 12)] := by
+  sorry
+/-- **The five Platonic types for convex polyhedra.** A convex polytope in real three-space of affine dimension 3 with
+every 2-face containing exactly `a` edges and every vertex in exactly `b` edges has `(a, b, V, E, F)` one of the five
+Platonic types, `V, E, F` the numbers of its geometric faces of dimension 0, 1, 2. Euler's formula is proved, not assumed. -/
+theorem platonic_types_of_polytope {p : Set (EuclideanSpace ℝ (Fin 3))} {a b : ℕ}
+    (hp : IsPolytope p) (hdim : affDim p = 3)
+    (hface_edges : ∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = a)
+    (hvert_edges : ∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = b) :
+    (a, b, (facesOfDim p 0).ncard, (facesOfDim p 1).ncard, (facesOfDim p 2).ncard) ∈
+      [(3, 3, 4, 6, 4), (3, 4, 6, 12, 8), (4, 3, 8, 12, 6), (3, 5, 12, 30, 20), (5, 3, 20, 30, 12)] := by
+  sorry
+/-- Control: no convex polyhedron has square faces, four at every vertex (the type `(4, 4)` of the square tiling). -/
+theorem no_four_four_polytope {p : Set (EuclideanSpace ℝ (Fin 3))} (hp : IsPolytope p) (hdim : affDim p = 3)
+    (hface_edges : ∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = 4)
+    (hvert_edges : ∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = 4) : False := by
+  sorry
+/-- Control: without `affDim p = 3` the statement is false (the empty polytope has no faces at all). -/
+theorem affDim_needed : ¬ ∀ (p : Set (EuclideanSpace ℝ (Fin 3))) (a b : ℕ), IsPolytope p →
+    (∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = a) →
+    (∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = b) →
+    (a, b, (facesOfDim p 0).ncard, (facesOfDim p 1).ncard, (facesOfDim p 2).ncard) ∈
+      [(3, 3, 4, 6, 4), (3, 4, 6, 12, 8), (4, 3, 8, 12, 6), (3, 5, 12, 30, 20), (5, 3, 20, 30, 12)] := by
+  sorry
+end Platonic
 
 end DictoHeptahedra

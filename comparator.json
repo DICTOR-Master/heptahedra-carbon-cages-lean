@@ -64,7 +64,11 @@
     "DictoHeptahedra.fcc_star_cover",
     "DictoHeptahedra.fcc_star_disjoint",
     "DictoHeptahedra.fcc_star_walls",
-    "DictoHeptahedra.fcc_star_card"
+    "DictoHeptahedra.fcc_star_card",
+    "DictoHeptahedra.Platonic.platonic_types",
+    "DictoHeptahedra.Platonic.platonic_types_of_polytope",
+    "DictoHeptahedra.Platonic.no_four_four_polytope",
+    "DictoHeptahedra.Platonic.affDim_needed"
   ],
   "definition_names": [],
   "permitted_axioms": [
