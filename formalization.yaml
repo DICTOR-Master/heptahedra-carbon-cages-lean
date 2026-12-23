@@ -166,7 +166,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean"
     relationship: "other"
-    note: "DICTO's entry PALOMAR-2026-12-18-000123 v1 (The DICTO Heptahedra networks, paper #136): the networks of these heptahedra in the builds of the Platonic solids."
+    note: "DICTO's entry PALOMAR-2026-12-18-000123 v1 (The DICTO Heptahedra networks, paper #136): the networks of these heptahedra in the builds of the Platonic solids, the cuboctahedron and the rhombic dodecahedron."
   - id: "https://github.com/tangentproofs/eulers-gem/tree/02c67906ae6b427f7c5c73fab0c89e7956a8a3c1/lean"
     relationship: "other"
     note: >-
