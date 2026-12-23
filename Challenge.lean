@@ -15,7 +15,7 @@ The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut ea
 opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the
 lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type
 found by Goldberg (Geom. Dedicata 1978); for the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
-Also: DICTO's Penta-die (#35) is no Goldberg cage; (classical, last section) the five Platonic types D, I, C, T, O in ℝ³.
+Also: no skin of a 360-cone build (the cone count of DICTO's Penta-die, #35) has the `20 T` vertices of a Goldberg cage; (classical, last section) the five Platonic types D, I, C, T, O in ℝ³.
 With Claude (Anthropic).
 -/
 

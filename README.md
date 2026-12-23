@@ -18,8 +18,9 @@ solid, cone by cone over its surface triangles; then the pieces of skin `d` touc
 the dual graph of the surface cut into `(d + 1)²` small triangles per face (`global_network`), one piece for each vertex of
 that graph and one pentagon contact for each edge. For the dodecahedron and icosahedron builds (proved to satisfy the
 hypothesis from exact coordinates) this is the network of the Goldberg cages GP(d + 1, d + 1) (C60, C240, C540, C960, …) and
-GP(d + 1, 0) (C20, C80, C180, C320, …), matched to independently built cage graphs by kernel-checked isomorphisms for
-`d = 0` to `3`; the octahedron and cube builds give the cube graph and the truncated octahedron. Question answered (DICTO's):
+GP(d + 1, 0) (C20, C80, C180, C320, …), for every `d` by graph isomorphisms with GP built from Coxeter's net (`ico_skin_GP`,
+`dod_skin_GP`), and for `d = 0` to `3` also by kernel-checked isomorphisms with independently built cage graphs; the bodies
+of the octahedron and cube builds give the cube graph and the truncated octahedron. Question answered (DICTO's):
 which pieces cut from the centre of a solid fill space, and what do their skins build around it? And where do the cut
 corners go: the corner cut at a point is the one-third homothety of its tetrahedron (1/27 of the volume, the heptahedron
 keeping exactly 8/9), and at an atom of the close-packed honeycomb the 48 corners cut there form one solid star.
@@ -87,8 +88,9 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     three dimensions the general hypothesis `ClosedFan` allows all steps in a proper subspace); the cover is a
     separate argument: one linear form per cone such that across each wall the neighbour's form agrees on the two
     shared steps and is smaller on the third (a convex lifting of the fan, checked exactly in `ℤ[φ]`); for a point
-    `x`, the cone whose form is largest at `x` has all coordinates of `x` nonnegative, and the member at the floor of
-    the coordinates contains `x`.
+    `x`, take the cone whose form is largest at `x`; its three steps are independent (the one clause of the closed-fan
+    certificate used here), so `x` has coordinates in it, and each is nonnegative because the neighbour's form is not
+    larger at `x`; the member at the floor of the coordinates contains `x`.
   - `ico_network`, `dod_network`: the global statement for the two builds; `ico_pieces`, `dod_pieces`: skin `d` has
     `20 (d + 1)²` and `60 (d + 1)²` members; `ico_bonds`, `dod_bonds`: every member has exactly three bonds, and there are
     `30 (d + 1)²` and `90 (d + 1)²` bonds.
@@ -113,11 +115,12 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     pentakis dodecahedron. `ico_skin_GP`, `dod_skin_GP` combine them: skin `d` is GP(d + 1, 0), resp. GP(d + 1, d + 1),
     for every `d`. Exact integer proofs for all `m`, not finite checks.
   - **DICTO's Penta-die (#35), an addition** (`PentaDie.lean`). The Penta-die build has 360 cones (72 faces × 5), so its
-    skin `n` has `360 (n + 1)²` members; a Goldberg cage GC(h, k)[C20] has `20 (h² + hk + k²)` vertices.
+    skin `n` has `360 (n + 1)²` members; a Goldberg cage GC(h, k)[C20] has `20 (h² + hk + k²)` vertices
+    (classical: Goldberg 1937; Coxeter 1971; cited, not formalised here for general `(h, k)`).
     `pentaDie_T_impossible`: `h² + hk + k² = 18 (n + 1)²` has no solution in natural numbers for any `n` (2-adic descent:
     `x² + xy + y² = 2c²` forces `c = 0`). `pentaDie_not_cage`: for every build of 360 cones (any steps), every skin `n`
-    and every graph with `20 (h² + hk + k²)` vertices, the bond graph is not isomorphic to it. So the Penta-die is never
-    a Goldberg cage, whatever its faces.
+    and every graph with `20 (h² + hk + k²)` vertices, the bond graph is not isomorphic to it. So, granted its 360 cones and the
+    classical vertex count, the Penta-die is never a Goldberg cage, whatever its faces.
 * **The octahedron and cube builds (the swap)** (`OctBody.lean`, `OcBuilds.lean`). `octBody`: the 8 half cubes of the
   octahedron with vertices `±3 e_i` make exactly the truncated octahedron `|xᵢ| ≤ 2, |x₀| + |x₁| + |x₂| ≤ 3`, and two of
   them meet only on a coordinate plane (`octBody_disjoint`). `oct_closedFan`, `cub_closedFan`, `oct_surface`,
@@ -193,8 +196,9 @@ class `((d + 1)h, (d + 1)k)`; proved here for the icosahedron and dodecahedron b
 for the icosahedron, dodecahedron, octahedron and cube builds (general convex solids: stated as the hypothesis `ClosedFan`).
 From Proposition 10: part (b) for honeycombs other than the tetrahedral-octahedral vertex star (the paper's proof, through the
 triangulation of space by the tetrahedra), and parts (d) (Vacuus fins) and (e) (Voronoi corners). For the Penta-die
-(an addition): its build data (that it has 360 cones is used as the hypothesis of `pentaDie_not_cage`) and its network's
-30 octagonal faces at skins 0 to 3 (checked in the study, not here).
+(an addition): its build data (that it has 360 cones is used as the hypothesis of `pentaDie_not_cage`), the vertex count `20 (h² + hk + k²)` of
+GC(h, k)[C20] for general `(h, k)` (classical, cited; `pentaDie_not_cage` is stated for every graph with that many vertices)
+and its network's 30 octagonal faces at skins 0 to 3 (checked in the study, not here).
 
 ## Proof account
 
@@ -243,8 +247,9 @@ by field inside `facesOfDim_eq`.
 * **Every depth at once.** The network statement is proved for every `d` by a local-to-global argument (a contact lemma in a
   unit cell, one cone, the walls between cones, and a cone-adjacency hypothesis `ClosedFan` checked from exact coordinates in
   `ℤ[φ]` for the icosahedron and dodecahedron builds), not by enumeration; the counts `20 (d + 1)²`, `60 (d + 1)²` and three
-  bonds per piece follow. The identifications with the named cages for `d ≤ 3` are kernel-checked graph isomorphisms against
-  cage graphs built independently from coordinates, chamfers and leapfrogs.
+  bonds per piece follow. The identification with GP(d + 1, 0) and GP(d + 1, d + 1) is proved for every `d` (`ico_skin_GP`,
+  `dod_skin_GP`, GP from Coxeter's net); for `d ≤ 3` there are also kernel-checked graph isomorphisms against cage graphs
+  built independently from coordinates, chamfers and leapfrogs.
 * **Audience.** Space-filling polyhedra and tilings (Goldberg; Conway and Torquato; Gabbrielli, Jiao and Torquato), the
   combinatorics of Goldberg polyhedra and of the Goldberg–Coxeter construction (Dutour Sikirić and Deza 2004), and
   mathematical chemistry of fullerenes and carbon onions: the running totals 60, 300, 840, 1800 of the filled dodecahedron
