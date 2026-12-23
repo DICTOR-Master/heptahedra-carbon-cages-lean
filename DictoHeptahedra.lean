@@ -27,3 +27,4 @@ public import DictoHeptahedra.ClassBuilds
 public import DictoHeptahedra.Stars
 public import DictoHeptahedra.Fill
 public import DictoHeptahedra.EulerBridge
+public import DictoHeptahedra.AllSkins
