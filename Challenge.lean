@@ -25,11 +25,9 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 def pt (o a b c : V) (s t r : ℝ) : V := o + s • a + t • b + r • c
 /-- The parallelepiped `o + s a + t b + r c`, `s, t, r ∈ [0, 1]`. -/
 def par (o a b c : V) : Set V := {x | ∃ s t r : ℝ, 0 ≤ s ∧ s ≤ 1 ∧ 0 ≤ t ∧ t ≤ 1 ∧ 0 ≤ r ∧ r ≤ 1 ∧ x = pt o a b c s t r}
-/-- Its first half, `s + t + r ≤ 3/2`. -/
-def half1 (o a b c : V) : Set V :=
+/-- Its first half, `s + t + r ≤ 3/2`. -/ def half1 (o a b c : V) : Set V :=
   {x | ∃ s t r : ℝ, 0 ≤ s ∧ 0 ≤ t ∧ 0 ≤ r ∧ s + t + r ≤ 3 / 2 ∧ s ≤ 1 ∧ t ≤ 1 ∧ r ≤ 1 ∧ x = pt o a b c s t r}
-/-- Its second half, `s + t + r ≥ 3/2`. -/
-def half2 (o a b c : V) : Set V :=
+/-- Its second half, `s + t + r ≥ 3/2`. -/ def half2 (o a b c : V) : Set V :=
   {x | ∃ s t r : ℝ, 0 ≤ s ∧ s ≤ 1 ∧ 0 ≤ t ∧ t ≤ 1 ∧ 0 ≤ r ∧ r ≤ 1 ∧ 3 / 2 ≤ s + t + r ∧ x = pt o a b c s t r}
 /-- The point reflection through the centre of the parallelepiped. -/
 noncomputable def refl (o a b c : V) (x : V) : V := (2 : ℝ) • (o + (1 / 2 : ℝ) • (a + b + c)) - x
@@ -40,10 +38,8 @@ def cutTet (O X₁ X₂ X₃ : V) : Set V :=
     x = O + l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O)}
 /-- The lattice vector with integer coordinates `i, j, k`. -/
 def latv (a b c : V) (i j k : ℤ) : V := (i : ℝ) • a + (j : ℝ) • b + (k : ℝ) • c
-/-- The step along an edge: two thirds of it. -/
-noncomputable def stp (O X : V) : V := (2 / 3 : ℝ) • (X - O)
-/-- A translate of a set. -/
-def tshift (v : V) (S : Set V) : Set V := (fun z => z + v) '' S
+/-- The step along an edge: two thirds of it. -/ noncomputable def stp (O X : V) : V := (2 / 3 : ℝ) • (X - O)
+/-- A translate of a set. -/ def tshift (v : V) (S : Set V) : Set V := (fun z => z + v) '' S
 /-- The cone from `o` over the edges `a, b, c`. -/
 def cone (o a b c : V) : Set V := {y | ∃ s t r : ℝ, 0 ≤ s ∧ 0 ≤ t ∧ 0 ≤ r ∧ y = pt o a b c s t r}
 /-- **Proposition 3 (a).** The parallelepiped is the union of its two halves. -/
@@ -95,19 +91,15 @@ Cone coordinates: `coordMap o a b c x = o + x₀ a + x₁ b + x₂ c` with the s
 `n ∈ ℤ³` is the half `∑ tᵢ ≤ 3/2` (`t = x - n`) of the unit cell at `n`, the window piece the other half (`coordMap_piece`,
 `coordMap_window`: the translates of `half1`, `half2`). A contact of positive area is three points not on a line in the
 intersection (`areaContact`); for these convex pieces and faces this is overlap in positive area. -/
-/-- A set has positive area (in the sense used here) when it contains three points not on a line. -/
-def areaSet (S : Set V) : Prop :=
+/-- A set has positive area (in the sense used here) when it contains three points not on a line. -/ def areaSet (S : Set V) : Prop :=
   ∃ p ∈ S, ∃ q ∈ S, ∃ r ∈ S, LinearIndependent ℝ ![q - p, r - p]
 /-- Two sets have a contact of positive area when their intersection contains three points not on a line. -/
 def areaContact (A B : Set V) : Prop := areaSet (A ∩ B)
 /-- Two sets have a contact of positive length when their intersection contains two different points. -/
 def lineContact (A B : Set V) : Prop := ∃ p ∈ A ∩ B, ∃ q ∈ A ∩ B, p ≠ q
-/-- Cone coordinates. -/
-abbrev Pt3 := Fin 3 → ℝ
-/-- Lattice indices. -/
-abbrev Z3 := Fin 3 → ℤ
-/-- The unit cell at `n`. -/
-def cell (n : Z3) : Set Pt3 :=
+/-- Cone coordinates. -/ abbrev Pt3 := Fin 3 → ℝ
+/-- Lattice indices. -/ abbrev Z3 := Fin 3 → ℤ
+/-- The unit cell at `n`. -/ def cell (n : Z3) : Set Pt3 :=
   {x | ((n 0 : ℝ) ≤ x 0 ∧ x 0 ≤ n 0 + 1) ∧ ((n 1 : ℝ) ≤ x 1 ∧ x 1 ≤ n 1 + 1) ∧
     ((n 2 : ℝ) ≤ x 2 ∧ x 2 ≤ n 2 + 1)}
 /-- The sum of the coordinates of `x` measured from the corner `n`. -/
@@ -123,32 +115,24 @@ def pentPiece (n : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ piece n ∧ x k = n k
 def pentWindow (m : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ window m ∧ x k = m k + 1}
 /-- The triangle face of the window piece at `m` on the plane `s_k = m_k`. -/
 def triWindow (m : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ window m ∧ x k = m k}
-/-- The unit lattice vector `e_k`. -/
-def eIdx (k : Fin 3) : Z3 := fun l => if l = k then 1 else 0
-/-- Indices with no negative entry (the pieces of the build). -/
-def nonneg (n : Z3) : Prop := 0 ≤ n 0 ∧ 0 ≤ n 1 ∧ 0 ≤ n 2
-/-- The shell number `n₀ + n₁ + n₂`. -/
-def isum (n : Z3) : ℤ := n 0 + n 1 + n 2
+/-- The unit lattice vector `e_k`. -/ def eIdx (k : Fin 3) : Z3 := fun l => if l = k then 1 else 0
+/-- Indices with no negative entry (the pieces of the build). -/ def nonneg (n : Z3) : Prop := 0 ≤ n 0 ∧ 0 ≤ n 1 ∧ 0 ≤ n 2
+/-- The shell number `n₀ + n₁ + n₂`. -/ def isum (n : Z3) : ℤ := n 0 + n 1 + n 2
 /-- The plane `s₀ + s₁ + s₂ = c` (the outer face of the cone's tetrahedron scaled by `2c/3`). -/
 def level (c : ℝ) : Set Pt3 := {x | x 0 + x 1 + x 2 = c}
-/-- The up triangle at `n`: corners `n + e₀, n + e₁, n + e₂`. -/
-def upTri (n : Z3) : Set Pt3 :=
+/-- The up triangle at `n`: corners `n + e₀, n + e₁, n + e₂`. -/ def upTri (n : Z3) : Set Pt3 :=
   {x | ((n 0 : ℝ) ≤ x 0 ∧ (n 1 : ℝ) ≤ x 1 ∧ (n 2 : ℝ) ≤ x 2) ∧ tsum n x = 1}
-/-- The down triangle at `m`: corners `m + e₀ + e₁, m + e₀ + e₂, m + e₁ + e₂`. -/
-def downTri (m : Z3) : Set Pt3 :=
+/-- The down triangle at `m`: corners `m + e₀ + e₁, m + e₀ + e₂, m + e₁ + e₂`. -/ def downTri (m : Z3) : Set Pt3 :=
   {x | (x 0 ≤ m 0 + 1 ∧ x 1 ≤ m 1 + 1 ∧ x 2 ≤ m 2 + 1) ∧ tsum m x = 2}
-/-- Members of a skin: `Sum.inl n` is the piece at `n`, `Sum.inr m` the window piece at `m`. -/
-abbrev Tile := Z3 ⊕ Z3
-/-- The solid of a member. -/
-def solid (X : Tile) : Set Pt3 := Sum.elim piece window X
+/-- Members of a skin: `Sum.inl n` is the piece at `n`, `Sum.inr m` the window piece at `m`. -/ abbrev Tile := Z3 ⊕ Z3
+/-- The solid of a member. -/ def solid (X : Tile) : Set Pt3 := Sum.elim piece window X
 /-- The section of a member by the plane `∑ sᵢ = d + 1`: up triangle or down triangle. -/
 def sect (X : Tile) : Set Pt3 := Sum.elim upTri downTri X
 /-- The pentagon faces of a member. -/
 def pent (X : Tile) (k : Fin 3) : Set Pt3 := Sum.elim (fun n => pentPiece n k) (fun m => pentWindow m k) X
 /-- Membership of skin `d`: pieces of shell `d` and the window pieces that come in with it (shell number `d - 1`). -/
 def inSkin (d : ℕ) (X : Tile) : Prop := Sum.elim (fun n => nonneg n ∧ isum n = d) (fun m => nonneg m ∧ isum m + 1 = d) X
-/-- The pentagon contact between two members. -/
-def pentContact (X Y : Tile) : Prop := ∃ k l, areaContact (pent X k) (pent Y l)
+/-- The pentagon contact between two members. -/ def pentContact (X Y : Tile) : Prop := ∃ k l, areaContact (pent X k) (pent Y l)
 /-- The point of the cone with coordinates `x` (steps `a, b, c` from `o`). -/
 def coordMap (o a b c : V) (x : Pt3) : V := o + x 0 • a + x 1 • b + x 2 • c
 /-- **Contacts of positive area are kept by the affine coordinate map**, so they can be read in unit cubes. -/
@@ -237,16 +221,13 @@ truncated icosahedron), the chamfer (Goldberg–Coxeter operation GC(2,0)) and t
 different members have disjoint interiors (`fan_disjoint`); the four builds cover space (`FillsSpace`, `ico_fills`, …). -/
 set_option maxRecDepth 100000
 set_option maxHeartbeats 4000000
-/-- `a + b φ`. -/
-abbrev ZP := ℤ × ℤ
-/-- A vector with entries in `ℤ[φ]`. -/
-abbrev ZV := ZP × ZP × ZP
+/-- `a + b φ`. -/ abbrev ZP := ℤ × ℤ
+/-- A vector with entries in `ℤ[φ]`. -/ abbrev ZV := ZP × ZP × ZP
 def zpAdd (x y : ZP) : ZP := (x.1 + y.1, x.2 + y.2)
 def zpNeg (x : ZP) : ZP := (-x.1, -x.2)
 def zpSub (x y : ZP) : ZP := (x.1 - y.1, x.2 - y.2)
 def zpMul (x y : ZP) : ZP := (x.1 * y.1 + x.2 * y.2, x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
-/-- Exact positivity of `a + b φ`. -/
-def zpPos (x : ZP) : Bool :=
+/-- Exact positivity of `a + b φ`. -/ def zpPos (x : ZP) : Bool :=
   (decide (0 ≤ x.1) && decide (0 ≤ x.2) && decide (0 < x.1 + x.2)) ||
   (decide (0 < x.1) && decide (x.2 < 0) && decide (0 < x.1 * x.1 + x.1 * x.2 - x.2 * x.2)) ||
   (decide (x.1 < 0) && decide (0 < x.2) && decide (x.1 * x.1 + x.1 * x.2 - x.2 * x.2 < 0))
@@ -259,40 +240,28 @@ def zvCross (u v : ZV) : ZV :=
   (zpSub (zpMul u.2.1 v.2.2) (zpMul u.2.2 v.2.1), zpSub (zpMul u.2.2 v.1) (zpMul u.1 v.2.2),
     zpSub (zpMul u.1 v.2.1) (zpMul u.2.1 v.1))
 def zvDet (u v w : ZV) : ZP := zvDot u (zvCross v w)
-/-- The golden ratio. -/
-noncomputable def gold : ℝ := (1 + Real.sqrt 5) / 2
-/-- The real number `a + b φ`. -/
-noncomputable def ev (x : ZP) : ℝ := x.1 + x.2 * gold
-/-- The real vector of a `ℤ[φ]` vector. -/
-noncomputable def evV (u : ZV) : Fin 3 → ℝ := ![ev u.1, ev u.2.1, ev u.2.2]
-/-- Entry `i` of a triple. -/
-def g3 {α : Type*} (x : α × α × α) (i : ℕ) : α := if i = 0 then x.1 else if i = 1 then x.2.1 else x.2.2
+/-- The golden ratio. -/ noncomputable def gold : ℝ := (1 + Real.sqrt 5) / 2
+/-- The real number `a + b φ`. -/ noncomputable def ev (x : ZP) : ℝ := x.1 + x.2 * gold
+/-- The real vector of a `ℤ[φ]` vector. -/ noncomputable def evV (u : ZV) : Fin 3 → ℝ := ![ev u.1, ev u.2.1, ev u.2.2]
+/-- Entry `i` of a triple. -/ def g3 {α : Type*} (x : α × α × α) (i : ℕ) : α := if i = 0 then x.1 else if i = 1 then x.2.1 else x.2.2
 def zv0 : ZV := ((0, 0), (0, 0), (0, 0))
-/-- The six permutations of three positions. -/
-def perm6N (n : ℕ) : Equiv.Perm (Fin 3) :=
+/-- The six permutations of three positions. -/ def perm6N (n : ℕ) : Equiv.Perm (Fin 3) :=
   if n = 1 then Equiv.swap 0 1 else if n = 2 then Equiv.swap 0 2 else if n = 3 then Equiv.swap 1 2
   else if n = 4 then Equiv.swap 0 1 * Equiv.swap 1 2 else if n = 5 then Equiv.swap 1 2 * Equiv.swap 0 1 else 1
-/-- The squared distance of two directions. -/
-def zvD2 (u v : ZV) : ZP := zvDot (zvSub u v) (zvSub u v)
-/-- Corner directions (`a + b φ` per coordinate). -/
-def icoDirs : List ZV :=
+/-- The squared distance of two directions. -/ def zvD2 (u v : ZV) : ZP := zvDot (zvSub u v) (zvSub u v)
+/-- Corner directions (`a + b φ` per coordinate). -/ def icoDirs : List ZV :=
   [((0, 0), (1, 0), (0, 1)), ((1, 0), (0, 1), (0, 0)), ((0, 1), (0, 0), (1, 0)), ((0, 0), (1, 0), (0, -1)),
    ((1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (1, 0)), ((0, 0), (-1, 0), (0, 1)), ((-1, 0), (0, 1), (0, 0)),
    ((0, 1), (0, 0), (-1, 0)), ((0, 0), (-1, 0), (0, -1)), ((-1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (-1, 0))]
-/-- The triangles (cones), corner labels. -/
-def icoTri : List (ℕ × ℕ × ℕ) :=
+/-- The triangles (cones), corner labels. -/ def icoTri : List (ℕ × ℕ × ℕ) :=
   [(0, 1, 2), (0, 1, 7), (0, 2, 6), (0, 5, 6), (0, 5, 7), (1, 2, 8), (1, 3, 7), (1, 3, 8), (2, 4, 6), (2, 4, 8), (3, 7, 11), (3, 8, 9), (3, 9, 11), (4, 6, 10), (4, 8, 9), (4, 9, 10), (5, 6, 10), (5, 7, 11), (5, 10, 11), (9, 10, 11)]
-/-- The partner cone across the wall opposite position 0, 1, 2. -/
-def icoPart : List (ℕ × ℕ × ℕ) :=
+/-- The partner cone across the wall opposite position 0, 1, 2. -/ def icoPart : List (ℕ × ℕ × ℕ) :=
   [(5, 2, 1), (6, 4, 0), (8, 3, 0), (16, 2, 4), (17, 1, 3), (9, 7, 0), (10, 1, 7), (11, 5, 6), (13, 2, 9), (14, 5, 8), (17, 12, 6), (14, 12, 7), (19, 10, 11), (16, 15, 8), (11, 15, 9), (19, 13, 14), (13, 18, 3), (10, 18, 4), (19, 17, 16), (18, 12, 15)]
-/-- The permutation (`perm6N`) of the cone at each wall. -/
-def icoSg : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the cone at each wall. -/ def icoSg : List (ℕ × ℕ × ℕ) :=
   [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
-/-- The permutation (`perm6N`) of the partner at each wall. -/
-def icoSg' : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the partner at each wall. -/ def icoSg' : List (ℕ × ℕ × ℕ) :=
   [(0, 0, 0), (3, 3, 0), (3, 3, 3), (0, 3, 0), (0, 3, 0), (3, 3, 4), (0, 4, 0), (0, 3, 0), (0, 4, 0), (0, 4, 0), (4, 3, 4), (4, 0, 4), (3, 3, 3), (4, 3, 4), (4, 0, 4), (0, 3, 3), (4, 0, 4), (4, 3, 4), (4, 3, 3), (4, 4, 4)]
-/-- Corner directions (`a + b φ` per coordinate). -/
-def dodDirs : List ZV :=
+/-- Corner directions (`a + b φ` per coordinate). -/ def dodDirs : List ZV :=
   [((1, 0), (1, 0), (1, 0)), ((1, 0), (1, 0), (-1, 0)), ((1, 0), (-1, 0), (1, 0)), ((1, 0), (-1, 0), (-1, 0)),
    ((-1, 0), (1, 0), (1, 0)), ((-1, 0), (1, 0), (-1, 0)), ((-1, 0), (-1, 0), (1, 0)), ((-1, 0), (-1, 0), (-1, 0)),
    ((0, 0), (-1, 1), (0, 1)), ((-1, 1), (0, 1), (0, 0)), ((0, 1), (0, 0), (-1, 1)), ((0, 0), (-1, 1), (0, -1)),
@@ -301,22 +270,16 @@ def dodDirs : List ZV :=
    ((0, 0), (0, 1), (1, 0)), ((0, 1), (1, 0), (0, 0)), ((1, 0), (0, 0), (0, 1)), ((0, 0), (0, 1), (-1, 0)),
    ((0, 1), (-1, 0), (0, 0)), ((-1, 0), (0, 0), (0, 1)), ((0, 0), (0, -1), (1, 0)), ((0, -1), (1, 0), (0, 0)),
    ((1, 0), (0, 0), (0, -1)), ((0, 0), (0, -1), (-1, 0)), ((0, -1), (-1, 0), (0, 0)), ((-1, 0), (0, 0), (0, -1))]
-/-- The triangles (cones), corner labels. -/
-def dodTri : List (ℕ × ℕ × ℕ) :=
+/-- The triangles (cones), corner labels. -/ def dodTri : List (ℕ × ℕ × ℕ) :=
   [(20, 0, 8), (20, 0, 9), (20, 4, 8), (20, 4, 15), (20, 9, 15), (21, 0, 9), (21, 0, 10), (21, 1, 9), (21, 1, 16), (21, 10, 16), (22, 0, 8), (22, 0, 10), (22, 2, 10), (22, 2, 14), (22, 8, 14), (23, 1, 9), (23, 1, 11), (23, 5, 11), (23, 5, 15), (23, 9, 15), (24, 2, 10), (24, 2, 12), (24, 3, 12), (24, 3, 16), (24, 10, 16), (25, 4, 8), (25, 4, 13), (25, 6, 13), (25, 6, 14), (25, 8, 14), (26, 2, 12), (26, 2, 14), (26, 6, 14), (26, 6, 18), (26, 12, 18), (27, 4, 13), (27, 4, 15), (27, 5, 15), (27, 5, 19), (27, 13, 19), (28, 1, 11), (28, 1, 16), (28, 3, 16), (28, 3, 17), (28, 11, 17), (29, 3, 12), (29, 3, 17), (29, 7, 17), (29, 7, 18), (29, 12, 18), (30, 6, 13), (30, 6, 18), (30, 7, 18), (30, 7, 19), (30, 13, 19), (31, 5, 11), (31, 5, 19), (31, 7, 17), (31, 7, 19), (31, 11, 17)]
-/-- The partner cone across the wall opposite position 0, 1, 2. -/
-def dodPart : List (ℕ × ℕ × ℕ) :=
+/-- The partner cone across the wall opposite position 0, 1, 2. -/ def dodPart : List (ℕ × ℕ × ℕ) :=
   [(10, 2, 1), (5, 4, 0), (25, 0, 3), (36, 4, 2), (19, 3, 1), (1, 7, 6), (11, 9, 5), (15, 5, 8), (41, 9, 7), (24, 8, 6), (0, 14, 11), (6, 12, 10), (20, 11, 13), (31, 14, 12), (29, 13, 10), (7, 19, 16), (40, 17, 15), (55, 16, 18), (37, 19, 17), (4, 18, 15), (12, 24, 21), (30, 22, 20), (45, 21, 23), (42, 24, 22), (9, 23, 20), (2, 29, 26), (35, 27, 25), (50, 26, 28), (32, 29, 27), (14, 28, 25), (21, 34, 31), (13, 32, 30), (28, 31, 33), (51, 34, 32), (49, 33, 30), (26, 39, 36), (3, 37, 35), (18, 36, 38), (56, 39, 37), (54, 38, 35), (16, 44, 41), (8, 42, 40), (23, 41, 43), (46, 44, 42), (59, 43, 40), (22, 49, 46), (43, 47, 45), (57, 46, 48), (52, 49, 47), (34, 48, 45), (27, 54, 51), (33, 52, 50), (48, 51, 53), (58, 54, 52), (39, 53, 50), (17, 59, 56), (38, 58, 55), (47, 59, 58), (53, 56, 57), (44, 57, 55)]
-/-- The permutation (`perm6N`) of the cone at each wall. -/
-def dodSg : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the cone at each wall. -/ def dodSg : List (ℕ × ℕ × ℕ) :=
   [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
-/-- The permutation (`perm6N`) of the partner at each wall. -/
-def dodSg' : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the partner at each wall. -/ def dodSg' : List (ℕ × ℕ × ℕ) :=
   [(4, 3, 0), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 3, 0), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3)]
-/-- Corner `i` of triangle `t` of a triangle table. -/
-def triAt (tri : List (ℕ × ℕ × ℕ)) (t i : ℕ) : ℕ := g3 (tri.getD t (0, 0, 0)) i
-/-- Direction `v` of a direction table. -/
-def dirAt (dirs : List ZV) (v : ℕ) : ZV := dirs.getD v zv0
+/-- Corner `i` of triangle `t` of a triangle table. -/ def triAt (tri : List (ℕ × ℕ × ℕ)) (t i : ℕ) : ℕ := g3 (tri.getD t (0, 0, 0)) i
+/-- Direction `v` of a direction table. -/ def dirAt (dirs : List ZV) (v : ℕ) : ZV := dirs.getD v zv0
 /-- The steps of the build with directions `dirs` and triangles `tri` (`N` cones from the centre `0`), corner `v` placed at
 `λ_v` times its direction: two thirds of the edges. -/
 noncomputable def stepsOf (dirs : List ZV) (tri : List (ℕ × ℕ × ℕ)) (N : ℕ) (lam : ℕ → ℝ) (t : Fin N) (i : Fin 3) :
@@ -351,14 +314,11 @@ def dodSurfOk : Bool :=
       (zvDot (dirAt dodDirs (triAt dodTri t 0)) (dirAt dodDirs v)))) &&
   (List.range 60).all (fun t => (List.range 60).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt dodTri t i = triAt dodTri t' j)))
-/-- The cone map from the centre `0` with steps `st`. -/
-def cmap (st : Fin 3 → V) : Pt3 → V := coordMap 0 (st 0) (st 1) (st 2)
-/-- Independent steps. -/
-def Indep (st : Fin 3 → V) : Prop := ∀ x : Pt3, cmap st x = 0 → x = 0
+/-- The cone map from the centre `0` with steps `st`. -/ def cmap (st : Fin 3 → V) : Pt3 → V := coordMap 0 (st 0) (st 1) (st 2)
+/-- Independent steps. -/ def Indep (st : Fin 3 → V) : Prop := ∀ x : Pt3, cmap st x = 0 → x = 0
 /-- The solid of a member `(t, X)` of the build: member `X` of cone `t`. -/
 def rSolid (s : Fin N → Fin 3 → V) (P : Fin N × Tile) : Set V := cmap (s P.1) '' solid P.2
-/-- The section (small triangle) of a member. -/
-def rSect (s : Fin N → Fin 3 → V) (P : Fin N × Tile) : Set V := cmap (s P.1) '' sect P.2
+/-- The section (small triangle) of a member. -/ def rSect (s : Fin N → Fin 3 → V) (P : Fin N × Tile) : Set V := cmap (s P.1) '' sect P.2
 /-- The pentagon faces of a member. -/
 def rPent (s : Fin N → Fin 3 → V) (P : Fin N × Tile) (k : Fin 3) : Set V := cmap (s P.1) '' pent P.2 k
 /-- A bond: a pentagon face of one member and a pentagon face of the other overlap in positive area. -/
@@ -393,17 +353,13 @@ def bondGraph (s : Fin N → Fin 3 → V) (d : ℕ) : SimpleGraph (skinMembers (
 def sgnZ (b : Bool) (x : ZP) : ZP := if b then zpNeg x else x
 def cycV (v : ZV) : List ZV := [v, (v.2.1, v.2.2, v.1), (v.2.2, v.1, v.2.1)]
 def bools : List Bool := [false, true]
-/-- `(0, ±a, ±b)` and its cyclic permutations. -/
-def cyc0 (a b : ZP) : List ZV :=
+/-- `(0, ±a, ±b)` and its cyclic permutations. -/ def cyc0 (a b : ZP) : List ZV :=
   bools.flatMap fun s1 => bools.flatMap fun s2 => cycV ((0, 0), sgnZ s1 a, sgnZ s2 b)
-/-- `(±1, ±1, ±1)`. -/
-def cube1 : List ZV :=
+/-- `(±1, ±1, ±1)`. -/ def cube1 : List ZV :=
   bools.flatMap fun s1 => bools.flatMap fun s2 => bools.map fun s3 => (sgnZ s1 (1, 0), sgnZ s2 (1, 0), sgnZ s3 (1, 0))
-/-- `(±a, ±b, ±c)` and its cyclic permutations. -/
-def cyc3 (a b c : ZP) : List ZV :=
+/-- `(±a, ±b, ±c)` and its cyclic permutations. -/ def cyc3 (a b c : ZP) : List ZV :=
   bools.flatMap fun s1 => bools.flatMap fun s2 => bools.flatMap fun s3 => cycV (sgnZ s1 a, sgnZ s2 b, sgnZ s3 c)
-/-- A convex polyhedron with exact vertices, outer face normals and squared edge length. -/
-structure Poly where
+/-- A convex polyhedron with exact vertices, outer face normals and squared edge length. -/ structure Poly where
   verts : List ZV
   normals : List ZV
   e2 : ZP
@@ -414,16 +370,13 @@ def nf (P : Poly) : ℕ := P.normals.length
 def vert (P : Poly) (v : ℕ) : ZV := P.verts.getD v ((0, 0), (0, 0), (0, 0))
 def normal (P : Poly) (f : ℕ) : ZV := P.normals.getD f ((0, 0), (0, 0), (0, 0))
 def face (P : Poly) (f : ℕ) : List ℕ := P.faces.getD f []
-/-- Squared distance. -/
-def d2 (u v : ZV) : ZP := zvDot (zvSub u v) (zvSub u v)
+/-- Squared distance. -/ def d2 (u v : ZV) : ZP := zvDot (zvSub u v) (zvSub u v)
 /-- Two vertices are adjacent when at the edge distance. -/
 def adj (P : Poly) (v w : ℕ) : Bool := decide (v ≠ w) && decide (d2 (P.vert v) (P.vert w) = P.e2)
-/-- The largest value of `n · v` over the vertices. -/
-def maxDot (P : Poly) (f : ℕ) : ZP :=
+/-- The largest value of `n · v` over the vertices. -/ def maxDot (P : Poly) (f : ℕ) : ZP :=
   P.verts.foldl (fun m v => if zpPos (zpSub (zvDot (P.normal f) v) m) then zvDot (P.normal f) v else m)
     (zvDot (P.normal f) (P.vert 0))
-/-- The face of normal `f`, computed. -/
-def faceC (P : Poly) (f : ℕ) : List ℕ :=
+/-- The face of normal `f`, computed. -/ def faceC (P : Poly) (f : ℕ) : List ℕ :=
   (List.range P.nv).filter fun v => decide (zvDot (P.normal f) (P.vert v) = P.maxDot f)
 /-- The faces table is the computed faces, each face has at least three vertices, every vertex lies in exactly three
 faces. -/
@@ -431,12 +384,10 @@ def facesOk (P : Poly) : Bool :=
   decide (P.faces.length = P.nf) &&
   (List.range P.nf).all (fun f => decide (P.face f = P.faceC f) && decide (3 ≤ (P.face f).length)) &&
   (List.range P.nv).all (fun v => decide (((List.range P.nf).filter fun f => decide (v ∈ P.face f)).length = 3))
-/-- Neighbours in the graph of the polyhedron. -/
-def nbrs (P : Poly) (v : ℕ) : List ℕ := (List.range P.nv).filter (P.adj v)
+/-- Neighbours in the graph of the polyhedron. -/ def nbrs (P : Poly) (v : ℕ) : List ℕ := (List.range P.nv).filter (P.adj v)
 /-- The corners `(f, v)` of the faces, in order. -/
 def corners (P : Poly) : List (ℕ × ℕ) := (List.range P.nf).flatMap fun f => (P.face f).map fun v => (f, v)
-/-- The vertex of the chamfer at corner `(f, v)`. -/
-def cidx (P : Poly) (f v : ℕ) : ℕ := P.nv + P.corners.idxOf (f, v)
+/-- The vertex of the chamfer at corner `(f, v)`. -/ def cidx (P : Poly) (f v : ℕ) : ℕ := P.nv + P.corners.idxOf (f, v)
 /-- Neighbours in the chamfer: an old vertex has its three corners; a corner `(f, v)` has `v` and the corners `(f, w)` of
 the same face with `w` adjacent to `v`. -/
 def chNbrs (P : Poly) (a : ℕ) : List ℕ :=
@@ -446,11 +397,9 @@ def chNbrs (P : Poly) (a : ℕ) : List ℕ :=
     (P.corners.getD (a - P.nv) (0, 0)).2 ::
       ((P.face (P.corners.getD (a - P.nv) (0, 0)).1).filter fun w => P.adj (P.corners.getD (a - P.nv) (0, 0)).2 w).map
         fun w => P.cidx (P.corners.getD (a - P.nv) (0, 0)).1 w
-/-- The number of vertices of the chamfer. -/
-def nch (P : Poly) : ℕ := P.nv + P.corners.length
+/-- The number of vertices of the chamfer. -/ def nch (P : Poly) : ℕ := P.nv + P.corners.length
 end Poly
-/-- A graph on `Fin M` from neighbour lists (symmetrised). -/
-def listGraph (M : ℕ) (nb : ℕ → List ℕ) : SimpleGraph (Fin M) :=
+/-- A graph on `Fin M` from neighbour lists (symmetrised). -/ def listGraph (M : ℕ) (nb : ℕ → List ℕ) : SimpleGraph (Fin M) :=
   SimpleGraph.fromRel fun a b => (b : ℕ) ∈ nb a
 def dodFaces : List (List ℕ) := [[0, 4, 8, 9, 15], [0, 1, 9, 10, 16], [0, 2, 8, 10, 14], [1, 5, 9, 11, 15], [2, 3, 10, 12, 16], [4, 6, 8, 13, 14], [2, 6, 12, 14, 18], [4, 5, 13, 15, 19], [1, 3, 11, 16, 17], [3, 7, 12, 17, 18], [6, 7, 13, 18, 19], [5, 7, 11, 17, 19]]
 def tiFaces : List (List ℕ) := [[0, 12, 24, 36, 48], [1, 13, 25, 37, 49], [2, 14, 26, 38, 50], [3, 15, 27, 39, 51], [4, 16, 28, 40, 52], [5, 17, 29, 41, 53], [6, 18, 30, 42, 54], [7, 19, 31, 43, 55], [8, 20, 32, 44, 56], [9, 21, 33, 45, 57], [10, 22, 34, 46, 58], [11, 23, 35, 47, 59], [12, 13, 14, 36, 37, 38], [15, 20, 25, 39, 44, 49], [16, 18, 26, 40, 42, 50], [21, 28, 32, 45, 52, 56], [17, 19, 24, 41, 43, 48], [23, 27, 31, 47, 51, 55], [22, 29, 30, 46, 53, 54], [33, 34, 35, 57, 58, 59], [1, 7, 12, 24, 37, 43], [2, 8, 13, 25, 38, 44], [0, 6, 14, 26, 36, 42], [1, 7, 15, 27, 49, 55], [2, 8, 16, 28, 50, 56], [0, 6, 17, 29, 48, 54], [4, 10, 18, 30, 40, 46], [5, 11, 19, 31, 41, 47], [3, 9, 20, 32, 39, 45], [4, 10, 21, 33, 52, 58], [5, 11, 22, 34, 53, 59], [3, 9, 23, 35, 51, 57]]
@@ -461,16 +410,11 @@ def dodPoly : Poly := ⟨cube1 ++ cyc0 (-1, 1) (0, 1), cyc0 (0, 1) (1, 0), (8, -
 def tiPoly : Poly :=
   ⟨cyc0 (1, 0) (0, 3) ++ cyc3 (1, 0) (2, 1) (0, 2) ++ cyc3 (0, 1) (2, 0) (1, 2),
     cyc0 (1, 0) (0, 1) ++ cube1 ++ cyc0 (0, 1) (-1, 1), (4, 0), tiFaces⟩
-/-- GP(1,0) = C20, the graph of the dodecahedron. -/
-def gpC20 : SimpleGraph (Fin 20) := listGraph 20 dodPoly.nbrs
-/-- GP(2,0) = C80, the chamfered dodecahedron. -/
-def gpC80 : SimpleGraph (Fin 80) := listGraph 80 dodPoly.chNbrs
-/-- GP(1,1) = C60, the graph of the truncated icosahedron. -/
-def gpC60 : SimpleGraph (Fin 60) := listGraph 60 tiPoly.nbrs
-/-- GP(2,2) = C240, the chamfered truncated icosahedron. -/
-def gpC240 : SimpleGraph (Fin 240) := listGraph 240 tiPoly.chNbrs
-/-- A plane graph: vertices `0, …, n - 1`, neighbour lists, faces as vertex lists. -/
-structure PG where
+/-- GP(1,0) = C20, the graph of the dodecahedron. -/ def gpC20 : SimpleGraph (Fin 20) := listGraph 20 dodPoly.nbrs
+/-- GP(2,0) = C80, the chamfered dodecahedron. -/ def gpC80 : SimpleGraph (Fin 80) := listGraph 80 dodPoly.chNbrs
+/-- GP(1,1) = C60, the graph of the truncated icosahedron. -/ def gpC60 : SimpleGraph (Fin 60) := listGraph 60 tiPoly.nbrs
+/-- GP(2,2) = C240, the chamfered truncated icosahedron. -/ def gpC240 : SimpleGraph (Fin 240) := listGraph 240 tiPoly.chNbrs
+/-- A plane graph: vertices `0, …, n - 1`, neighbour lists, faces as vertex lists. -/ structure PG where
   n : ℕ
   nb : List (List ℕ)
   faces : List (List ℕ)
@@ -478,17 +422,12 @@ namespace PG
 def nbrs (G : PG) (v : ℕ) : List ℕ := G.nb.getD v []
 def face (G : PG) (f : ℕ) : List ℕ := G.faces.getD f []
 def nf (G : PG) : ℕ := G.faces.length
-/-- The edges `(a, b)`, `a < b`, of face `f`. -/
-def fedges (G : PG) (f : ℕ) : List (ℕ × ℕ) :=
+/-- The edges `(a, b)`, `a < b`, of face `f`. -/ def fedges (G : PG) (f : ℕ) : List (ℕ × ℕ) :=
   (G.face f).flatMap fun a => ((G.face f).filter fun b => decide (a < b) && decide (b ∈ G.nbrs a)).map fun b => (a, b)
-/-- Corners before face `f`. -/
-def foff (G : PG) (f : ℕ) : ℕ := ((List.range f).map fun g => (G.face g).length).sum
-/-- Face edges before face `f`. -/
-def eoff (G : PG) (f : ℕ) : ℕ := ((List.range f).map fun g => (G.fedges g).length).sum
-/-- The chamfer vertex of corner `(f, v)`. -/
-def chC (G : PG) (f v : ℕ) : ℕ := G.n + G.foff f + (G.face f).idxOf v
-/-- The chamfer (GC(2,0)). -/
-def chamfer (G : PG) : PG where
+/-- Corners before face `f`. -/ def foff (G : PG) (f : ℕ) : ℕ := ((List.range f).map fun g => (G.face g).length).sum
+/-- Face edges before face `f`. -/ def eoff (G : PG) (f : ℕ) : ℕ := ((List.range f).map fun g => (G.fedges g).length).sum
+/-- The chamfer vertex of corner `(f, v)`. -/ def chC (G : PG) (f v : ℕ) : ℕ := G.n + G.foff f + (G.face f).idxOf v
+/-- The chamfer (GC(2,0)). -/ def chamfer (G : PG) : PG where
   n := G.n + (G.faces.map List.length).sum
   nb := (List.range G.n).map (fun v => ((List.range G.nf).filter fun f => decide (v ∈ G.face f)).map fun f => G.chC f v) ++
     (List.range G.nf).flatMap fun f => (G.face f).map fun v =>
@@ -497,10 +436,8 @@ def chamfer (G : PG) : PG where
     (List.range G.n).flatMap fun u => ((G.nbrs u).filter fun v => decide (u < v)).map fun v =>
       [u, v] ++ ((List.range G.nf).filter fun f => decide (u ∈ G.face f) && decide (v ∈ G.face f)).flatMap
         fun f => [G.chC f u, G.chC f v]
-/-- The leapfrog vertex of face `f` and its edge `e`. -/
-def lfD (G : PG) (f : ℕ) (e : ℕ × ℕ) : ℕ := G.eoff f + (G.fedges f).idxOf e
-/-- The leapfrog (GC(1,1)). -/
-def leapfrog (G : PG) : PG where
+/-- The leapfrog vertex of face `f` and its edge `e`. -/ def lfD (G : PG) (f : ℕ) (e : ℕ × ℕ) : ℕ := G.eoff f + (G.fedges f).idxOf e
+/-- The leapfrog (GC(1,1)). -/ def leapfrog (G : PG) : PG where
   n := ((List.range G.nf).map fun f => (G.fedges f).length).sum
   nb := (List.range G.nf).flatMap fun f => (G.fedges f).map fun e =>
     (((G.fedges f).filter fun e' => decide (e' ≠ e) &&
@@ -511,44 +448,33 @@ def leapfrog (G : PG) : PG where
     (List.range G.n).map fun v => (List.range G.nf).flatMap fun f =>
       ((G.fedges f).filter fun e => decide (e.1 = v ∨ e.2 = v)).map (G.lfD f)
 end PG
-/-- The dodecahedron as a plane graph (GP(1,0)). -/
-def dodPG : PG := ⟨20, (List.range 20).map dodPoly.nbrs, dodFaces⟩
-/-- The truncated icosahedron as a plane graph (GP(1,1)). -/
-def tiPG : PG := ⟨60, (List.range 60).map tiPoly.nbrs, tiFaces⟩
-/-- GP(3,0) = C180: the leapfrog of C60. -/
-def gpC180 : SimpleGraph (Fin 180) := listGraph 180 (PG.leapfrog tiPG).nbrs
+/-- The dodecahedron as a plane graph (GP(1,0)). -/ def dodPG : PG := ⟨20, (List.range 20).map dodPoly.nbrs, dodFaces⟩
+/-- The truncated icosahedron as a plane graph (GP(1,1)). -/ def tiPG : PG := ⟨60, (List.range 60).map tiPoly.nbrs, tiFaces⟩
+/-- GP(3,0) = C180: the leapfrog of C60. -/ def gpC180 : SimpleGraph (Fin 180) := listGraph 180 (PG.leapfrog tiPG).nbrs
 /-- GP(4,0) = C320: the chamfer of C80, the chamfer of C20. -/
 def gpC320 : SimpleGraph (Fin 320) := listGraph 320 (PG.chamfer (PG.chamfer dodPG)).nbrs
-/-- GP(3,3) = C540: the leapfrog of C180. -/
-def gpC540 : SimpleGraph (Fin 540) := listGraph 540 (PG.leapfrog (PG.leapfrog tiPG)).nbrs
+/-- GP(3,3) = C540: the leapfrog of C180. -/ def gpC540 : SimpleGraph (Fin 540) := listGraph 540 (PG.leapfrog (PG.leapfrog tiPG)).nbrs
 /-- GP(4,4) = C960: the chamfer of C240, the chamfer of C60. -/
 def gpC960 : SimpleGraph (Fin 960) := listGraph 960 (PG.chamfer (PG.chamfer tiPG)).nbrs
 /-- The steps of the cone over the face of the octahedron with signs `ε` (`true`: negative). -/
 noncomputable def octStep (ε : Fin 3 → Bool) (i : Fin 3) : Fin 3 → ℝ := Pi.single i (if ε i then -2 else 2)
-/-- The truncated octahedron. -/
-def truncOct : Set (Fin 3 → ℝ) := {x | (∀ i, |x i| ≤ 2) ∧ |x 0| + |x 1| + |x 2| ≤ 3}
-/-- Corner directions (`a + b φ` per coordinate). -/
-def octDirs : List ZV :=
+/-- The truncated octahedron. -/ def truncOct : Set (Fin 3 → ℝ) := {x | (∀ i, |x i| ≤ 2) ∧ |x 0| + |x 1| + |x 2| ≤ 3}
+/-- Corner directions (`a + b φ` per coordinate). -/ def octDirs : List ZV :=
   [((1, 0), (0, 0), (0, 0)),
    ((-1, 0), (0, 0), (0, 0)),
    ((0, 0), (1, 0), (0, 0)),
    ((0, 0), (-1, 0), (0, 0)),
    ((0, 0), (0, 0), (1, 0)),
    ((0, 0), (0, 0), (-1, 0))]
-/-- The triangles (cones), corner labels. -/
-def octTri : List (ℕ × ℕ × ℕ) :=
+/-- The triangles (cones), corner labels. -/ def octTri : List (ℕ × ℕ × ℕ) :=
   [(0, 2, 4), (0, 2, 5), (0, 3, 4), (0, 3, 5), (1, 2, 4), (1, 2, 5), (1, 3, 4), (1, 3, 5)]
-/-- The partner cone across the wall opposite position 0, 1, 2. -/
-def octPart : List (ℕ × ℕ × ℕ) :=
+/-- The partner cone across the wall opposite position 0, 1, 2. -/ def octPart : List (ℕ × ℕ × ℕ) :=
   [(4, 2, 1), (5, 3, 0), (6, 0, 3), (7, 1, 2), (0, 6, 5), (1, 7, 4), (2, 4, 7), (3, 5, 6)]
-/-- The permutation (`perm6N`) of the cone at each wall. -/
-def octSg : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the cone at each wall. -/ def octSg : List (ℕ × ℕ × ℕ) :=
   [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
-/-- The permutation (`perm6N`) of the partner at each wall. -/
-def octSg' : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the partner at each wall. -/ def octSg' : List (ℕ × ℕ × ℕ) :=
   [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
-/-- Corner directions (`a + b φ` per coordinate). -/
-def cubDirs : List ZV :=
+/-- Corner directions (`a + b φ` per coordinate). -/ def cubDirs : List ZV :=
   [((1, 0), (1, 0), (1, 0)),
    ((1, 0), (1, 0), (-1, 0)),
    ((1, 0), (-1, 0), (1, 0)),
@@ -563,17 +489,13 @@ def cubDirs : List ZV :=
    ((0, 0), (-1, 0), (0, 0)),
    ((0, 0), (0, 0), (1, 0)),
    ((0, 0), (0, 0), (-1, 0))]
-/-- The triangles (cones), corner labels. -/
-def cubTri : List (ℕ × ℕ × ℕ) :=
+/-- The triangles (cones), corner labels. -/ def cubTri : List (ℕ × ℕ × ℕ) :=
   [(8, 0, 1), (8, 0, 2), (8, 1, 3), (8, 2, 3), (9, 4, 5), (9, 4, 6), (9, 5, 7), (9, 6, 7), (10, 0, 1), (10, 0, 4), (10, 1, 5), (10, 4, 5), (11, 2, 3), (11, 2, 6), (11, 3, 7), (11, 6, 7), (12, 0, 2), (12, 0, 4), (12, 2, 6), (12, 4, 6), (13, 1, 3), (13, 1, 5), (13, 3, 7), (13, 5, 7)]
-/-- The partner cone across the wall opposite position 0, 1, 2. -/
-def cubPart : List (ℕ × ℕ × ℕ) :=
+/-- The partner cone across the wall opposite position 0, 1, 2. -/ def cubPart : List (ℕ × ℕ × ℕ) :=
   [(8, 2, 1), (16, 3, 0), (20, 3, 0), (12, 2, 1), (11, 6, 5), (19, 7, 4), (23, 7, 4), (15, 6, 5), (0, 10, 9), (17, 11, 8), (21, 11, 8), (4, 10, 9), (3, 14, 13), (18, 15, 12), (22, 15, 12), (7, 14, 13), (1, 18, 17), (9, 19, 16), (13, 19, 16), (5, 18, 17), (2, 22, 21), (10, 23, 20), (14, 23, 20), (6, 22, 21)]
-/-- The permutation (`perm6N`) of the cone at each wall. -/
-def cubSg : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the cone at each wall. -/ def cubSg : List (ℕ × ℕ × ℕ) :=
   [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
-/-- The permutation (`perm6N`) of the partner at each wall. -/
-def cubSg' : List (ℕ × ℕ × ℕ) :=
+/-- The permutation (`perm6N`) of the partner at each wall. -/ def cubSg' : List (ℕ × ℕ × ℕ) :=
   [(4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3)]
 /-- The octahedron surface: 6 directions `±e_i`; 8 different triangles of mutually adjacent corners (distance `√2`). -/
 def octSurfOk : Bool :=
@@ -597,23 +519,19 @@ def cubSurfOk : Bool :=
       (zvDot (dirAt cubDirs (triAt cubTri t 0)) (dirAt cubDirs v)))) &&
   (List.range 24).all (fun t => (List.range 24).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt cubTri t i = triAt cubTri t' j)))
-/-- The cube `(±1, ±1, ±1)`, edges at distance 2. -/
-def cubePoly : Poly := ⟨cube1, [], (4, 0), []⟩
+/-- The cube `(±1, ±1, ±1)`, edges at distance 2. -/ def cubePoly : Poly := ⟨cube1, [], (4, 0), []⟩
 /-- The truncated octahedron, vertices the permutations of `(0, ±1, ±2)`, edges at distance `√2`. -/
 def truncOctPoly : Poly := ⟨cyc0 (1, 0) (2, 0) ++ cyc0 (2, 0) (1, 0), [], (2, 0), []⟩
-/-- The graph of the cube, Q3. -/
-def gpQ3 : SimpleGraph (Fin 8) := listGraph 8 cubePoly.nbrs
+/-- The graph of the cube, Q3. -/ def gpQ3 : SimpleGraph (Fin 8) := listGraph 8 cubePoly.nbrs
 /-- The graph of the truncated octahedron (the permutohedron of order 4). -/
 def gpTruncOct : SimpleGraph (Fin 24) := listGraph 24 truncOctPoly.nbrs
 def zc (n : ℤ) : ZP := (n, 0)
 def lin3 (a b c : ℤ) (A B C : ZV) : ZV := zvAdd (zvAdd (zvSmul (zc a) A) (zvSmul (zc b) B)) (zvSmul (zc c) C)
-/-- Face `f` of the icosahedron, oriented outward. -/
-def icoFace (f : ℕ) : ZV × ZV × ZV :=
+/-- Face `f` of the icosahedron, oriented outward. -/ def icoFace (f : ℕ) : ZV × ZV × ZV :=
   if zpPos (zvDet (dirAt icoDirs (triAt icoTri f 0)) (dirAt icoDirs (triAt icoTri f 1)) (dirAt icoDirs (triAt icoTri f 2)))
   then (dirAt icoDirs (triAt icoTri f 0), dirAt icoDirs (triAt icoTri f 1), dirAt icoDirs (triAt icoTri f 2))
   else (dirAt icoDirs (triAt icoTri f 0), dirAt icoDirs (triAt icoTri f 2), dirAt icoDirs (triAt icoTri f 1))
-/-- The third corner of the face through `a` and `c` that does not contain `b`. -/
-def icoOther (a c b : ZV) : ZV :=
+/-- The third corner of the face through `a` and `c` that does not contain `b`. -/ def icoOther (a c b : ZV) : ZV :=
   ((List.range 20).filterMap fun f =>
     if a ∈ [(icoFace f).1, (icoFace f).2.1, (icoFace f).2.2] ∧ c ∈ [(icoFace f).1, (icoFace f).2.1, (icoFace f).2.2] ∧
         b ∉ [(icoFace f).1, (icoFace f).2.1, (icoFace f).2.2] then
@@ -637,8 +555,7 @@ def netPt (h k : ℤ) (F : ZV × ZV × ZV) (a b : ℤ) : Option ZV :=
     some (lin3 (h * h + h * k + k * k - (b * h - a * k)) (h * h + h * k + k * k - (a * (h + k) + b * k))
       (-(h * h + h * k + k * k - (a * (h + k) + b * k) - (b * h - a * k))) F.2.1 F.2.2 (icoOther F.2.1 F.2.2 F.1))
   else none
-/-- Is the point with three times the lattice coordinates `(x, y)` in the face (closed)? -/
-def inFace3 (h k x y : ℤ) : Bool :=
+/-- Is the point with three times the lattice coordinates `(x, y)` in the face (closed)? -/ def inFace3 (h k x y : ℤ) : Bool :=
   decide (0 ≤ x * (h + k) + y * k) && decide (0 ≤ y * h - x * k) &&
     decide ((x * (h + k) + y * k) + (y * h - x * k) ≤ 3 * (h * h + h * k + k * k))
 /-- The lattice range around a face. -/
@@ -653,13 +570,10 @@ def faceTris (h k : ℤ) (f : ℕ) : List (List ZV) :=
       ([netPt h k (icoFace f) (a + 1) b, netPt h k (icoFace f) a (b + 1),
         netPt h k (icoFace f) (a + 1) (b + 1)].mapM id).toList
      else [])
-/-- Same triangle (same points). -/
-def sameTri (x y : List ZV) : Bool := x.all (· ∈ y) && y.all (· ∈ x)
-/-- The geodesic triangles of class `(h, k)`, duplicates removed. -/
-def netTris (h k : ℤ) : List (List ZV) :=
+/-- Same triangle (same points). -/ def sameTri (x y : List ZV) : Bool := x.all (· ∈ y) && y.all (· ∈ x)
+/-- The geodesic triangles of class `(h, k)`, duplicates removed. -/ def netTris (h k : ℤ) : List (List ZV) :=
   ((List.range 20).flatMap (faceTris h k)).foldl (fun acc t => if acc.any (sameTri t) then acc else acc ++ [t]) []
-/-- The dual graph of a list of triangles: neighbours share exactly two points. -/
-def nbrsOf (L : List (List ZV)) : List (List ℕ) :=
+/-- The dual graph of a list of triangles: neighbours share exactly two points. -/ def nbrsOf (L : List (List ZV)) : List (List ℕ) :=
   (List.range L.length).map fun i => (List.range L.length).filter fun j =>
     decide (i ≠ j) && decide (((L.getD i []).filter (· ∈ L.getD j [])).length = 2)
 /-- **GP(h, k)**: the dual graph of the class-`(h, k)` geodesic triangulation of the icosahedron, on `n` vertices. -/
@@ -710,11 +624,9 @@ theorem octBody : (⋃ ε : Fin 3 → Bool, cmap (octStep ε) '' piece 0) = trun
 /-- Two different half cubes of the body meet only on a coordinate plane. -/
 theorem octBody_disjoint {ε ε' : Fin 3 → Bool} (h : ε ≠ ε') {x : Fin 3 → ℝ}
     (hx : x ∈ cmap (octStep ε) '' piece 0) (hx' : x ∈ cmap (octStep ε') '' piece 0) : ∃ i, x i = 0 := by sorry
-/-- **The octahedron build is a closed fan**, from exact coordinates. -/
-theorem oct_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **The octahedron build is a closed fan**, from exact coordinates. -/ theorem oct_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     ClosedFan (stepsOf octDirs octTri 8 lam) (partOf octPart 8) (sgOf octSg 8) (sgOf octSg' 8) := by sorry
-/-- The triangles of the octahedron build are the faces of the octahedron. -/
-theorem oct_surface : octSurfOk = true := by sorry
+/-- The triangles of the octahedron build are the faces of the octahedron. -/ theorem oct_surface : octSurfOk = true := by sorry
 /-- Octahedron build, skin `d`: the bond network is the dual graph of the `(d + 1)²` subdivision. -/
 theorem oct_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q : Fin 8 × Tile} (hP : inSkin d P.2)
     (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
@@ -724,11 +636,9 @@ open Classical in
 theorem oct_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (skinMembers (N := 8) d).card = 8 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf octDirs octTri 8 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf octDirs octTri 8 lam) d).edgeFinset.card = 12 * (d + 1) ^ 2 := by sorry
-/-- **The cube build is a closed fan**, from exact coordinates. -/
-theorem cub_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **The cube build is a closed fan**, from exact coordinates. -/ theorem cub_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     ClosedFan (stepsOf cubDirs cubTri 24 lam) (partOf cubPart 24) (sgOf cubSg 24) (sgOf cubSg' 24) := by sorry
-/-- The triangles of the cube build are the faces of the tetrakis hexahedron. -/
-theorem cub_surface : cubSurfOk = true := by sorry
+/-- The triangles of the cube build are the faces of the tetrakis hexahedron. -/ theorem cub_surface : cubSurfOk = true := by sorry
 /-- Cube build, skin `d`: the bond network is the dual graph of the `(d + 1)²` subdivision. -/
 theorem cub_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q : Fin 24 × Tile} (hP : inSkin d P.2)
     (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
@@ -764,29 +674,21 @@ theorem oct_skin0_Q3 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
 /-- **Swap 2: the cube build's body has the bond network of the truncated octahedron** (the octahedron build's body). -/
 theorem cub_skin0_truncOct (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf cubDirs cubTri 24 lam) 0 ≃g gpTruncOct) := by sorry
-/-- **Icosahedron build, skin 0: C20 = GP(1,0).** -/
-theorem ico_skin0_C20 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Icosahedron build, skin 0: C20 = GP(1,0).** -/ theorem ico_skin0_C20 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) 0 ≃g gpC20) := by sorry
-/-- **Icosahedron build, skin 1: C80 = GP(2,0).** -/
-theorem ico_skin1_C80 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Icosahedron build, skin 1: C80 = GP(2,0).** -/ theorem ico_skin1_C80 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) 1 ≃g gpC80) := by sorry
-/-- **Dodecahedron build, skin 0: C60 = GP(1,1).** -/
-theorem dod_skin0_C60 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Dodecahedron build, skin 0: C60 = GP(1,1).** -/ theorem dod_skin0_C60 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 0 ≃g gpC60) := by sorry
-/-- **Dodecahedron build, skin 1: C240 = GP(2,2).** -/
-theorem dod_skin1_C240 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Dodecahedron build, skin 1: C240 = GP(2,2).** -/ theorem dod_skin1_C240 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 1 ≃g gpC240) := by sorry
-/-- **Icosahedron build, skin 2: C180 = GP(3,0).** -/
-theorem ico_skin2_C180 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Icosahedron build, skin 2: C180 = GP(3,0).** -/ theorem ico_skin2_C180 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) 2 ≃g gpC180) := by sorry
-/-- **Icosahedron build, skin 3: C320 = GP(4,0).** -/
-theorem ico_skin3_C320 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Icosahedron build, skin 3: C320 = GP(4,0).** -/ theorem ico_skin3_C320 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) 3 ≃g gpC320) := by sorry
-/-- **Dodecahedron build, skin 2: C540 = GP(3,3).** -/
-theorem dod_skin2_C540 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Dodecahedron build, skin 2: C540 = GP(3,3).** -/ theorem dod_skin2_C540 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 2 ≃g gpC540) := by sorry
-/-- **Dodecahedron build, skin 3: C960 = GP(4,4).** -/
-theorem dod_skin3_C960 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **Dodecahedron build, skin 3: C960 = GP(4,4).** -/ theorem dod_skin3_C960 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 3 ≃g gpC960) := by sorry
 
 /-! ## Theorem 8 for every skin: GC(d + 1, 0) of C20 and C60, and GP(d + 1, 0), GP(d + 1, d + 1) from Coxeter's net
@@ -818,8 +720,7 @@ theorem ico_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
 /-- **Theorem 8, dodecahedron build, every skin `d`: the bond network is GC(d + 1, 0) of C60**, for every placement `λ > 0`. -/
 theorem dod_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g gcGraph dodL (d + 1)) := by sorry
-/-- Corners of face `f` of the icosahedron, outward (the order of `icoFace`). -/
-def icoO (f : Fin 20) : Fin 3 → Fin 12 :=
+/-- Corners of face `f` of the icosahedron, outward (the order of `icoFace`). -/ def icoO (f : Fin 20) : Fin 3 → Fin 12 :=
   if zpPos (zvDet (dirAt icoDirs (triAt icoTri f 0)) (dirAt icoDirs (triAt icoTri f 1)) (dirAt icoDirs (triAt icoTri f 2)))
   then icoL f else ![icoL f 0, icoL f 2, icoL f 1]
 /-- The third corner of the face through `x` and `z` that does not contain `y` (`icoOther` on labels). -/
@@ -879,6 +780,72 @@ theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n 
 /-- **No 360-cone build (the Penta-die's) has at any skin `n` the network of a graph with `20 T` vertices.** -/
 theorem pentaDie_not_cage (s : Fin 360 → Fin 3 → V) (n h k : ℕ) {W : Type*} [Fintype W] (G : SimpleGraph W)
     (hW : Fintype.card W = 20 * (h ^ 2 + h * k + k ^ 2)) : IsEmpty (bondGraph s n ≃g G) := by sorry
+/-! ## DICTO's Penta-die (#35): the build of an exact member of its family, every skin, and the faces of its networks
+The Penta-die has 72 pentagon faces (12 regular, 60 congruent) and 110 corners; the fair one is fixed by solid-angle equations.
+The member here has exact coordinates: 12 faces on the planes `g c · y = φ²`, `c = (0, φ, 1)`, 60 on `g (c + μ (1, φ², 0)) · y = ρ φ²`
+(`g` the 60 rotations of the icosahedron), `μ = 7√5/12`, `ρ = 23/16 + 29√5/48`; it has the Penta-die's faces and corners and is
+not claimed fair. `pdCorners`: its corners times one common factor, in `Z[φ]`. The build: one cone per face side. -/
+def pdCorners : List ZV :=
+  cyc3 (-87590430, 72992025) (47688123, 55473939) (80777841, 33089718) ++ cyc3 (72992025, -14598405) (-39902307, 128465964) (7785816, 47688123) ++ cyc3 (45094455, 70946925) (19241985, 25852470) (25852470, 45094455) ++
+  cube1.map (zvSmul (31882690, 48984950)) ++ cyc0 (120680148, 40875534) (95376246, -25303902) ++ cyc0 (17102260, 31882690) (48984950, 80867640) ++ (bools.flatMap fun s => cycV (sgnZ s (51704940, 90188910), (0, 0), (0, 0)))
+/-- The 72 faces: the labels of the five corners in order round the face; faces 0 to 11 regular. -/
+def pdFaces : List (List ℕ) :=
+  [[0, 24, 80, 36, 12], [1, 25, 81, 37, 13], [2, 26, 82, 38, 14], [3, 15, 39, 83, 27], [4, 16, 40, 84, 28], [5, 17, 41, 85, 29], [6, 18, 42, 86, 30], [7, 19, 43, 87, 31], [8, 20, 44, 88, 32], [9, 33, 89, 45, 21], [10, 34, 90, 46, 22], [11, 35, 91, 47, 23], [0, 49, 72, 50, 24], [12, 55, 92, 49, 0], [1, 50, 72, 48, 25], [13, 56, 93, 50, 1], [14, 54, 94, 48, 2], [2, 48, 72, 49, 26], [27, 56, 73, 61, 3], [3, 61, 95, 67, 15], [4, 62, 96, 68, 16], [28, 54, 74, 62, 4], [29, 55, 76, 60, 5], [5, 60, 97, 66, 17],
+   [30, 62, 74, 52, 6], [6, 52, 98, 58, 18], [7, 53, 99, 59, 19], [31, 60, 76, 53, 7], [32, 61, 73, 51, 8], [8, 51, 100, 57, 20], [9, 64, 75, 68, 33], [21, 70, 101, 64, 9], [10, 65, 78, 66, 34], [22, 71, 102, 65, 10], [23, 69, 103, 63, 11], [11, 63, 77, 67, 35], [36, 53, 76, 55, 12], [37, 51, 73, 56, 13], [38, 52, 74, 54, 14], [15, 67, 77, 59, 39], [16, 68, 75, 57, 40], [17, 66, 78, 58, 41], [18, 58, 78, 65, 42], [19, 59, 77, 63, 43], [20, 57, 75, 64, 44], [45, 71, 79, 70, 21], [46, 69, 79, 71, 22], [47, 70, 79, 69, 23],
+   [24, 50, 93, 106, 80], [25, 48, 94, 104, 81], [26, 49, 92, 105, 82], [83, 106, 93, 56, 27], [84, 104, 94, 54, 28], [85, 105, 92, 55, 29], [86, 109, 96, 62, 30], [87, 107, 97, 60, 31], [88, 108, 95, 61, 32], [33, 68, 96, 109, 89], [34, 66, 97, 107, 90], [35, 67, 95, 108, 91], [80, 106, 99, 53, 36], [81, 104, 100, 51, 37], [82, 105, 98, 52, 38], [39, 59, 99, 106, 83], [40, 57, 100, 104, 84], [41, 58, 98, 105, 85], [42, 65, 102, 109, 86], [43, 63, 103, 107, 87], [44, 64, 101, 108, 88], [89, 109, 102, 71, 45], [90, 107, 103, 69, 46], [91, 108, 101, 70, 47]]
+/-- Directions: labels 0 to 109 the corners, `110 + f` the centre of face `f` (the sum of its five corners). -/
+def pdDirs : List ZV := pdCorners ++ pdFaces.map fun F => F.foldl (fun s v => zvAdd s (pdCorners.getD v zv0)) zv0
+/-- The 360 cones: cone `5 f + i` is (centre of face `f`, corner `i`, corner `i + 1` of face `f`). -/
+def pdTri : List (ℕ × ℕ × ℕ) := (List.range 72).flatMap fun f => (List.range 5).map fun i =>
+    (110 + f, (pdFaces.getD f []).getD i 0, (pdFaces.getD f []).getD ((i + 1) % 5) 0)
+def faceC (C : List ZV) (F : List ℕ) (i : ℕ) : ZV := C.getD (F.getD (i % 5) 0) zv0
+def faceN (C : List ZV) (F : List ℕ) : ZV := zvCross (zvSub (faceC C F 1) (faceC C F 0)) (zvSub (faceC C F 2) (faceC C F 0))
+/-- **A convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent**, as finite checks: 110 different
+corners; 72 faces of five different corners; every face in a plane with the centre and every other corner strictly on one side;
+every side of a face on exactly one other face; faces 0 to 11 with five equal sides and five equal diagonals; faces 12 to 71
+with the ten corner distances of face 12, in order; face 12 with two unequal sides. -/
+def pentaSurfOk (C : List ZV) (F : List (List ℕ)) : Bool :=
+  decide (C.length = 110) && decide C.Nodup && decide (F.length = 72) &&
+  (List.range 72).all (fun f =>
+    decide ((F.getD f []).length = 5) && decide (F.getD f []).Nodup && (F.getD f []).all (fun v => decide (v < 110)) &&
+    zpPos (zvDot (faceN C (F.getD f [])) (faceC C (F.getD f []) 0)) &&
+    (List.range 110).all (fun v =>
+      if v ∈ F.getD f [] then decide (zvDot (faceN C (F.getD f [])) (zvSub (faceC C (F.getD f []) 0) (C.getD v zv0)) = (0, 0))
+      else zpPos (zvDot (faceN C (F.getD f [])) (zvSub (faceC C (F.getD f []) 0) (C.getD v zv0)))) &&
+    (List.range 5).all (fun i => decide (((List.range 72).filter fun g => decide (g ≠ f) &&
+      decide ((F.getD f []).getD i 0 ∈ F.getD g []) && decide ((F.getD f []).getD ((i + 1) % 5) 0 ∈ F.getD g [])).length = 1))) &&
+  (List.range 12).all (fun f => (List.range 5).all fun i =>
+    decide (zvD2 (faceC C (F.getD f []) i) (faceC C (F.getD f []) (i + 1)) =
+      zvD2 (faceC C (F.getD f []) 0) (faceC C (F.getD f []) 1)) &&
+    decide (zvD2 (faceC C (F.getD f []) i) (faceC C (F.getD f []) (i + 2)) =
+      zvD2 (faceC C (F.getD f []) 0) (faceC C (F.getD f []) 2))) &&
+  (List.range' 12 60).all (fun f => (List.range 5).all fun i => (List.range 5).all fun j =>
+    decide (zvD2 (faceC C (F.getD f []) i) (faceC C (F.getD f []) j) =
+      zvD2 (faceC C (F.getD 12 []) i) (faceC C (F.getD 12 []) j))) &&
+  decide (zvD2 (faceC C (F.getD 12 []) 0) (faceC C (F.getD 12 []) 1) ≠
+    zvD2 (faceC C (F.getD 12 []) 1) (faceC C (F.getD 12 []) 2))
+/-- Corner labels of the cones of the Penta-die build (110 corners, 72 face centres). -/
+def pdL (t : Fin 360) (i : Fin 3) : Fin 182 := ⟨triAt pdTri t i % 182, Nat.mod_lt _ (by norm_num)⟩
+/-- The number of small triangles of the `m`-fold subdivision at the point `p`: the size of the face of `gcGraph L m` round `p`. -/
+def faceSize {N nV : ℕ} (L : Fin N → Fin 3 → Fin nV) (m : ℕ) (p : Fin nV → ℤ) : ℕ := ((gcVerts L m).filter fun S => p ∈ S).card
+/-- **The Penta-die member is a convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent.** -/
+theorem pd_surface : pentaSurfOk pdCorners pdFaces = true := by sorry
+/-- **The Penta-die build (360 cones) is a closed fan**, from exact coordinates, for any positive placement of the corners. -/
+theorem pd_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    ∃ partner σ σ', ClosedFan (stepsOf pdDirs pdTri 360 lam) partner σ σ' := by sorry
+open Classical in
+/-- Penta-die build, skin `d`: `360 (d + 1)²` members, three bonds each, `540 (d + 1)²` bonds. -/
+theorem pd_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    (skinMembers (N := 360) d).card = 360 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf pdDirs pdTri 360 lam) d).degree P = 3) ∧
+      (bondGraph (stepsOf pdDirs pdTri 360 lam) d).edgeFinset.card = 540 * (d + 1) ^ 2 := by sorry
+/-- **Penta-die build, every skin `d`: the bond network is the dual graph of the `(d + 1)`-fold subdivision of its surface.** -/
+theorem pd_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    Nonempty (bondGraph (stepsOf pdDirs pdTri 360 lam) d ≃g gcGraph pdL (d + 1)) := by sorry
+/-- **Penta-die build, every skin `d`: 30 octagons, 72 pentagons, hexagons elsewhere.** Exactly 30 points of the subdivision
+lie in eight small triangles, exactly 72 in five, every other one in six (a function that is no point of it: in none). -/
+theorem pd_faces (d : ℕ) : {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 8}.ncard = 30 ∧
+    {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 5}.ncard = 72 ∧ ∀ p : Fin 182 → ℤ, faceSize pdL (d + 1) p = 0 ∨
+      faceSize pdL (d + 1) p = 5 ∨ faceSize pdL (d + 1) p = 6 ∨ faceSize pdL (d + 1) p = 8 := by sorry
 /-! ## Proposition 10: the star law
 The corner cut at `v` (a third of the way along the edges from `v`) is the one-third homothety, centre `v`, of the
 tetrahedron; it has `1/27` of the volume, and the heptahedron keeps `8/9`. At an atom of the close-packed
@@ -887,14 +854,11 @@ they cover a neighbourhood of the atom, their open cones are disjoint, and each 
 
 section Stars
 open MeasureTheory
-/-- The tetrahedron with corners `v, P₁, P₂, P₃`. -/
-def tetra (v P₁ P₂ P₃ : V) : Set V :=
+/-- The tetrahedron with corners `v, P₁, P₂, P₃`. -/ def tetra (v P₁ P₂ P₃ : V) : Set V :=
   {x | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c ≤ 1 ∧ x = v + a • (P₁ - v) + b • (P₂ - v) + c • (P₃ - v)}
-/-- The corner of that tetrahedron cut at `v`, a third of the way along the edges from `v`. -/
-def cornerAt (v P₁ P₂ P₃ : V) : Set V :=
+/-- The corner of that tetrahedron cut at `v`, a third of the way along the edges from `v`. -/ def cornerAt (v P₁ P₂ P₃ : V) : Set V :=
   {x | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c ≤ 1 / 3 ∧ x = v + a • (P₁ - v) + b • (P₂ - v) + c • (P₃ - v)}
-/-- The homothety of centre `v` and ratio `1/3`. -/
-noncomputable def third (v x : V) : V := v + (1 / 3 : ℝ) • (x - v)
+/-- The homothety of centre `v` and ratio `1/3`. -/ noncomputable def third (v x : V) : V := v + (1 / 3 : ℝ) • (x - v)
 /-- **Proposition 10.** The cut corner is the one-third homothety, centre the corner, of the tetrahedron. -/
 theorem cornerAt_eq_third (v P₁ P₂ P₃ : V) : cornerAt v P₁ P₂ P₃ = third v '' tetra v P₁ P₂ P₃ := by sorry
 /-- **Proposition 10.** A tetrahedron is its heptahedron (kept corner `O`) and the corners cut at `X₁, X₂, X₃`. -/
@@ -908,29 +872,23 @@ theorem volume_cornerAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [
 `ℝ³`, Lebesgue measure). -/
 theorem volume_cutTet (O X₁ X₂ X₃ : Fin 3 → ℝ) :
     9 * volume (cutTet O X₁ X₂ X₃) = 8 * volume (tetra O X₁ X₂ X₃) := by sorry
-/-- Signs: `true ↦ 1`, `false ↦ -1`. -/
-def sgz (b : Bool) : ℤ := if b then 1 else -1
+/-- Signs: `true ↦ 1`, `false ↦ -1`. -/ def sgz (b : Bool) : ℤ := if b then 1 else -1
 /-- A corner of the close-packed vertex star: coordinate `m`, signs `s`, kind `o` (`true`: from an octahedron). -/
 abbrev SIdx := Fin 3 × (Fin 3 → Bool) × Bool
 /-- The cell centre of the corner's tetrahedron: octahedron centre `(±6, 0, 0)`, … or tetrahedron centre `(±3, ±3, ±3)`
 (the atom at `0`, its 12 neighbours at `(±6, ±6, 0)`, …). -/
 def ZcZ (i : SIdx) : Fin 3 → ℤ := fun t =>
   if i.2.2 then (if t = i.1 then 6 * sgz (i.2.1 t) else 0) else 3 * sgz (i.2.1 t)
-/-- The first neighbouring atom of the corner's tetrahedron, `6 s_m e_m + 6 s_(m+1) e_(m+1)`. -/
-def BcZ (i : SIdx) : Fin 3 → ℤ := fun t =>
+/-- The first neighbouring atom of the corner's tetrahedron, `6 s_m e_m + 6 s_(m+1) e_(m+1)`. -/ def BcZ (i : SIdx) : Fin 3 → ℤ := fun t =>
   if t = i.1 then 6 * sgz (i.2.1 t) else if t = i.1 + 1 then 6 * sgz (i.2.1 t) else 0
-/-- The second neighbouring atom, `6 s_m e_m + 6 s_(m+2) e_(m+2)`. -/
-def CcZ (i : SIdx) : Fin 3 → ℤ := fun t =>
+/-- The second neighbouring atom, `6 s_m e_m + 6 s_(m+2) e_(m+2)`. -/ def CcZ (i : SIdx) : Fin 3 → ℤ := fun t =>
   if t = i.1 then 6 * sgz (i.2.1 t) else if t = i.1 + 2 then 6 * sgz (i.2.1 t) else 0
-/-- Real points. -/
-def toR (p : Fin 3 → ℤ) : Fin 3 → ℝ := fun t => (p t : ℝ)
+/-- Real points. -/ def toR (p : Fin 3 → ℤ) : Fin 3 → ℝ := fun t => (p t : ℝ)
 /-- The corner at the atom `0` of the tetrahedron (atom, cell centre, two neighbouring atoms). -/
 def starCorner (i : SIdx) : Set (Fin 3 → ℝ) := cornerAt 0 (toR (ZcZ i)) (toR (BcZ i)) (toR (CcZ i))
-/-- The open cone from the atom over the corner. -/
-def starCone (i : SIdx) : Set (Fin 3 → ℝ) :=
+/-- The open cone from the atom over the corner. -/ def starCone (i : SIdx) : Set (Fin 3 → ℝ) :=
   {x | ∃ a b c : ℝ, 0 < a ∧ 0 < b ∧ 0 < c ∧ x = a • toR (ZcZ i) + b • toR (BcZ i) + c • toR (CcZ i)}
-/-- The three outer points of a corner's tetrahedron. -/
-def starPt (i : SIdx) : Fin 3 → Fin 3 → ℤ := ![ZcZ i, BcZ i, CcZ i]
+/-- The three outer points of a corner's tetrahedron. -/ def starPt (i : SIdx) : Fin 3 → Fin 3 → ℤ := ![ZcZ i, BcZ i, CcZ i]
 /-- **Proposition 10, close-packed star.** The 48 corners at an atom cover a neighbourhood of it. -/
 theorem fcc_star_cover (x : Fin 3 → ℝ) (hx : |x 0| + |x 1| + |x 2| ≤ 2) : ∃ i : SIdx, x ∈ starCorner i := by sorry
 /-- **Proposition 10, close-packed star.** The open cones of the 48 corners are disjoint. -/
@@ -940,8 +898,7 @@ exactly two corners. -/
 theorem fcc_star_walls : ∀ i : SIdx, ∀ w : Fin 3,
     (Finset.univ.filter (fun j : SIdx => ∃ p q : Fin 3, p ≠ q ∧ starPt j p = starPt i (w + 1) ∧
       starPt j q = starPt i (w + 2))).card = 2 := by sorry
-/-- **Proposition 10, close-packed star.** There are 48 corners. -/
-theorem fcc_star_card : Fintype.card SIdx = 48 := by sorry
+/-- **Proposition 10, close-packed star.** There are 48 corners. -/ theorem fcc_star_card : Fintype.card SIdx = 48 := by sorry
 
 end Stars
 
@@ -959,11 +916,9 @@ noncomputable def affDim (s : Set E) : ℤ :=
   match (affineSpan ℝ s).finDim with
   | ⊥ => -1
   | (n : ℕ) => n
-/-- A polytope: the convex hull of a finite set. -/
-def IsPolytope (S : Set E) : Prop :=
+/-- A polytope: the convex hull of a finite set. -/ def IsPolytope (S : Set E) : Prop :=
   ∃ V : Set E, V.Finite ∧ S = convexHull ℝ V
-/-- `T` is a face of `S`: an extreme subset of `S` that is convex. -/
-structure IsFaceOf (S T : Set E) : Prop where
+/-- `T` is a face of `S`: an extreme subset of `S` that is convex. -/ structure IsFaceOf (S T : Set E) : Prop where
   isExtreme : IsExtreme ℝ S T
   convex : Convex ℝ T
 /-- The faces of `p` of affine dimension `d` (`d = 0, 1, 2`: vertices, edges, 2-faces). -/

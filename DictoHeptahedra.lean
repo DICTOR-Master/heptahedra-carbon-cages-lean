@@ -29,4 +29,11 @@ public import DictoHeptahedra.Fill
 public import DictoHeptahedra.EulerBridge
 public import DictoHeptahedra.AllSkins
 public import DictoHeptahedra.CoxNet
+public import DictoHeptahedra.PentaData
+public import DictoHeptahedra.PentaCore
+public import DictoHeptahedra.PentaConv1
+public import DictoHeptahedra.PentaConv2
+public import DictoHeptahedra.PentaBuild
+public import DictoHeptahedra.Faces
+public import DictoHeptahedra.PentaFaces
 public import DictoHeptahedra.PentaDie

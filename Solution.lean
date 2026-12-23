@@ -1196,6 +1196,84 @@ theorem pentaDie_not_cage (s : Fin 360 → Fin 3 → V) (n h k : ℕ) {W : Type*
     (hW : Fintype.card W = 20 * (h ^ 2 + h * k + k ^ 2)) : IsEmpty (bondGraph s n ≃g G) := by
   exact DictoHeptahedraProof.pentaDie_not_cage s n h k G hW
 
+/-! ## DICTO's Penta-die (#35): the build of an exact member of its family, every skin, and the faces of its networks
+The Penta-die has 72 pentagon faces (12 regular, 60 congruent) and 110 corners; the fair one is fixed by solid-angle equations.
+The member here has exact coordinates: 12 faces on the planes `g c · y = φ²`, `c = (0, φ, 1)`, 60 on `g (c + μ (1, φ², 0)) · y = ρ φ²`
+(`g` the 60 rotations of the icosahedron), `μ = 7√5/12`, `ρ = 23/16 + 29√5/48`; it has the Penta-die's faces and corners and is
+not claimed fair. `pdCorners`: its corners times one common factor, in `Z[φ]`. The build: one cone per face side. -/
+def pdCorners : List ZV :=
+  cyc3 (-87590430, 72992025) (47688123, 55473939) (80777841, 33089718) ++ cyc3 (72992025, -14598405) (-39902307, 128465964) (7785816, 47688123) ++ cyc3 (45094455, 70946925) (19241985, 25852470) (25852470, 45094455) ++
+  cube1.map (zvSmul (31882690, 48984950)) ++ cyc0 (120680148, 40875534) (95376246, -25303902) ++ cyc0 (17102260, 31882690) (48984950, 80867640) ++ (bools.flatMap fun s => cycV (sgnZ s (51704940, 90188910), (0, 0), (0, 0)))
+/-- The 72 faces: the labels of the five corners in order round the face; faces 0 to 11 regular. -/
+def pdFaces : List (List ℕ) :=
+  [[0, 24, 80, 36, 12], [1, 25, 81, 37, 13], [2, 26, 82, 38, 14], [3, 15, 39, 83, 27], [4, 16, 40, 84, 28], [5, 17, 41, 85, 29], [6, 18, 42, 86, 30], [7, 19, 43, 87, 31], [8, 20, 44, 88, 32], [9, 33, 89, 45, 21], [10, 34, 90, 46, 22], [11, 35, 91, 47, 23], [0, 49, 72, 50, 24], [12, 55, 92, 49, 0], [1, 50, 72, 48, 25], [13, 56, 93, 50, 1], [14, 54, 94, 48, 2], [2, 48, 72, 49, 26], [27, 56, 73, 61, 3], [3, 61, 95, 67, 15], [4, 62, 96, 68, 16], [28, 54, 74, 62, 4], [29, 55, 76, 60, 5], [5, 60, 97, 66, 17],
+   [30, 62, 74, 52, 6], [6, 52, 98, 58, 18], [7, 53, 99, 59, 19], [31, 60, 76, 53, 7], [32, 61, 73, 51, 8], [8, 51, 100, 57, 20], [9, 64, 75, 68, 33], [21, 70, 101, 64, 9], [10, 65, 78, 66, 34], [22, 71, 102, 65, 10], [23, 69, 103, 63, 11], [11, 63, 77, 67, 35], [36, 53, 76, 55, 12], [37, 51, 73, 56, 13], [38, 52, 74, 54, 14], [15, 67, 77, 59, 39], [16, 68, 75, 57, 40], [17, 66, 78, 58, 41], [18, 58, 78, 65, 42], [19, 59, 77, 63, 43], [20, 57, 75, 64, 44], [45, 71, 79, 70, 21], [46, 69, 79, 71, 22], [47, 70, 79, 69, 23],
+   [24, 50, 93, 106, 80], [25, 48, 94, 104, 81], [26, 49, 92, 105, 82], [83, 106, 93, 56, 27], [84, 104, 94, 54, 28], [85, 105, 92, 55, 29], [86, 109, 96, 62, 30], [87, 107, 97, 60, 31], [88, 108, 95, 61, 32], [33, 68, 96, 109, 89], [34, 66, 97, 107, 90], [35, 67, 95, 108, 91], [80, 106, 99, 53, 36], [81, 104, 100, 51, 37], [82, 105, 98, 52, 38], [39, 59, 99, 106, 83], [40, 57, 100, 104, 84], [41, 58, 98, 105, 85], [42, 65, 102, 109, 86], [43, 63, 103, 107, 87], [44, 64, 101, 108, 88], [89, 109, 102, 71, 45], [90, 107, 103, 69, 46], [91, 108, 101, 70, 47]]
+/-- Directions: labels 0 to 109 the corners, `110 + f` the centre of face `f` (the sum of its five corners). -/
+def pdDirs : List ZV := pdCorners ++ pdFaces.map fun F => F.foldl (fun s v => zvAdd s (pdCorners.getD v zv0)) zv0
+/-- The 360 cones: cone `5 f + i` is (centre of face `f`, corner `i`, corner `i + 1` of face `f`). -/
+def pdTri : List (ℕ × ℕ × ℕ) := (List.range 72).flatMap fun f => (List.range 5).map fun i =>
+    (110 + f, (pdFaces.getD f []).getD i 0, (pdFaces.getD f []).getD ((i + 1) % 5) 0)
+def faceC (C : List ZV) (F : List ℕ) (i : ℕ) : ZV := C.getD (F.getD (i % 5) 0) zv0
+def faceN (C : List ZV) (F : List ℕ) : ZV := zvCross (zvSub (faceC C F 1) (faceC C F 0)) (zvSub (faceC C F 2) (faceC C F 0))
+/-- **A convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent**, as finite checks: 110 different
+corners; 72 faces of five different corners; every face in a plane with the centre and every other corner strictly on one side;
+every side of a face on exactly one other face; faces 0 to 11 with five equal sides and five equal diagonals; faces 12 to 71
+with the ten corner distances of face 12, in order; face 12 with two unequal sides. -/
+def pentaSurfOk (C : List ZV) (F : List (List ℕ)) : Bool :=
+  decide (C.length = 110) && decide C.Nodup && decide (F.length = 72) &&
+  (List.range 72).all (fun f =>
+    decide ((F.getD f []).length = 5) && decide (F.getD f []).Nodup && (F.getD f []).all (fun v => decide (v < 110)) &&
+    zpPos (zvDot (faceN C (F.getD f [])) (faceC C (F.getD f []) 0)) &&
+    (List.range 110).all (fun v =>
+      if v ∈ F.getD f [] then decide (zvDot (faceN C (F.getD f [])) (zvSub (faceC C (F.getD f []) 0) (C.getD v zv0)) = (0, 0))
+      else zpPos (zvDot (faceN C (F.getD f [])) (zvSub (faceC C (F.getD f []) 0) (C.getD v zv0)))) &&
+    (List.range 5).all (fun i => decide (((List.range 72).filter fun g => decide (g ≠ f) &&
+      decide ((F.getD f []).getD i 0 ∈ F.getD g []) && decide ((F.getD f []).getD ((i + 1) % 5) 0 ∈ F.getD g [])).length = 1))) &&
+  (List.range 12).all (fun f => (List.range 5).all fun i =>
+    decide (zvD2 (faceC C (F.getD f []) i) (faceC C (F.getD f []) (i + 1)) =
+      zvD2 (faceC C (F.getD f []) 0) (faceC C (F.getD f []) 1)) &&
+    decide (zvD2 (faceC C (F.getD f []) i) (faceC C (F.getD f []) (i + 2)) =
+      zvD2 (faceC C (F.getD f []) 0) (faceC C (F.getD f []) 2))) &&
+  (List.range' 12 60).all (fun f => (List.range 5).all fun i => (List.range 5).all fun j =>
+    decide (zvD2 (faceC C (F.getD f []) i) (faceC C (F.getD f []) j) =
+      zvD2 (faceC C (F.getD 12 []) i) (faceC C (F.getD 12 []) j))) &&
+  decide (zvD2 (faceC C (F.getD 12 []) 0) (faceC C (F.getD 12 []) 1) ≠
+    zvD2 (faceC C (F.getD 12 []) 1) (faceC C (F.getD 12 []) 2))
+/-- Corner labels of the cones of the Penta-die build (110 corners, 72 face centres). -/
+def pdL (t : Fin 360) (i : Fin 3) : Fin 182 := ⟨triAt pdTri t i % 182, Nat.mod_lt _ (by norm_num)⟩
+/-- The number of small triangles of the `m`-fold subdivision at the point `p`: the size of the face of `gcGraph L m` round `p`. -/
+def faceSize {N nV : ℕ} (L : Fin N → Fin 3 → Fin nV) (m : ℕ) (p : Fin nV → ℤ) : ℕ := ((gcVerts L m).filter fun S => p ∈ S).card
+
+/-- **The Penta-die member is a convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent.** -/
+theorem pd_surface : pentaSurfOk pdCorners pdFaces = true := by
+  exact DictoHeptahedraProof.pd_surface
+
+/-- **The Penta-die build (360 cones) is a closed fan**, from exact coordinates, for any positive placement of the corners. -/
+theorem pd_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+    ∃ partner σ σ', ClosedFan (stepsOf pdDirs pdTri 360 lam) partner σ σ' := by
+  have h := DictoHeptahedraProof.pd_closedFan lam hlam
+  exact ⟨_, _, _, ⟨h.ind, h.opp, h.ne, h.inj, h.wall, h.sep⟩⟩
+
+open Classical in
+/-- Penta-die build, skin `d`: `360 (d + 1)²` members, three bonds each, `540 (d + 1)²` bonds. -/
+theorem pd_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    (skinMembers (N := 360) d).card = 360 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf pdDirs pdTri 360 lam) d).degree P = 3) ∧
+      (bondGraph (stepsOf pdDirs pdTri 360 lam) d).edgeFinset.card = 540 * (d + 1) ^ 2 := by
+  exact DictoHeptahedraProof.pd_bonds lam hlam d
+
+/-- **Penta-die build, every skin `d`: the bond network is the dual graph of the `(d + 1)`-fold subdivision of its surface.** -/
+theorem pd_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    Nonempty (bondGraph (stepsOf pdDirs pdTri 360 lam) d ≃g gcGraph pdL (d + 1)) := by
+  exact DictoHeptahedraProof.pd_skin_GC lam hlam d
+
+/-- **Penta-die build, every skin `d`: 30 octagons, 72 pentagons, hexagons elsewhere.** Exactly 30 points of the subdivision
+lie in eight small triangles, exactly 72 in five, every other one in six (a function that is no point of it: in none). -/
+theorem pd_faces (d : ℕ) : {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 8}.ncard = 30 ∧
+    {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 5}.ncard = 72 ∧ ∀ p : Fin 182 → ℤ, faceSize pdL (d + 1) p = 0 ∨
+      faceSize pdL (d + 1) p = 5 ∨ faceSize pdL (d + 1) p = 6 ∨ faceSize pdL (d + 1) p = 8 := by
+  exact DictoHeptahedraProof.pd_faces d
+
 /-! ## Proposition 10: the star law
 
 The corner cut at `v` (a third of the way along the edges from `v`) is the one-third homothety, centre `v`, of the

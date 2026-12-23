@@ -81,7 +81,12 @@
     "DictoHeptahedra.ico_skin_GP",
     "DictoHeptahedra.dod_skin_GP",
     "DictoHeptahedra.pentaDie_T_impossible",
-    "DictoHeptahedra.pentaDie_not_cage"
+    "DictoHeptahedra.pentaDie_not_cage",
+    "DictoHeptahedra.pd_surface",
+    "DictoHeptahedra.pd_closedFan",
+    "DictoHeptahedra.pd_bonds",
+    "DictoHeptahedra.pd_skin_GC",
+    "DictoHeptahedra.pd_faces"
   ],
   "definition_names": [],
   "permitted_axioms": [

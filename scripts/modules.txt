@@ -49,5 +49,12 @@ DictoHeptahedra.EdgeTwoFaces
 DictoHeptahedra.EulerBridge
 DictoHeptahedra.AllSkins
 DictoHeptahedra.CoxNet
+DictoHeptahedra.PentaData
+DictoHeptahedra.PentaCore
+DictoHeptahedra.PentaConv1
+DictoHeptahedra.PentaConv2
+DictoHeptahedra.PentaBuild
+DictoHeptahedra.Faces
+DictoHeptahedra.PentaFaces
 DictoHeptahedra.PentaDie
 DictoHeptahedra
