@@ -44,8 +44,9 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 * **Skins and their bond networks, Theorem 8 core** (`Challenge.lean`, section Theorem 8). In the cone coordinates
   `coordMap o a b c x = o + x₀ a + x₁ b + x₂ c` the piece at `n ∈ ℤ³` is the half `∑ tᵢ ≤ 3/2` of the unit cell at `n`
   (`t = x - n`) and the window piece the other half (`coordMap_piece`, `coordMap_window`: the translates of `half1`, `half2`).
-  A contact of positive area is three points not on a line in the intersection (`areaContact`); the affine coordinate map
-  keeps it both ways (`areaContact_image_iff`).
+  A contact of positive area is three points not on a line in the intersection (`areaContact`); when the three steps
+  `a, b, c` are linearly independent, the affine coordinate map keeps it both ways (`areaContact_image_iff`, whose hypothesis
+  is this independence; for dependent steps the map is not one to one and the equivalence can fail).
   - Unit-cube contact lemma (`pent_contact_iff`, `pent_piece_piece`, `pent_window_window`, `pent_overlap`,
     `contact_in_pentagons`): in the whole lattice tiling a pentagon face of the piece at `n` and a pentagon face of the window
     piece at `m` overlap in positive area exactly when `m = n - e_k`; then the overlap is the hexagon `1/2 ≤ ∑ tᵢ ≤ 3/2` on
@@ -61,7 +62,8 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     over the same two steps `a, b` with third step `α a + β b - γ c`, `γ > 0`, two pieces meet in positive area exactly when
     both sit on the wall in the same wall cell, and then their pentagon faces on the wall overlap; two window pieces on the
     wall in the same wall cell meet in positive area, inside a triangle face, and no pentagon face of a window piece takes
-    part in a contact across the wall; a piece and a window piece of the two cones never meet in positive area.
+    part in a contact across the wall; a piece and a window piece of the two cones never meet in positive area (they may
+    share a segment).
 
 * **The whole build, Theorem 8** (`Challenge.lean`, last section). `ClosedFan` is the cone-adjacency hypothesis (independent
   steps; across each wall a partner cone sharing two steps with its third step strictly on the other side; any two cones
@@ -72,8 +74,20 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   - `ico_closedFan`, `dod_closedFan`: the icosahedron build (20 cones over the faces of the icosahedron) and the
     dodecahedron build (60 cones over the triangles of the pentakis dodecahedron) are closed fans, proved from exact
     coordinates in `ℤ[φ]` by kernel-checked certificates (wall coefficients by Cramer's rule, a separating plane for every
-    other pair), for any positive placement `λ` of the corners along their directions; `ico_surface`, `dod_surface` check
-    that the triangles are the faces of the icosahedron and of the pentakis dodecahedron.
+    other pair), for any positive placement `λ` of the corners along their directions. `ico_surface`, `dod_surface` are
+    finite coordinate checks: 12 (32) directions, 20 (60) different triangles whose corners are at the edge distance (for
+    the dodecahedron build, a face-centre direction `c` and two vertices at the edge distance on the face of `c`, where
+    `c · v` is largest); so the triangles are the faces of the icosahedron and of the pentakis dodecahedron.
+  - `fan_disjoint`, `ico_fills`, `dod_fills`, `oct_fills`, `cub_fills`: **the builds fill space.** In any closed fan
+    two different members of the build (pieces and window pieces of any skins) have disjoint interiors
+    (`fan_disjoint`). For the icosahedron, dodecahedron, octahedron and cube builds, every point of `ℝ³` lies in a
+    member of some skin, and two different members have disjoint interiors (`FillsSpace`), for any positive placement
+    `λ` of the corners. The closed-fan certificates give wall adjacency and separation only (in a space of more than
+    three dimensions the general hypothesis `ClosedFan` allows all steps in a proper subspace); the cover is a
+    separate argument: one linear form per cone such that across each wall the neighbour's form agrees on the two
+    shared steps and is smaller on the third (a convex lifting of the fan, checked exactly in `ℤ[φ]`); for a point
+    `x`, the cone whose form is largest at `x` has all coordinates of `x` nonnegative, and the member at the floor of
+    the coordinates contains `x`.
   - `ico_network`, `dod_network`: the global statement for the two builds; `ico_pieces`, `dod_pieces`: skin `d` has
     `20 (d + 1)²` and `60 (d + 1)²` members; `ico_bonds`, `dod_bonds`: every member has exactly three bonds, and there are
     `30 (d + 1)²` and `90 (d + 1)²` bonds.
@@ -132,13 +146,16 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Corollary 2, tiling part | `corollary2` |
 | Proposition 3 | `par_eq_union`, `half2_eq_refl`, `cutTet_eq_half1` |
 | Theorem 7, cone part | `half1_shift_cone`, `half2_shift_cone`, `window_cover` |
-| Theorem 8, proof: contacts read in unit cubes (affine maps keep them) | `areaContact_image_iff`, `coordMap_piece`, `coordMap_window` |
+| Theorem 7 (a), (b): no two pieces or window pieces of a build have a common interior point (any closed fan) | `fan_disjoint` |
+| Theorem 8, proof: contacts read in unit cubes (the affine coordinate map of three linearly independent steps keeps them) | `areaContact_image_iff`, `coordMap_piece`, `coordMap_window` |
 | Theorem 8, proof: piece at `n` and window piece at `n - e_k`, pentagons overlap in the hexagon `1/2 ≤ tᵢ + tⱼ ≤ 3/2` | `pent_contact_iff`, `pent_overlap`, `contact_in_pentagons`, `skin_piece_window` |
 | Theorem 8, proof: no other contacts inside a cone | `pent_piece_piece`, `pent_window_window`, `skin_network` |
 | Theorem 8, proof: up triangles = pieces, down triangles = windows; the network in a cone is the dual of the `(d + 1)²` subdivision | `section_eq`, `skin_sections_cover`, `sections_no_overlap`, `skin_network`, `skin_network_real` |
-| Theorem 8, proof: across a cone wall, whole pentagons for pieces, small triangles for window pieces, nothing between a piece and a window piece | `wall_piece_piece`, `wall_window_window`, `wall_piece_window` |
-| Theorem 8: the network of skin `d` has the graph of the dual of `Δ_{d+1}` (whole build) | `global_network`, `ico_network`, `dod_network` |
-| Theorem 8, hypothesis: the cones fill space without overlap (for the two builds, from coordinates) | `ico_closedFan`, `dod_closedFan`, `ico_surface`, `dod_surface` |
+| Theorem 8, proof: across a cone wall, whole pentagons for pieces, small triangles for window pieces, no contact of positive area between a piece and a window piece (they may share a segment) | `wall_piece_piece`, `wall_window_window`, `wall_piece_window` |
+| Theorem 8: the pentagon-contact network of skin `d` has the graph of the dual of `Δ_{d+1}` (whole build, any closed fan; the two builds) | `global_network`, `ico_network`, `dod_network` |
+| Theorem 8, hypothesis, wall adjacency and separation: independent steps, across each wall a partner cone with its third step strictly on the other side, a separating plane for every other pair (from exact coordinates) | `ico_closedFan`, `dod_closedFan`, `oct_closedFan`, `cub_closedFan` |
+| Theorem 8, the surfaces: finite coordinate checks that the triangles are the faces of the icosahedron, pentakis dodecahedron, octahedron and tetrakis hexahedron | `ico_surface`, `dod_surface`, `oct_surface`, `cub_surface` |
+| Theorems 7 and 8, hypothesis: the pieces and window pieces of all skins fill space without overlap, so the cones over the triangles cover space (the four builds) | `ico_fills`, `dod_fills`, `oct_fills`, `cub_fills`, `fan_disjoint` |
 | Theorem 8 (a): one heptahedron per atom, 3 bonds per piece | `ico_pieces`, `dod_pieces`, `ico_bonds`, `dod_bonds` |
 | Theorem 8 (a): C20, C80, C180, C320 (icosahedron), C60, C240, C540, C960 (dodecahedron) | `ico_skin0_C20` … `ico_skin3_C320`, `dod_skin0_C60` … `dod_skin3_C960` |
 | Theorem 8 (a): the octahedron body is the truncated octahedron; the cube and octahedron networks (Figure 10) | `octBody`, `octBody_disjoint`, `oct_skin0_Q3`, `cub_skin0_truncOct`, `oct_bonds`, `cub_bonds` |
@@ -147,8 +164,8 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | A convex polyhedron with a edges per face and b per vertex has the counts of one of the five Platonic solids D, I, C, T, O of #126 (classical; not a theorem of #126) | `platonic_types_of_polytope`, `platonic_types`; controls `no_four_four_polytope`, `affDim_needed` |
 
 Not formalised: for the Platonic types, that each of the five types occurs, and that the polytope is combinatorially or
-metrically the solid; the congruence clause of Corollary 2; that the cones of a convex solid's tetrahedra have disjoint interiors
-and the counts of Theorem 7; Propositions 4 (Dehn), 5 (fractal dissection), 6 (pits) and 9 (every dimension). From
+metrically the solid; the congruence clause of Corollary 2; for a general convex solid, that the cones of its tetrahedra fill
+space without overlap (proved for the four builds), and the counts of Theorem 7; Propositions 4 (Dehn), 5 (fractal dissection), 6 (pits) and 9 (every dimension). From
 Theorem 8: the identification of the dual of the subdivided triangulation with the Goldberg polyhedron GP(d + 1, d + 1) or
 GP(d + 1, 0) for `d ≥ 4` (Goldberg 1937; Caspar and Klug 1962; Coxeter 1971; checked here for `d = 0` to `3`); the lattice
 refinement (class `(h, k)` cut into `(d + 1)²` gives class `((d + 1)h, (d + 1)k)`); part (b) (for the five classes above only in the library, not compared; other classes not at all), and Steinitz's theorem for part (b), which the paper cites. The cone-adjacency hypothesis is proved
@@ -165,7 +182,10 @@ one can step a little along each edge and along the diagonal and stay in the til
 bond partners `nbr`, counts), `ZPhi` (exact `ℤ[φ]` arithmetic with a proved sign test), `BuildData`, `Builds` (the two builds
 and their certificates), `GPGraphs`, `IsoDefs`, `IsoData`, `Iso` (Goldberg graphs and isomorphism certificates), `Skins` (Theorem 8: contacts of positive area as three points
 not on a line; two coordinates fixed, or one coordinate and the coordinate sum fixed, leave only a line; two different cells
-meet only where every differing coordinate is one fixed number; the cone wall by uniqueness of coordinates). The large kernel certificates (the dodecahedron build's closed fan, the isomorphisms of skins 1 to 3, the
+meet only where every differing coordinate is one fixed number; the cone wall by uniqueness of coordinates), `Fill` (the
+builds fill space: two members of one cone cannot share an open set, across a wall or a separating form a common open set
+would force a cone coordinate to vanish, and stepping a little along that cone's step leaves it; the cover by a convex
+lifting, one linear form per cone, checked in `ℤ[φ]` by `decide +kernel`, and the floor of the cone coordinates). The large kernel certificates (the dodecahedron build's closed fan, the isomorphisms of skins 1 to 3, the
 chamfer and leapfrog tables of C540 and C960) are split into blocks, each its own declaration evaluated by `decide +kernel`
 and combined by `all_range_of_blocks` and `list_eq_of_blocks`, so that each stays near 1 GB in the independent checkers.
 `Solution.lean` transfers each theorem by definitional unfolding.
@@ -189,7 +209,8 @@ by field inside `facesOfDim_eq`.
 * **A solid build whose skins have the networks of carbon cages.** Goldberg polyhedra and the class-(h, k) geodesic
   triangulations are the standard models of fullerene cages and of icosahedral virus capsids (Goldberg 1937; Caspar and Klug
   1962; Coxeter 1971). Here they appear as the contact networks of a space-filling build: the build is solid inside its last
-  skin (the cone part of Theorem 7, `window_cover`), every member of a skin is the heptahedron cut from its cone's tetrahedron (a piece)
+  skin (the cone part of Theorem 7, `window_cover`), the four builds fill space without overlap (`ico_fills`, `dod_fills`,
+  `oct_fills`, `cub_fills`), every member of a skin is the heptahedron cut from its cone's tetrahedron (a piece)
   or its point reflection (a window piece), and the pentagon contacts between the pieces of a skin form the cage's graph, one piece for each atom and one contact for each bond.
 * **Every depth at once.** The network statement is proved for every `d` by a local-to-global argument (a contact lemma in a
   unit cell, one cone, the walls between cones, and a cone-adjacency hypothesis `ClosedFan` checked from exact coordinates in
@@ -209,7 +230,17 @@ Gabbrielli, Jiao and Torquato 2012; OEIS A063497 (read 3 December 2026); Goldber
 are cited from secondary reports, not read; Dutour Sikirić and Deza 2004 for chamfer and leapfrog as Goldberg–Coxeter
 operations. A web search (3 December 2026) for heptahedra or tetrahedra cut from the centre of geodesic polyhedra and fullerenes
 found none. As far as these sources show, the use of these pieces to build the cages' networks skin by skin, one piece per
-atom, is new; the pieces as a type and the cages are not. We know of no earlier formalisation of these statements.
+atom, is new; the pieces as a type and the cages are not. The related entry `dicto-heptahedra-networks-lean` (registered as
+PALOMAR-2026-12-18-000123; DICTO's paper #136, The DICTO Heptahedra networks) formalises other statements about the same heptahedra, in its own Lean code: whether the
+lattice continues across each wall of the builds of the Platonic solids, the cuboctahedron and the rhombic dodecahedron, the
+convex unions of pieces, and the icosahedral network as a projection from six dimensions. Shared with that entry, in
+substance: the piece and its window as the two halves of a cut unit cell, the cut cell grid filling one cone (here
+`cutTet_eq_half1`, `coordMap_piece`, `coordMap_window`, `window_cover`), and the cover of space by the twenty cones over the
+icosahedron (there `cones_cover`; here a part of `ico_fills`). Specific to this entry: Corollary 2, the contact networks of
+Theorem 8 (the unit-cell contact lemma, the walls, `global_network`, the counts and the cage isomorphisms), the filling of
+space without overlap by the icosahedron, dodecahedron, octahedron and cube builds (`fan_disjoint`, `ico_fills`,
+`dod_fills`, `oct_fills`, `cub_fills`), Proposition 10 and the Platonic types. We know of no other formalisation of these
+statements.
 For the Platonic types: the classification is classical, and Wallace's eulers-gem already proves it in Lean
 (`schlafli_pair_mem_of_regular_polytope`) with every edge in two faces and a halfspace presentation as hypotheses; Morrison's
 euler-polyhedron removes the second, and the first, with `a, b ≥ 3`, is proved here (`EdgeTwoFaces`; not in either
@@ -217,7 +248,7 @@ upstream project at the vendored commits).
 
 ## Files
 
-- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 67 compared theorems; read this
+- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 72 compared theorems; read this
   first.
 - `Solution.lean`: the same definitions and statements with proofs, each transferred from the library by definitional
   unfolding.
@@ -225,7 +256,7 @@ upstream project at the vendored commits).
 - `vendor/`: Euler's formula for convex polyhedra, by Michal Wallace (eulers-gem) and Kim Morrison (euler-polyhedron),
   with their licences; sources, commits and the one change made (Lean module headers) in `vendor/NOTICE.md`.
 - `CLAIMS.md`: each claim and the compared theorems that prove it.
-- `comparator.json`: the 67 compared theorems and the permitted axioms.
+- `comparator.json`: the 72 compared theorems and the permitted axioms.
 - `formalization.yaml`: metadata (v0.4).
 
 ## Build and check

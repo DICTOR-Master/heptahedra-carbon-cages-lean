@@ -381,18 +381,9 @@ def zvD2 (u v : ZV) : ZP := zvDot (zvSub u v) (zvSub u v)
 
 /-- Corner directions (`a + b φ` per coordinate). -/
 def icoDirs : List ZV :=
-  [((0, 0), (1, 0), (0, 1)),
-   ((1, 0), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (1, 0)),
-   ((0, 0), (1, 0), (0, -1)),
-   ((1, 0), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (1, 0)),
-   ((0, 0), (-1, 0), (0, 1)),
-   ((-1, 0), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (-1, 0)),
-   ((0, 0), (-1, 0), (0, -1)),
-   ((-1, 0), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (-1, 0))]
+  [((0, 0), (1, 0), (0, 1)), ((1, 0), (0, 1), (0, 0)), ((0, 1), (0, 0), (1, 0)), ((0, 0), (1, 0), (0, -1)),
+   ((1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (1, 0)), ((0, 0), (-1, 0), (0, 1)), ((-1, 0), (0, 1), (0, 0)),
+   ((0, 1), (0, 0), (-1, 0)), ((0, 0), (-1, 0), (0, -1)), ((-1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (-1, 0))]
 
 /-- The triangles (cones), corner labels. -/
 def icoTri : List (ℕ × ℕ × ℕ) :=
@@ -412,38 +403,14 @@ def icoSg' : List (ℕ × ℕ × ℕ) :=
 
 /-- Corner directions (`a + b φ` per coordinate). -/
 def dodDirs : List ZV :=
-  [((1, 0), (1, 0), (1, 0)),
-   ((1, 0), (1, 0), (-1, 0)),
-   ((1, 0), (-1, 0), (1, 0)),
-   ((1, 0), (-1, 0), (-1, 0)),
-   ((-1, 0), (1, 0), (1, 0)),
-   ((-1, 0), (1, 0), (-1, 0)),
-   ((-1, 0), (-1, 0), (1, 0)),
-   ((-1, 0), (-1, 0), (-1, 0)),
-   ((0, 0), (-1, 1), (0, 1)),
-   ((-1, 1), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (-1, 1)),
-   ((0, 0), (-1, 1), (0, -1)),
-   ((-1, 1), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (-1, 1)),
-   ((0, 0), (1, -1), (0, 1)),
-   ((1, -1), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (1, -1)),
-   ((0, 0), (1, -1), (0, -1)),
-   ((1, -1), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (1, -1)),
-   ((0, 0), (0, 1), (1, 0)),
-   ((0, 1), (1, 0), (0, 0)),
-   ((1, 0), (0, 0), (0, 1)),
-   ((0, 0), (0, 1), (-1, 0)),
-   ((0, 1), (-1, 0), (0, 0)),
-   ((-1, 0), (0, 0), (0, 1)),
-   ((0, 0), (0, -1), (1, 0)),
-   ((0, -1), (1, 0), (0, 0)),
-   ((1, 0), (0, 0), (0, -1)),
-   ((0, 0), (0, -1), (-1, 0)),
-   ((0, -1), (-1, 0), (0, 0)),
-   ((-1, 0), (0, 0), (0, -1))]
+  [((1, 0), (1, 0), (1, 0)), ((1, 0), (1, 0), (-1, 0)), ((1, 0), (-1, 0), (1, 0)), ((1, 0), (-1, 0), (-1, 0)),
+   ((-1, 0), (1, 0), (1, 0)), ((-1, 0), (1, 0), (-1, 0)), ((-1, 0), (-1, 0), (1, 0)), ((-1, 0), (-1, 0), (-1, 0)),
+   ((0, 0), (-1, 1), (0, 1)), ((-1, 1), (0, 1), (0, 0)), ((0, 1), (0, 0), (-1, 1)), ((0, 0), (-1, 1), (0, -1)),
+   ((-1, 1), (0, -1), (0, 0)), ((0, -1), (0, 0), (-1, 1)), ((0, 0), (1, -1), (0, 1)), ((1, -1), (0, 1), (0, 0)),
+   ((0, 1), (0, 0), (1, -1)), ((0, 0), (1, -1), (0, -1)), ((1, -1), (0, -1), (0, 0)), ((0, -1), (0, 0), (1, -1)),
+   ((0, 0), (0, 1), (1, 0)), ((0, 1), (1, 0), (0, 0)), ((1, 0), (0, 0), (0, 1)), ((0, 0), (0, 1), (-1, 0)),
+   ((0, 1), (-1, 0), (0, 0)), ((-1, 0), (0, 0), (0, 1)), ((0, 0), (0, -1), (1, 0)), ((0, -1), (1, 0), (0, 0)),
+   ((1, 0), (0, 0), (0, -1)), ((0, 0), (0, -1), (-1, 0)), ((0, -1), (-1, 0), (0, 0)), ((-1, 0), (0, 0), (0, -1))]
 
 /-- The triangles (cones), corner labels. -/
 def dodTri : List (ℕ × ℕ × ℕ) :=
@@ -1026,6 +993,37 @@ theorem cub_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (skinMembers (N := 24) d).card = 24 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf cubDirs cubTri 24 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf cubDirs cubTri 24 lam) d).edgeFinset.card = 36 * (d + 1) ^ 2 := by
   exact DictoHeptahedraProof.cub_bonds lam hlam d
+
+/-- **No overlap in a closed fan**: two different members of the build (pieces and window pieces of any skins) have
+disjoint interiors. -/
+theorem fan_disjoint [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] {N : ℕ}
+    {s : Fin N → Fin 3 → V} {partner : Fin N → Fin 3 → Fin N} {σ σ' : Fin N → Fin 3 → Equiv.Perm (Fin 3)}
+    (hF : ClosedFan s partner σ σ') {P Q : Fin N × Tile} (hP : ∃ d, inSkin d P.2) (hQ : ∃ d, inSkin d Q.2)
+    (hPQ : P ≠ Q) : Disjoint (interior (rSolid s P)) (interior (rSolid s Q)) := by
+  exact DictoHeptahedraProof.fan_disjoint ⟨hF.ind, hF.opp, hF.ne, hF.inj, hF.wall, hF.sep⟩ hP hQ hPQ
+
+/-- A build in `ℝ³` **fills space**: every point lies in a member (a piece or a window piece of some skin), and two
+different members have disjoint interiors. -/
+def FillsSpace {N : ℕ} (s : Fin N → Fin 3 → Pt3) : Prop :=
+  (∀ x : Pt3, ∃ P : Fin N × Tile, (∃ d, inSkin d P.2) ∧ x ∈ rSolid s P) ∧
+    ∀ P Q : Fin N × Tile, (∃ d, inSkin d P.2) → (∃ d, inSkin d Q.2) → P ≠ Q →
+      Disjoint (interior (rSolid s P)) (interior (rSolid s Q))
+
+/-- **The icosahedron build fills space**, for any positive placement `λ` of the corners along their directions. -/
+theorem ico_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf icoDirs icoTri 20 lam) := by
+  exact DictoHeptahedraProof.ico_fills lam hlam
+
+/-- **The dodecahedron build fills space.** -/
+theorem dod_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf dodDirs dodTri 60 lam) := by
+  exact DictoHeptahedraProof.dod_fills lam hlam
+
+/-- **The octahedron build fills space.** -/
+theorem oct_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf octDirs octTri 8 lam) := by
+  exact DictoHeptahedraProof.oct_fills lam hlam
+
+/-- **The cube build fills space.** -/
+theorem cub_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf cubDirs cubTri 24 lam) := by
+  exact DictoHeptahedraProof.cub_fills lam hlam
 
 /-- **Swap 1: the octahedron build's body has the bond network of the cube.** -/
 theorem oct_skin0_Q3 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :

@@ -23,6 +23,7 @@ DictoHeptahedra.ClassData
 DictoHeptahedra.ClassIsoData
 DictoHeptahedra.ClassBuilds
 DictoHeptahedra.Stars
+DictoHeptahedra.Fill
 EulerPolyhedron.Elimination
 EulerPolyhedron.Representation
 EulersGem.AffDim

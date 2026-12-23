@@ -25,13 +25,18 @@ project:
     of skin d is the dual graph of the triangle cut into (d + 1)^2 small
     triangles (pieces up, second halves down); and across a wall between two
     cones pieces meet in whole pentagons, second halves only in triangles, and
-    a piece never meets a second half. This formalises Corollary 2,
+    a piece and a second half never meet in positive area (they may share a
+    segment). This formalises Corollary 2,
     Proposition 3, the cone part of Theorem 7 and the one-cone and wall part of
     Theorem 8 of DICTO's paper #126. It then glues the cones: for any build
     satisfying the cone-adjacency hypothesis (a closed fan), the bond network
     of skin d is the dual graph of the surface cut into (d + 1)^2 small
     triangles per face; the icosahedron and dodecahedron builds are proved to
-    be closed fans from exact coordinates in Z[phi]; skin d has 20 (d + 1)^2
+    be closed fans from exact coordinates in Z[phi] (wall adjacency and
+    separation); in any closed fan two different members have disjoint
+    interiors, and the icosahedron, dodecahedron, octahedron and cube builds
+    fill space (every point of R^3 lies in a piece or second half of some
+    skin, proved from a convex lifting of each fan); skin d has 20 (d + 1)^2
     and 60 (d + 1)^2 members, each with three bonds; and for skins 0 and 1 the
     bond graphs are isomorphic to the Goldberg graphs C20, C80, C60, C240,
     and for skins 2 and 3 to C180, C320, C540, C960, built independently from
@@ -166,7 +171,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean"
     relationship: "other"
-    note: "DICTO's entry PALOMAR-2026-12-18-000123 v1 (The DICTO Heptahedra networks, paper #136): the networks of these heptahedra in the builds of the Platonic solids, the cuboctahedron and the rhombic dodecahedron."
+    note: "DICTO's entry PALOMAR-2026-12-18-000123 v1 (The DICTO Heptahedra networks, paper #136): the networks of these heptahedra in the builds of the Platonic solids, the cuboctahedron and the rhombic dodecahedron. Shared with this entry, in its own Lean code: the piece and its window as the halves of a cut unit cell, the cut grid filling one cone, and the cover of space by the twenty icosahedral cones; specific to this entry: Corollary 2, the contact networks and cage isomorphisms of Theorem 8, the filling of space without overlap by the four builds, Proposition 10 and the Platonic types."
   - id: "https://github.com/tangentproofs/eulers-gem/tree/02c67906ae6b427f7c5c73fab0c89e7956a8a3c1/lean"
     relationship: "other"
     note: >-
@@ -193,11 +198,13 @@ status:
     tetrahedron equals the first half (cutTet_eq_half1); Corollary 2, tiling
     part, for every tetrahedron, with cover and disjoint interiors of different
     tiles (corollary2); the cone part of Theorem 7 (half1_shift_cone,
-    half2_shift_cone, window_cover). Not formalised: that the cones of the
-    tetrahedra of a convex solid have disjoint interiors; the counts of
+    half2_shift_cone, window_cover). Not formalised: for a general convex
+    solid, that the cones of its tetrahedra fill space without overlap
+    (proved for the four builds below); the counts of
     Theorem 7; the congruence clause of Corollary 2; Propositions 4, 5, 6 and 9.
-    Theorem 8, formalised: contacts of positive area are kept by the affine
-    cone coordinates (areaContact_image_iff); the pieces and second halves in
+    Theorem 8, formalised: contacts of positive area are kept both ways by the
+    affine cone coordinates of three linearly independent steps
+    (areaContact_image_iff); the pieces and second halves in
     coordinates are the translates of half1 and half2 (coordMap_piece,
     coordMap_window); the pentagon contact lemma in the lattice tiling
     (pent_contact_iff, pent_piece_piece, pent_window_window, pent_overlap,
@@ -215,6 +222,9 @@ status:
     dod_skin3_C960; the octahedron and cube builds: octBody, octBody_disjoint,
     oct_closedFan, cub_closedFan, oct_surface, cub_surface, oct_network,
     cub_network, oct_bonds, cub_bonds, oct_skin0_Q3, cub_skin0_truncOct.
+    Theorems 7 and 8, the builds fill space: fan_disjoint (any closed fan:
+    different members have disjoint interiors), ico_fills, dod_fills,
+    oct_fills, cub_fills (the four builds cover R^3 and do not overlap).
     Theorem 8, not formalised: the identification of the dual of the
     subdivided triangulation with GP(h, k) for d >= 4, the lattice
     refinement, part (b) (for the classes (1,1), (2,0), (2,1), (3,1), (3,2)
@@ -246,7 +256,7 @@ automation:
         session, compiling with Lake against Mathlib v4.35.0-rc2 on a Linux
         workstation; plain Mathlib tactics (linarith, nlinarith, module, omega).
       cost:
-        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026; Proposition 10 and the version 2 work (the Platonic types) on 20-22 December 2026"
+        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026; Proposition 10 and the version 2 work (the Platonic types) on 20-22 December 2026; the space filling of the builds on 23 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux workstation"
       prompting_notes: >-
@@ -282,10 +292,15 @@ fidelity:
     halves right); the dual graph of the subdivision is given by side contact
     (two common points) of the sections by the plane sum x_i = d + 1. (5)
     The two builds are given by exact data (corner directions in Z[phi]^3 and
-    triangle lists) whose meaning is checked by ico_surface and dod_surface;
+    triangle lists) whose meaning is checked by ico_surface and dod_surface
+    (finite coordinate checks);
     the theorems hold for every positive placement lam of the corners along
     their directions, which includes the true icosahedron and dodecahedron
-    builds. The cone-adjacency hypothesis is the structure ClosedFan. The
+    builds. The cone-adjacency hypothesis is the structure ClosedFan (wall
+    adjacency and separation; it does not by itself give a cover of space).
+    Filling space is stated as FillsSpace: every point of R^3 lies in a member
+    of some skin, and two different members have disjoint interiors (in the
+    topology of Fin 3 -> R). The
     Goldberg graphs C80 and C240 are defined as chamfers of the dodecahedron
     and truncated icosahedron graphs (faces from exact outer normals); that the
     chamfer is GP(2,0) and GP(2,2) is the Goldberg-Coxeter construction,
@@ -358,6 +373,11 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Any closed fan; for the two builds ico_network, dod_network with ico_closedFan, dod_closedFan from coordinates."
+    - source: "#126 Theorems 7 and 8: the pieces and window pieces of all skins fill space without overlap, so the cones over the triangles cover space"
+      lean: "DictoHeptahedra.ico_fills"
+      module: "Challenge"
+      status: "proved"
+      note: "With dod_fills, oct_fills, cub_fills (the four builds, every point of R^3 and disjoint interiors) and fan_disjoint (no overlap in any closed fan)."
     - source: "#126 Theorem 8 (a): one heptahedron per atom, three bonds per piece"
       lean: "DictoHeptahedra.dod_bonds"
       module: "Challenge"

@@ -25,4 +25,5 @@ public import DictoHeptahedra.ClassData
 public import DictoHeptahedra.ClassIsoData
 public import DictoHeptahedra.ClassBuilds
 public import DictoHeptahedra.Stars
+public import DictoHeptahedra.Fill
 public import DictoHeptahedra.EulerBridge

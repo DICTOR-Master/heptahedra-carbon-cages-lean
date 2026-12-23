@@ -10,7 +10,7 @@ Version 4, 4 December 2026, DICTO DOI: 10.5281/zenodo.24830778 (all versions: 10
 Proposition 3, the cone part of Theorem 7, Theorem 8 and Proposition 10 (the star law)
 (the skins of a build have the networks of Goldberg cages; proved for every closed fan, for the icosahedron, dodecahedron,
 octahedron and cube builds from exact coordinates; the cage graphs matched for skins 0 to 3 of the icosahedron and
-dodecahedron builds and for the bodies of the octahedron and cube builds).
+dodecahedron builds and for the bodies of the octahedron and cube builds; the four builds fill space without overlap).
 The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut each other corner off by the plane parallel to the
 opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the
 lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type
@@ -258,7 +258,8 @@ A closed fan (`ClosedFan`) is the cone-adjacency hypothesis: independent steps p
 sharing two steps, its third step strictly on the other side; any two cones that are not partners separated by a linear form
 vanishing at most along one edge ray. The two concrete builds are given by exact data in `ℤ[φ]` (`a + b φ` as `(a, b)`) and
 are proved to be closed fans from their coordinates. The Goldberg graphs are built from coordinates (dodecahedron,
-truncated icosahedron), the chamfer (Goldberg–Coxeter operation GC(2,0)) and the leapfrog (GC(1,1)). -/
+truncated icosahedron), the chamfer (Goldberg–Coxeter operation GC(2,0)) and the leapfrog (GC(1,1)). In any closed fan two
+different members have disjoint interiors (`fan_disjoint`); the four builds cover space (`FillsSpace`, `ico_fills`, …). -/
 set_option maxRecDepth 100000
 set_option maxHeartbeats 4000000
 /-- `a + b φ`. -/
@@ -300,18 +301,9 @@ def perm6N (n : ℕ) : Equiv.Perm (Fin 3) :=
 def zvD2 (u v : ZV) : ZP := zvDot (zvSub u v) (zvSub u v)
 /-- Corner directions (`a + b φ` per coordinate). -/
 def icoDirs : List ZV :=
-  [((0, 0), (1, 0), (0, 1)),
-   ((1, 0), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (1, 0)),
-   ((0, 0), (1, 0), (0, -1)),
-   ((1, 0), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (1, 0)),
-   ((0, 0), (-1, 0), (0, 1)),
-   ((-1, 0), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (-1, 0)),
-   ((0, 0), (-1, 0), (0, -1)),
-   ((-1, 0), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (-1, 0))]
+  [((0, 0), (1, 0), (0, 1)), ((1, 0), (0, 1), (0, 0)), ((0, 1), (0, 0), (1, 0)), ((0, 0), (1, 0), (0, -1)),
+   ((1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (1, 0)), ((0, 0), (-1, 0), (0, 1)), ((-1, 0), (0, 1), (0, 0)),
+   ((0, 1), (0, 0), (-1, 0)), ((0, 0), (-1, 0), (0, -1)), ((-1, 0), (0, -1), (0, 0)), ((0, -1), (0, 0), (-1, 0))]
 /-- The triangles (cones), corner labels. -/
 def icoTri : List (ℕ × ℕ × ℕ) :=
   [(0, 1, 2), (0, 1, 7), (0, 2, 6), (0, 5, 6), (0, 5, 7), (1, 2, 8), (1, 3, 7), (1, 3, 8), (2, 4, 6), (2, 4, 8), (3, 7, 11), (3, 8, 9), (3, 9, 11), (4, 6, 10), (4, 8, 9), (4, 9, 10), (5, 6, 10), (5, 7, 11), (5, 10, 11), (9, 10, 11)]
@@ -326,38 +318,14 @@ def icoSg' : List (ℕ × ℕ × ℕ) :=
   [(0, 0, 0), (3, 3, 0), (3, 3, 3), (0, 3, 0), (0, 3, 0), (3, 3, 4), (0, 4, 0), (0, 3, 0), (0, 4, 0), (0, 4, 0), (4, 3, 4), (4, 0, 4), (3, 3, 3), (4, 3, 4), (4, 0, 4), (0, 3, 3), (4, 0, 4), (4, 3, 4), (4, 3, 3), (4, 4, 4)]
 /-- Corner directions (`a + b φ` per coordinate). -/
 def dodDirs : List ZV :=
-  [((1, 0), (1, 0), (1, 0)),
-   ((1, 0), (1, 0), (-1, 0)),
-   ((1, 0), (-1, 0), (1, 0)),
-   ((1, 0), (-1, 0), (-1, 0)),
-   ((-1, 0), (1, 0), (1, 0)),
-   ((-1, 0), (1, 0), (-1, 0)),
-   ((-1, 0), (-1, 0), (1, 0)),
-   ((-1, 0), (-1, 0), (-1, 0)),
-   ((0, 0), (-1, 1), (0, 1)),
-   ((-1, 1), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (-1, 1)),
-   ((0, 0), (-1, 1), (0, -1)),
-   ((-1, 1), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (-1, 1)),
-   ((0, 0), (1, -1), (0, 1)),
-   ((1, -1), (0, 1), (0, 0)),
-   ((0, 1), (0, 0), (1, -1)),
-   ((0, 0), (1, -1), (0, -1)),
-   ((1, -1), (0, -1), (0, 0)),
-   ((0, -1), (0, 0), (1, -1)),
-   ((0, 0), (0, 1), (1, 0)),
-   ((0, 1), (1, 0), (0, 0)),
-   ((1, 0), (0, 0), (0, 1)),
-   ((0, 0), (0, 1), (-1, 0)),
-   ((0, 1), (-1, 0), (0, 0)),
-   ((-1, 0), (0, 0), (0, 1)),
-   ((0, 0), (0, -1), (1, 0)),
-   ((0, -1), (1, 0), (0, 0)),
-   ((1, 0), (0, 0), (0, -1)),
-   ((0, 0), (0, -1), (-1, 0)),
-   ((0, -1), (-1, 0), (0, 0)),
-   ((-1, 0), (0, 0), (0, -1))]
+  [((1, 0), (1, 0), (1, 0)), ((1, 0), (1, 0), (-1, 0)), ((1, 0), (-1, 0), (1, 0)), ((1, 0), (-1, 0), (-1, 0)),
+   ((-1, 0), (1, 0), (1, 0)), ((-1, 0), (1, 0), (-1, 0)), ((-1, 0), (-1, 0), (1, 0)), ((-1, 0), (-1, 0), (-1, 0)),
+   ((0, 0), (-1, 1), (0, 1)), ((-1, 1), (0, 1), (0, 0)), ((0, 1), (0, 0), (-1, 1)), ((0, 0), (-1, 1), (0, -1)),
+   ((-1, 1), (0, -1), (0, 0)), ((0, -1), (0, 0), (-1, 1)), ((0, 0), (1, -1), (0, 1)), ((1, -1), (0, 1), (0, 0)),
+   ((0, 1), (0, 0), (1, -1)), ((0, 0), (1, -1), (0, -1)), ((1, -1), (0, -1), (0, 0)), ((0, -1), (0, 0), (1, -1)),
+   ((0, 0), (0, 1), (1, 0)), ((0, 1), (1, 0), (0, 0)), ((1, 0), (0, 0), (0, 1)), ((0, 0), (0, 1), (-1, 0)),
+   ((0, 1), (-1, 0), (0, 0)), ((-1, 0), (0, 0), (0, 1)), ((0, 0), (0, -1), (1, 0)), ((0, -1), (1, 0), (0, 0)),
+   ((1, 0), (0, 0), (0, -1)), ((0, 0), (0, -1), (-1, 0)), ((0, -1), (-1, 0), (0, 0)), ((-1, 0), (0, 0), (0, -1))]
 /-- The triangles (cones), corner labels. -/
 def dodTri : List (ℕ × ℕ × ℕ) :=
   [(20, 0, 8), (20, 0, 9), (20, 4, 8), (20, 4, 15), (20, 9, 15), (21, 0, 9), (21, 0, 10), (21, 1, 9), (21, 1, 16), (21, 10, 16), (22, 0, 8), (22, 0, 10), (22, 2, 10), (22, 2, 14), (22, 8, 14), (23, 1, 9), (23, 1, 11), (23, 5, 11), (23, 5, 15), (23, 9, 15), (24, 2, 10), (24, 2, 12), (24, 3, 12), (24, 3, 16), (24, 10, 16), (25, 4, 8), (25, 4, 13), (25, 6, 13), (25, 6, 14), (25, 8, 14), (26, 2, 12), (26, 2, 14), (26, 6, 14), (26, 6, 18), (26, 12, 18), (27, 4, 13), (27, 4, 15), (27, 5, 15), (27, 5, 19), (27, 13, 19), (28, 1, 11), (28, 1, 16), (28, 3, 16), (28, 3, 17), (28, 11, 17), (29, 3, 12), (29, 3, 17), (29, 7, 17), (29, 7, 18), (29, 12, 18), (30, 6, 13), (30, 6, 18), (30, 7, 18), (30, 7, 19), (30, 13, 19), (31, 5, 11), (31, 5, 19), (31, 7, 17), (31, 7, 19), (31, 11, 17)]
@@ -819,6 +787,31 @@ open Classical in
 theorem cub_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (skinMembers (N := 24) d).card = 24 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf cubDirs cubTri 24 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf cubDirs cubTri 24 lam) d).edgeFinset.card = 36 * (d + 1) ^ 2 := by
+  sorry
+/-- **No overlap in a closed fan**: two different members of the build (pieces and window pieces of any skins) have
+disjoint interiors. -/
+theorem fan_disjoint [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] {N : ℕ}
+    {s : Fin N → Fin 3 → V} {partner : Fin N → Fin 3 → Fin N} {σ σ' : Fin N → Fin 3 → Equiv.Perm (Fin 3)}
+    (hF : ClosedFan s partner σ σ') {P Q : Fin N × Tile} (hP : ∃ d, inSkin d P.2) (hQ : ∃ d, inSkin d Q.2)
+    (hPQ : P ≠ Q) : Disjoint (interior (rSolid s P)) (interior (rSolid s Q)) := by
+  sorry
+/-- A build in `ℝ³` **fills space**: every point lies in a member (a piece or a window piece of some skin), and two
+different members have disjoint interiors. -/
+def FillsSpace {N : ℕ} (s : Fin N → Fin 3 → Pt3) : Prop :=
+  (∀ x : Pt3, ∃ P : Fin N × Tile, (∃ d, inSkin d P.2) ∧ x ∈ rSolid s P) ∧
+    ∀ P Q : Fin N × Tile, (∃ d, inSkin d P.2) → (∃ d, inSkin d Q.2) → P ≠ Q →
+      Disjoint (interior (rSolid s P)) (interior (rSolid s Q))
+/-- **The icosahedron build fills space**, for any positive placement `λ` of the corners along their directions. -/
+theorem ico_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf icoDirs icoTri 20 lam) := by
+  sorry
+/-- **The dodecahedron build fills space.** -/
+theorem dod_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf dodDirs dodTri 60 lam) := by
+  sorry
+/-- **The octahedron build fills space.** -/
+theorem oct_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf octDirs octTri 8 lam) := by
+  sorry
+/-- **The cube build fills space.** -/
+theorem cub_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf cubDirs cubTri 24 lam) := by
   sorry
 /-- **Swap 1: the octahedron build's body has the bond network of the cube.** -/
 theorem oct_skin0_Q3 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
