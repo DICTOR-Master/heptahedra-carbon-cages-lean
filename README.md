@@ -102,7 +102,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   triangulation computed from the triangular-lattice net on the icosahedron (Goldberg's and Coxeter's definition; no
   Goldberg–Coxeter operation cited). The chiral classes give C140, C260, C380. A graph isomorphism does not distinguish
   GP(h, k) from its mirror GP(k, h). These theorems are proved and checked by Lean's kernel when the library builds, but
-  they are not in `Challenge.lean`: replaying them in the independent kernel con-ron exceeded the memory limit.
+  they are not in `Challenge.lean`: their certificates are too large for the comparator's independent kernels.
 
 * **The star law, Proposition 10** (`Challenge.lean`, section Stars). The corner cut at `v` is the image of the tetrahedron
   under the homothety of centre `v` and ratio `1/3` (`cornerAt_eq_third`); a tetrahedron is its heptahedron and its three cut
@@ -173,9 +173,14 @@ The Platonic types: `EdgeTwoFaces` (every edge of a 3-dimensional convex polytop
 midpoint `x` of the edge and the tangent cone `K` of `p` at `x`; the maps `G ↦ {y ∈ p | y - x ∈ G}` and
 `g ↦ conicHull (g - x)` match the faces of `K` with the faces of `p` through the edge, keeping dimension; every nonempty face
 of `K` contains the line of the edge, so `K` has no 0-face, one 1-face and one 3-face, and the Euler relation for polyhedral
-cones leaves exactly two 2-faces; at least four vertices, by Krein-Milman; not exactly two 2-faces) and `EulerBridge` (double
-counting `aF = 2E`, `bV = 2E` with Wallace's two-vertices-per-edge lemma, Euler's formula, `a, b ≥ 3`, then the counting
-step). Euler's formula itself is `EulerPolyhedron.euler_polyhedron` from the vendored sources (`vendor/NOTICE.md`); the
+cones (Wallace's `faceEulerSum_polyhedral_cone_diff_zero`, after Paulson) leaves exactly two 2-faces; also
+`four_le_vertices`, a 3-dimensional polytope has at least four vertices, by Krein-Milman, and `no_two_faces_regular`, it
+does not have exactly two 2-faces when every vertex lies in an edge: both faces would contain every edge, hence every
+vertex, hence the polytope) and `EulerBridge` (double counting `aF = 2E`, `bV = 2E` with Wallace's two-vertices-per-edge
+lemma and the two faces per edge; Euler's formula; then `a, b ≥ 3`: `b = 0` or `a = 0` would leave no edges against four
+vertices, `b = 1` gives `V = 2E` and `F = 2 − E ≥ 0` with `E ≥ 2`, so `E = 2`, `F = 0`, against `aF = 2E`, `b = 2` gives
+`V = E` and `F = 2`, excluded by `no_two_faces_regular`, and `a = 1` or `a = 2` gives `F ≥ E` and so `V ≤ 2`; then the
+counting step). Euler's formula itself is `EulerPolyhedron.euler_polyhedron` from the vendored sources (`vendor/NOTICE.md`); the
 bridge: `affDim_eq`, `facesOfDim_eq` (in `Solution.lean`, not compared); `IsPolytope` agrees by unfolding, `IsFaceOf` field
 by field inside `facesOfDim_eq`.
 
@@ -237,7 +242,8 @@ Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. `scripts/verify
 `Quot.sound` only; no `sorry` outside `Challenge.lean`, no `native_decide`; the certificates (closed fans, cage graphs,
 isomorphisms) are kernel evaluations (`decide +kernel`).
 
-Controls. Changed library statements fail to compile: cutting at 3/5 instead of a third, and the window bound `d + 2` instead
+Controls (run during development, not part of this repository; the two Platonic controls below are compared
+theorems). Changed library statements fail to compile: cutting at 3/5 instead of a third, and the window bound `d + 2` instead
 of `d + 1`; for Theorem 8, the window piece at `n + e_k` instead of `n - e_k` in the pentagon lemma, the sections taken at
 `∑ xᵢ = d + 2` instead of `d + 1`, and the neighbour's third step allowed in the wall plane (`γ ≥ 0` instead of `γ > 0`); for
 the whole build, the icosahedron data with one corner direction reversed fails the certificate check, a C240 certificate
@@ -260,7 +266,7 @@ DICTO: the idea of the heptahedron, the construction (centre tetrahedra, three c
 own pieces), the name DICTO Heptahedra, the shells, and the correspondence of the skins with Goldberg cages (Theorem 8); DICTO proposed the T and O heptahedra
 connecting and turning, from which the stars came (Proposition 10).
 Proofs, computations, the Lean statements and proofs, and drafting were done with Claude (Anthropic); see
-`formalization.yaml`, section `automation`. The paper had an adversarial AI review and has not had human peer review; no
+`formalization.yaml`, section `automation`. The paper has not had human peer review; no
 independent human line-by-line audit of the Lean code has been made.
 
 ## Licence

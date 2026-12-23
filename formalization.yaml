@@ -64,7 +64,7 @@ classification:
   msc2020: ["52C22", "52B10", "52B45"]
 
 sources:
-  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, Version 4, 4 December 2026; Corollary 2, Proposition 3, Theorems 7 and 8, Proposition 10)"
+  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, Version 4, 4 December 2026; Corollary 2, Proposition 3, the cone part of Theorem 7, Theorem 8, Proposition 10)"
     authors:
       - "DICTO"
     id: "doi:10.5281/zenodo.24830778"
@@ -164,6 +164,9 @@ sources:
     note: "The Isabelle proof of the Euler-Poincare relation of which Wallace's eulers-gem proof is a port."
 
 related_formalizations:
+  - id: "https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean"
+    relationship: "other"
+    note: "DICTO's entry PALOMAR-2026-12-18-000123 v1 (The DICTO Heptahedra networks, paper #136): the networks of these heptahedra in the builds of the Platonic solids."
   - id: "https://github.com/tangentproofs/eulers-gem/tree/02c67906ae6b427f7c5c73fab0c89e7956a8a3c1/lean"
     relationship: "other"
     note: >-
@@ -301,7 +304,8 @@ review:
     - "none"
   notes: >-
     The statement file was compared with #126 (correspondence table in
-    README.md). Negative controls: cutting at 3/5 instead of a third, and the
+    README.md). Negative controls (run during development, not part of this
+    repository): cutting at 3/5 instead of a third, and the
     window bound d + 2 instead of d + 1, make the proofs fail; for Theorem 8
     the window piece at n + e_k instead of n - e_k, the sections at
     sum x_i = d + 2 instead of d + 1, and gamma >= 0 instead of gamma > 0 at a
@@ -314,8 +318,7 @@ review:
     fail; for the Platonic types the false variants are refuted in Lean
     (the type (4, 4), no_four_four_polytope; dropping affine dimension 3,
     affDim_needed); changed Challenge statements are rejected by the
-    comparator. The paper #126 had an
-    adversarial AI review; it has not had human peer review.
+    comparator. The paper #126 has not had human peer review.
 
 alignment:
   namespace: "DictoHeptahedra"
