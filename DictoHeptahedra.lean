@@ -28,3 +28,5 @@ public import DictoHeptahedra.Stars
 public import DictoHeptahedra.Fill
 public import DictoHeptahedra.EulerBridge
 public import DictoHeptahedra.AllSkins
+public import DictoHeptahedra.CoxNet
+public import DictoHeptahedra.PentaDie

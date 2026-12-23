@@ -1075,6 +1075,127 @@ theorem dod_skin3_C960 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 3 ≃g gpC960) := by
   exact DictoHeptahedraProof.dod_skin3_C960 lam hlam
 
+/-! ## Theorem 8 for every skin: GC(d + 1, 0) of C20 and C60, and GP(d + 1, 0), GP(d + 1, d + 1) from Coxeter's net
+(Coxeter 1971) on the icosahedron; points as integer combinations of corner labels. The Penta-die by vertex count. -/
+/-- The point `∑ cᵢ Aᵢ` of a subdivided triangle with corner labels `A`, as a function on the labels. -/
+def lpt {nV : ℕ} (A : Fin 3 → Fin nV) (c : Z3) : Fin nV → ℤ := fun v => ∑ i, if A i = v then c i else 0
+
+def ones3 : Z3 := fun _ => 1
+
+/-- Corner `i` of a small triangle: up `n + eᵢ`, down `m + 𝟙 - eᵢ`. -/
+def tcorner (X : Tile) (i : Fin 3) : Z3 := Sum.elim (fun n => n + eIdx i) (fun m => m + ones3 - eIdx i) X
+
+/-- A small triangle of triangle `A`, as the set of its three corners. -/
+def smallTri {nV : ℕ} (A : Fin 3 → Fin nV) (X : Tile) : Finset (Fin nV → ℤ) := Finset.univ.image fun i => lpt A (tcorner X i)
+
+/-- The small triangles of the `m`-fold subdivision of the surface with triangles `L`. -/
+def gcVerts {N nV : ℕ} (L : Fin N → Fin 3 → Fin nV) (m : ℕ) : Finset (Finset (Fin nV → ℤ)) :=
+  (skinMembers (N := N) (m - 1)).image fun P => smallTri (L P.1) P.2
+
+/-- Two corner sets share a side: two different common corners. -/
+def ShareSide {nV : ℕ} (S T : Finset (Fin nV → ℤ)) : Prop := ∃ p ∈ S, ∃ q ∈ S, p ≠ q ∧ p ∈ T ∧ q ∈ T
+
+/-- **GC(m, 0)** of the cubic graph dual to the surface `L`: small triangles of the `m`-fold subdivision sharing sides. -/
+def gcGraph {N nV : ℕ} (L : Fin N → Fin 3 → Fin nV) (m : ℕ) : SimpleGraph (gcVerts L m) where
+  Adj S T := S ≠ T ∧ ShareSide S.1 T.1
+  symm := ⟨fun S T ⟨h1, p, hp, q, hq, hpq, hpT, hqT⟩ => ⟨Ne.symm h1, p, hpT, q, hqT, hpq, hp, hq⟩⟩
+  loopless := ⟨fun S h => h.1 rfl⟩
+
+/-- Corner labels of the icosahedron build (12 vertex directions). -/
+def icoL (t : Fin 20) (i : Fin 3) : Fin 12 := ⟨triAt icoTri t i % 12, Nat.mod_lt _ (by norm_num)⟩
+
+/-- Corner labels of the dodecahedron build (20 dodecahedron vertices, 12 face centres). -/
+def dodL (t : Fin 60) (i : Fin 3) : Fin 32 := ⟨triAt dodTri t i % 32, Nat.mod_lt _ (by norm_num)⟩
+
+/-- **Theorem 8, icosahedron build, every skin `d`: the bond network is GC(d + 1, 0) of C20**, for every placement `λ > 0`. -/
+theorem ico_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) d ≃g gcGraph icoL (d + 1)) := by
+  exact DictoHeptahedraProof.ico_skin_GC lam hlam d
+
+/-- **Theorem 8, dodecahedron build, every skin `d`: the bond network is GC(d + 1, 0) of C60**, for every placement `λ > 0`. -/
+theorem dod_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g gcGraph dodL (d + 1)) := by
+  exact DictoHeptahedraProof.dod_skin_GC lam hlam d
+
+/-- Corners of face `f` of the icosahedron, outward (the order of `icoFace`). -/
+def icoO (f : Fin 20) : Fin 3 → Fin 12 :=
+  if zpPos (zvDet (dirAt icoDirs (triAt icoTri f 0)) (dirAt icoDirs (triAt icoTri f 1)) (dirAt icoDirs (triAt icoTri f 2)))
+  then icoL f else ![icoL f 0, icoL f 2, icoL f 1]
+
+/-- The third corner of the face through `x` and `z` that does not contain `y` (`icoOther` on labels). -/
+def oth (x z y : Fin 12) : Fin 12 :=
+  ((List.finRange 20).filterMap fun f =>
+    if x ∈ List.ofFn (icoL f) ∧ z ∈ List.ofFn (icoL f) ∧ y ∉ List.ofFn (icoL f) then
+      ((List.ofFn (icoL f)).filter fun w => decide (w ≠ x) && decide (w ≠ z)).head?
+    else none).headD 0
+
+/-- Lattice point `a + b τ` of a face with corners `A`, scaled by `T = h² + hk + k²`, unfolded across one edge if needed
+(`netPt` with labels: `U A + S B + R C` is the function `A ↦ U, B ↦ S, C ↦ R`). -/
+def coxPt (h k : ℤ) (A : Fin 3 → Fin 12) (a b : ℤ) : Option (Fin 12 → ℤ) :=
+  if 0 ≤ a * (h + k) + b * k ∧ 0 ≤ b * h - a * k ∧
+      0 ≤ h * h + h * k + k * k - (a * (h + k) + b * k) - (b * h - a * k) then
+    some (lpt A ![h * h + h * k + k * k - (a * (h + k) + b * k) - (b * h - a * k), a * (h + k) + b * k, b * h - a * k])
+  else if a * (h + k) + b * k < 0 ∧ 0 ≤ (b * h - a * k) + (a * (h + k) + b * k) ∧
+      0 ≤ h * h + h * k + k * k - (b * h - a * k) then
+    some (lpt ![A 0, A 2, oth (A 0) (A 2) (A 1)]
+      ![h * h + h * k + k * k - (b * h - a * k), (b * h - a * k) + (a * (h + k) + b * k), -(a * (h + k) + b * k)])
+  else if b * h - a * k < 0 ∧ 0 ≤ h * h + h * k + k * k - (a * (h + k) + b * k) ∧
+      0 ≤ (a * (h + k) + b * k) + (b * h - a * k) then
+    some (lpt ![A 0, A 1, oth (A 0) (A 1) (A 2)]
+      ![h * h + h * k + k * k - (a * (h + k) + b * k), (a * (h + k) + b * k) + (b * h - a * k), -(b * h - a * k)])
+  else if h * h + h * k + k * k - (a * (h + k) + b * k) - (b * h - a * k) < 0 ∧
+      0 ≤ h * h + h * k + k * k - (b * h - a * k) ∧ 0 ≤ h * h + h * k + k * k - (a * (h + k) + b * k) then
+    some (lpt ![A 1, A 2, oth (A 1) (A 2) (A 0)]
+      ![h * h + h * k + k * k - (b * h - a * k), h * h + h * k + k * k - (a * (h + k) + b * k),
+        -(h * h + h * k + k * k - (a * (h + k) + b * k) - (b * h - a * k))])
+  else none
+
+/-- The triangle with lattice corners `p, q, r` (when all three points exist). -/
+def coxTri (h k : ℤ) (A : Fin 3 → Fin 12) (p q r : ℤ × ℤ) : Option (Finset (Fin 12 → ℤ)) :=
+  match coxPt h k A p.1 p.2, coxPt h k A q.1 q.2, coxPt h k A r.1 r.2 with
+  | some x, some y, some z => some {x, y, z}
+  | _, _, _ => none
+
+/-- **The geodesic triangles of class `(h, k)`**: lattice unit triangles of a face whose centre lies in the face. -/
+def IsCoxTri (h k : ℤ) (S : Finset (Fin 12 → ℤ)) : Prop :=
+  ∃ f : Fin 20, ∃ a b : ℤ,
+    (inFace3 h k (3 * a + 1) (3 * b + 1) = true ∧ coxTri h k (icoO f) (a, b) (a + 1, b) (a, b + 1) = some S) ∨
+    (inFace3 h k (3 * a + 2) (3 * b + 2) = true ∧ coxTri h k (icoO f) (a + 1, b) (a, b + 1) (a + 1, b + 1) = some S)
+
+/-- **GP(h, k)**, structurally: the geodesic triangles, joined when they share a side. -/
+def coxGraph (h k : ℤ) : SimpleGraph {S // IsCoxTri h k S} where
+  Adj S T := S ≠ T ∧ ShareSide S.1 T.1
+  symm := ⟨fun S T ⟨h1, p, hp, q, hq, hpq, hpT, hqT⟩ => ⟨Ne.symm h1, p, hpT, q, hqT, hpq, hp, hq⟩⟩
+  loopless := ⟨fun S h => h.1 rfl⟩
+
+/-- **GC(m, 0) of C20 is GP(m, 0)**, for every `m ≥ 1`. -/
+theorem gc_GP_ico (d : ℕ) : Nonempty (gcGraph icoL (d + 1) ≃g coxGraph ((d : ℤ) + 1) 0) := by
+  exact DictoHeptahedraProof.gc_GP_ico d
+
+/-- **GC(m, 0) of C60 is GP(m, m)**, for every `m ≥ 1`. -/
+theorem gc_GP_dod (d : ℕ) : Nonempty (gcGraph dodL (d + 1) ≃g coxGraph ((d : ℤ) + 1) ((d : ℤ) + 1)) := by
+  exact DictoHeptahedraProof.gc_GP_dod d
+
+/-- **Theorem 8, icosahedron build: every skin `d` is GP(d + 1, 0)**, for every positive placement `λ`. -/
+theorem ico_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    Nonempty (bondGraph (stepsOf icoDirs icoTri 20 lam) d ≃g coxGraph ((d : ℤ) + 1) 0) := by
+  exact DictoHeptahedraProof.ico_skin_GP lam hlam d
+
+/-- **Theorem 8, dodecahedron build: every skin `d` is GP(d + 1, d + 1)**, for every positive placement `λ`. -/
+theorem dod_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+    Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g coxGraph ((d : ℤ) + 1) ((d : ℤ) + 1)) := by
+  exact DictoHeptahedraProof.dod_skin_GP lam hlam d
+
+/-- **DICTO's Penta-die (#35) is no Goldberg cage, by vertex count**: its skin-`n` network has `360 (n + 1) ^ 2` vertices,
+a cage GC(h, k)[C20] has `20 (h ^ 2 + h k + k ^ 2)`; `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n`. -/
+theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n + 1) ^ 2 := by
+  exact DictoHeptahedraProof.pentaDie_T_impossible n h k
+
+/-- **No 360-cone build (the Penta-die's) has at any skin `n` the network of a graph with `20 T` vertices.** -/
+theorem pentaDie_not_cage (s : Fin 360 → Fin 3 → V) (n h k : ℕ) {W : Type*} [Fintype W] (G : SimpleGraph W)
+    (hW : Fintype.card W = 20 * (h ^ 2 + h * k + k ^ 2)) : IsEmpty (bondGraph s n ≃g G) := by
+  exact DictoHeptahedraProof.pentaDie_not_cage s n h k G hW
+
 /-! ## Proposition 10: the star law
 
 The corner cut at `v` (a third of the way along the edges from `v`) is the one-third homothety, centre `v`, of the

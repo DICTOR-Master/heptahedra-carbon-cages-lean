@@ -73,7 +73,15 @@
     "DictoHeptahedra.Platonic.platonic_types",
     "DictoHeptahedra.Platonic.platonic_types_of_polytope",
     "DictoHeptahedra.Platonic.no_four_four_polytope",
-    "DictoHeptahedra.Platonic.affDim_needed"
+    "DictoHeptahedra.Platonic.affDim_needed",
+    "DictoHeptahedra.ico_skin_GC",
+    "DictoHeptahedra.dod_skin_GC",
+    "DictoHeptahedra.gc_GP_ico",
+    "DictoHeptahedra.gc_GP_dod",
+    "DictoHeptahedra.ico_skin_GP",
+    "DictoHeptahedra.dod_skin_GP",
+    "DictoHeptahedra.pentaDie_T_impossible",
+    "DictoHeptahedra.pentaDie_not_cage"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -27,10 +27,8 @@ of corner labels with cage faces under which the three corners of every triangle
 `bond_iso_gc`: for any closed fan whose labels pass four finite checks (`Labels`), the bond graph of skin `d` is
 isomorphic to `gcGraph L (d + 1)`, for every `d`; the map sends a member to its small triangle.
 
-Not formalised: that GC(m, 0) of C60 is GP(m, m) (Coxeter's class `(m, m)` net on the icosahedron). This is the
-Goldberg–Coxeter product rule (1,1)·(m,0) = (m,m); a proof for all `m` is in the study, and the identity is checked by
-computation for `m ≤ 13`; a Lean proof would need a structural formalisation of Coxeter's net for all `m`, which the
-entry's `gpNet` (a list computation with duplicate removal) does not give.
+That GC(m, 0) of C20 is GP(m, 0) and GC(m, 0) of C60 is GP(m, m), with GP built structurally from Coxeter's net on the
+icosahedron, is proved for every `m` in `CoxNet` (the Goldberg–Coxeter product rule (1,1)·(m,0) = (m,m) for C60).
 
 With Claude (Anthropic).
 -/
