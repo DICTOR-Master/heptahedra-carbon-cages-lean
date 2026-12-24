@@ -85,4 +85,6 @@ DictoHeptahedra.Canon.Dehn4Similar
 DictoHeptahedra.DehnCut
 DictoHeptahedra.ConvexFanDiag
 DictoHeptahedra.DiagSolids
+DictoHeptahedra.CutSolid
+DictoHeptahedra.MixSolid
 DictoHeptahedra

@@ -9,13 +9,14 @@ public import DictoHeptahedra.ConvexFan
 # Convex solids whose faces are cut by diagonals (Theorems 7 and 8 of #126)
 
 `ConvexFan.lean` treats a convex solid whose faces that are not triangles are cut from a point of the face. Here every
-corner of a triangle is a corner of the solid: a face that is not a triangle is cut by diagonals. `DiagSolid`: every
-triangle `t` has coordinate forms `w 0, w 1, w 2` (form `k` is `1` on corner `k` and `0` on the other two; their sum is
-the form of the plane of the face); every other corner of the solid is strictly on the side of the centre of that plane,
-or lies in it beyond exactly one side of the triangle (the corners of a face are in convex position); another triangle of
-the same face lies beyond one side of the triangle (the triangles of a face do not overlap); and every side of a triangle
-is a side of another triangle.
+corner of a triangle is a corner of the solid: a face that is not a triangle is cut into triangles by diagonals.
+`DiagSolid` is the paper's hypothesis: every corner is a corner of the solid, every triangle lies in a plane with the
+whole solid on the side of the centre, two triangles in one plane have no common interior point, and every side of a
+triangle is a side of another triangle. That the triangles of a face cover it is not assumed; it follows.
 
+* `frame_conv`, `frame_flat`: a corner in the plane of a triangle lies beyond exactly one of its sides, and another
+  triangle of the same face lies beyond one side of the triangle (otherwise a point of a side of the second would be
+  strictly inside the first, or a corner of the first would not be a corner of the solid).
 * `DiagSolid.closedFan`: the cones over the triangles form a closed fan. Across a side the other triangle is unique
   (`side_unique`) and its third corner is strictly on the other side of the wall (`side_neg`), also when the two triangles
   lie in one face. Two triangles that are not partners are separated by a form (`sep_core`): the difference of the two
@@ -30,6 +31,7 @@ is a side of another triangle.
   triangles per triangle.
 * `DiagSolids.lean`: the square pyramid with its base cut by a diagonal and the cube with its four side diagonals
   chosen cyclically are such solids (`pyr_diag`, `cyc_diag`).
+* `CutSolid.lean`: the same for a solid whose faces are cut either way, some by diagonals and some from a point.
 
 With Claude (Anthropic).
 -/
@@ -38,19 +40,20 @@ namespace DictoHeptahedraProof
 
 open Function
 
-/-- **A convex solid with its faces cut by diagonals**, the centre `0` inside: corners `c`, triangles `L` with three
-different corners, no two with the same corners. Triangle `t` has coordinate forms `w k` (`1` on its corner `k`, `0` on
-its other two corners; `w 0 + w 1 + w 2 = 1` is the plane of its face). Every other corner is strictly on the side of the
-centre of that plane, or lies in it beyond exactly one side of the triangle. Every other triangle in that plane lies
-beyond one side of the triangle. Every side of a triangle (opposite its corner `k`) lies on another triangle that does
-not have corner `k`. -/
+/-- **A convex solid with its faces cut into triangles by diagonals**, the centre `0` inside: corners `c`, triangles `L`
+with three different corners, no two with the same corners. Every corner is a corner of the solid (`ext`: a plane touches
+the solid there only). Triangle `t` has coordinate forms `w k` (`1` on its corner `k`, `0` on its other two corners), and
+`w 0 + w 1 + w 2 = 1` is a plane with every corner on the side of the centre (`sup`: the plane of its face). Two triangles
+in one plane have no common interior point (`disj`, stated for the cones over them). Every side of a triangle (opposite
+its corner `k`) lies on another triangle that does not have corner `k` (`adj`). -/
 structure DiagSolid {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) : Prop where
   inj : ∀ t, Injective (L t)
   ne : ∀ t t', (∀ i, ∃ j, L t' j = L t i) → t = t'
+  ext : ∀ v, ∃ g : Pt3 →ₗ[ℝ] ℝ, g (c v) = 1 ∧ ∀ u, u ≠ v → g (c u) < 1
   sup : ∀ t, ∃ w : Fin 3 → Pt3 →ₗ[ℝ] ℝ, (∀ i k, w k (c (L t i)) = if i = k then 1 else 0) ∧
-    (∀ v, (∀ i, L t i ≠ v) → (w 0 + w 1 + w 2) (c v) < 1 ∨
-      ((w 0 + w 1 + w 2) (c v) = 1 ∧ ∃ k, w k (c v) < 0 ∧ ∀ i, i ≠ k → 0 < w i (c v))) ∧
-    ∀ t', t' ≠ t → (∀ j, (w 0 + w 1 + w 2) (c (L t' j)) = 1) → ∃ k, ∀ j, w k (c (L t' j)) ≤ 0
+    ∀ v, (w 0 + w 1 + w 2) (c v) ≤ 1
+  disj : ∀ t t' (f : Pt3 →ₗ[ℝ] ℝ), t ≠ t' → (∀ i, f (c (L t i)) = 1) → (∀ j, f (c (L t' j)) = 1) →
+    ∀ μ ν : Pt3, (∀ i, 0 < μ i) → (∀ i, 0 < ν i) → cmap (fun i => c (L t i)) μ ≠ cmap (fun i => c (L t' i)) ν
   adj : ∀ t (k : Fin 3), ∃ t', (∀ i, i ≠ k → ∃ j, L t' j = L t i) ∧ ∀ j, L t' j ≠ L t k
 
 /-- The form of the plane of triangle `t`. -/
@@ -119,11 +122,254 @@ section
 
 variable {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {w : Fin N → Fin 3 → Pt3 →ₗ[ℝ] ℝ}
 
-lemma DiagSolid.frame (hS : DiagSolid c L) : ∃ w, DiagFrame c L w := by
-  choose w h1 h2 h3 using hS.sup
-  exact ⟨w, hS.inj, hS.ne, hS.adj, h1, h2, h3⟩
-
 lemma dPl_apply (t : Fin N) (x : Pt3) : dPl w t x = w t 0 x + w t 1 x + w t 2 x := rfl
+
+private lemma sum3 (F : Fin 3 → ℝ) (a b d : Fin 3) (h1 : a ≠ b) (h2 : a ≠ d) (h3 : b ≠ d) :
+    F 0 + F 1 + F 2 = F a + F b + F d := by
+  rcases fin3_cases a with rfl | rfl | rfl <;> rcases fin3_cases b with rfl | rfl | rfl <;>
+    rcases fin3_cases d with rfl | rfl | rfl <;>
+    first | exact absurd rfl h1 | exact absurd rfl h2 | exact absurd rfl h3 | ring
+
+private lemma fin3_cov : ∀ a b d j : Fin 3, a ≠ b → a ≠ d → b ≠ d → j = a ∨ j = b ∨ j = d := by decide
+
+/-- A positive `ε` that keeps `a + ε b` positive in three coordinates. -/
+private lemma eps3 (a b : Fin 3 → ℝ) (ha : ∀ m, 0 < a m) : ∃ ε : ℝ, 0 < ε ∧ ∀ m, 0 < a m + ε * b m := by
+  have hterm : ∀ m, 0 ≤ (|b m| + 1) / a m := fun m => div_nonneg (by positivity) (ha m).le
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = ∑ m, (|b m| + 1) / a m := ⟨_, rfl⟩
+  have hS0 : 0 ≤ S := by rw [hS]; exact Finset.sum_nonneg fun m _ => hterm m
+  have hε0 : 0 < 1 / (1 + S) := one_div_pos.2 (by linarith)
+  refine ⟨1 / (1 + S), hε0, fun m => ?_⟩
+  have h1 : (|b m| + 1) / a m ≤ S := by
+    rw [hS]; exact Finset.single_le_sum (fun u _ => hterm u) (Finset.mem_univ m)
+  have h2 : |b m| + 1 ≤ S * a m := (div_le_iff₀ (ha m)).mp h1
+  have hε : 1 / (1 + S) * (1 + S) = 1 := one_div_mul_cancel (by linarith)
+  obtain ⟨ε, hεd⟩ : ∃ ε : ℝ, ε = 1 / (1 + S) := ⟨_, rfl⟩
+  rw [← hεd] at hε hε0 ⊢
+  have p1 : -(ε * |b m|) ≤ ε * b m := by
+    have := mul_le_mul_of_nonneg_left (neg_abs_le (b m)) hε0.le
+    linarith
+  have p2 : ε * (|b m| + 1) ≤ ε * (S * a m) := mul_le_mul_of_nonneg_left h2 hε0.le
+  have hεS : ε * S = 1 - ε := by linarith
+  have e2 : ε * (S * a m) = a m - ε * a m := by
+    calc ε * (S * a m) = (ε * S) * a m := by ring
+      _ = (1 - ε) * a m := by rw [hεS]
+      _ = a m - ε * a m := by ring
+  have p3 : 0 < ε * a m := mul_pos hε0 (ha m)
+  nlinarith
+
+section Frame
+
+variable (hS : DiagSolid c L) (hd : ∀ t i k, w t k (c (L t i)) = if i = k then 1 else 0)
+
+include hd in
+lemma dual_coord (t : Fin N) (μ : Pt3) (k : Fin 3) : w t k (cmap (fun i => c (L t i)) μ) = μ k := by
+  rw [lin_cmap]
+  simp only [hd]
+  rcases fin3_cases k with rfl | rfl | rfl <;> simp
+
+include hd in
+lemma dual_expand (t : Fin N) (x : Pt3) : cmap (fun i => c (L t i)) (fun m => w t m x) = x := by
+  have hi : Indep fun i => c (L t i) := fun y hy => by
+    funext k
+    have h := dual_coord hd t y k
+    rw [hy, map_zero] at h
+    simpa using h.symm
+  obtain ⟨μ, rfl⟩ := hi.surj x
+  congr 1
+  funext m
+  exact dual_coord hd t μ m
+
+include hd in
+lemma dual_ev (t : Fin N) (g : Pt3 →ₗ[ℝ] ℝ) (x : Pt3) :
+    g x = w t 0 x * g (c (L t 0)) + w t 1 x * g (c (L t 1)) + w t 2 x * g (c (L t 2)) := by
+  have h := lin_cmap g (fun i => c (L t i)) (fun m => w t m x)
+  rw [dual_expand hd t x] at h
+  exact h
+
+include hd in
+lemma dual_pl (t : Fin N) (i : Fin 3) : dPl w t (c (L t i)) = 1 := by
+  rw [dPl_apply]
+  simp only [hd]
+  rcases fin3_cases i with rfl | rfl | rfl <;> simp
+
+include hS hd in
+/-- A corner in the plane of a triangle, not a corner of it, lies beyond exactly one of its sides: otherwise it or a corner
+of the triangle would not be a corner of the solid. -/
+private lemma frame_conv (t : Fin N) (v : Fin nV) (hv : ∀ i, L t i ≠ v) (h1 : dPl w t (c v) = 1) :
+    ∃ k, w t k (c v) < 0 ∧ ∀ i, i ≠ k → 0 < w t i (c v) := by
+  have hB : ∃ k, w t k (c v) < 0 := by
+    by_contra hall
+    simp only [not_exists, not_lt] at hall
+    obtain ⟨g, g1, g2⟩ := hS.ext v
+    have e := dual_ev hd t g (c v)
+    rw [g1] at e
+    rw [dPl_apply] at h1
+    have b0 := g2 _ (hv 0)
+    have b1 := g2 _ (hv 1)
+    have b2 := g2 _ (hv 2)
+    have p0 := mul_nonneg (hall 0) (sub_nonneg.2 b0.le)
+    have p1 := mul_nonneg (hall 1) (sub_nonneg.2 b1.le)
+    have p2 := mul_nonneg (hall 2) (sub_nonneg.2 b2.le)
+    have z0 : w t 0 (c v) * (1 - g (c (L t 0))) = 0 := by nlinarith
+    have z1 : w t 1 (c v) * (1 - g (c (L t 1))) = 0 := by nlinarith
+    have z2 : w t 2 (c v) * (1 - g (c (L t 2))) = 0 := by nlinarith
+    have y0 : w t 0 (c v) = 0 := (mul_eq_zero.mp z0).resolve_right (by linarith)
+    have y1 : w t 1 (c v) = 0 := (mul_eq_zero.mp z1).resolve_right (by linarith)
+    have y2 : w t 2 (c v) = 0 := (mul_eq_zero.mp z2).resolve_right (by linarith)
+    linarith
+  obtain ⟨k, hk⟩ := hB
+  refine ⟨k, hk, fun i hi => ?_⟩
+  by_contra hneg
+  rw [not_lt] at hneg
+  obtain ⟨d, hdi, hdk⟩ := fin3_third' i k hi
+  obtain ⟨g, g1, g2⟩ := hS.ext (L t d)
+  have e := dual_ev hd t g (c v)
+  rw [sum3 (fun m => w t m (c v) * g (c (L t m))) i k d hi hdi.symm hdk.symm, g1] at e
+  have hs := h1
+  rw [dPl_apply, sum3 (fun m => w t m (c v)) i k d hi hdi.symm hdk.symm] at hs
+  have bv := g2 v (fun h => hv d h.symm)
+  have bi := g2 (L t i) (fun h => hdi ((hS.inj t h).symm))
+  have bk := g2 (L t k) (fun h => hdk ((hS.inj t h).symm))
+  nlinarith [mul_nonneg (neg_nonneg.2 hneg) (sub_nonneg.2 bi.le), mul_nonneg (neg_nonneg.2 hk.le) (sub_nonneg.2 bk.le)]
+
+include hS hd in
+/-- A point of a side of `t'` (positive weights on two of its corners) is not strictly inside a triangle `t` of the same
+plane: pushed a little towards the third corner of `t'` it would be an interior point of both. -/
+private lemma edge_in {t t' : Fin N} (hne : t' ≠ t) (hcop : ∀ j, dPl w t (c (L t' j)) = 1) {j1 j2 : Fin 3}
+    (h12 : j1 ≠ j2) {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+    (hin : ∀ m, 0 < w t m (x • c (L t' j1) + y • c (L t' j2))) : False := by
+  obtain ⟨j3, h31, h32⟩ := fin3_third' j1 j2 h12
+  obtain ⟨ε, hε, hεm⟩ := eps3 (fun m => w t m (x • c (L t' j1) + y • c (L t' j2)))
+    (fun m => w t m (c (L t' j3))) hin
+  refine hS.disj t t' (dPl w t) hne.symm (dual_pl hd t) hcop
+    (fun m => w t m (x • c (L t' j1) + y • c (L t' j2) + ε • c (L t' j3)))
+    (fun j => w t' j (x • c (L t' j1) + y • c (L t' j2) + ε • c (L t' j3))) (fun m => ?_) (fun j => ?_)
+    (by rw [dual_expand hd, dual_expand hd])
+  · have := hεm m
+    rw [map_add, map_smul (w t m) ε, smul_eq_mul]
+    exact this
+  · simp only [map_add, map_smul, smul_eq_mul, hd]
+    rcases fin3_cov j1 j2 j3 j h12 h31.symm h32.symm with e | e | e
+    · rw [e]; simp [h12.symm, h31, hx]
+    · rw [e]; simp [h12, h32, hy]
+    · rw [e]; simp [h31.symm, h32.symm, hε]
+
+include hS hd in
+/-- Another triangle of the same face lies beyond one side of the triangle. -/
+private lemma frame_flat (t t' : Fin N) (hne : t' ≠ t) (hcop : ∀ j, dPl w t (c (L t' j)) = 1) :
+    ∃ k, ∀ j, w t k (c (L t' j)) ≤ 0 := by
+  have hj0 : ∃ j0, ∀ i, L t i ≠ L t' j0 := by
+    by_contra hall
+    simp only [not_exists, not_forall, not_not] at hall
+    exact hne (hS.ne t' t hall)
+  obtain ⟨j0, hj0⟩ := hj0
+  obtain ⟨k, hk, hpos⟩ := frame_conv hS hd t _ hj0 (hcop j0)
+  refine ⟨k, fun j => ?_⟩
+  by_cases hj : ∃ i, L t i = L t' j
+  · obtain ⟨i, hi⟩ := hj
+    by_cases hik : i = k
+    · exfalso
+      have hjj : j ≠ j0 := fun e => hj0 i (by rw [hi, e])
+      refine edge_in hS hd hne hcop hjj (x := 1 - w t k (c (L t' j0))) (y := 1) (by linarith) one_pos fun m => ?_
+      rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, ← hi, hd, hik]
+      by_cases hm : k = m
+      · rw [← hm]; simp only [ite_true]; linarith
+      · have := hpos m (fun e => hm e.symm)
+        simp only [hm, ite_false]; linarith
+    · rw [← hi, hd]
+      simp [hik]
+  · have hjt : ∀ i, L t i ≠ L t' j := fun i hi => hj ⟨i, hi⟩
+    obtain ⟨k', hk', hpos'⟩ := frame_conv hS hd t _ hjt (hcop j)
+    by_cases hkk : k' = k
+    · rw [← hkk]; exact hk'.le
+    exfalso
+    have hβ := hpos' k (fun e => hkk e.symm)
+    have hα' := hpos k' hkk
+    have hjj : j0 ≠ j := fun e => by
+      rw [e] at hk
+      linarith
+    have hx : 0 < w t k (c (L t' j)) - w t k' (c (L t' j)) := by linarith
+    have hy : 0 < w t k' (c (L t' j0)) - w t k (c (L t' j0)) := by linarith
+    have ek : w t k ((w t k (c (L t' j)) - w t k' (c (L t' j))) • c (L t' j0) +
+        (w t k' (c (L t' j0)) - w t k (c (L t' j0))) • c (L t' j)) =
+        w t k' (c (L t' j0)) * w t k (c (L t' j)) - w t k (c (L t' j0)) * w t k' (c (L t' j)) := by
+      simp only [map_add, map_smul, smul_eq_mul]; ring
+    have ek' : w t k' ((w t k (c (L t' j)) - w t k' (c (L t' j))) • c (L t' j0) +
+        (w t k' (c (L t' j0)) - w t k (c (L t' j0))) • c (L t' j)) =
+        w t k' (c (L t' j0)) * w t k (c (L t' j)) - w t k (c (L t' j0)) * w t k' (c (L t' j)) := by
+      simp only [map_add, map_smul, smul_eq_mul]; ring
+    by_cases hΔ : 0 < w t k' (c (L t' j0)) * w t k (c (L t' j)) - w t k (c (L t' j0)) * w t k' (c (L t' j))
+    · refine edge_in hS hd hne hcop hjj hx hy fun m => ?_
+      by_cases hmk : m = k
+      · rw [hmk, ek]; exact hΔ
+      by_cases hmk' : m = k'
+      · rw [hmk', ek']; exact hΔ
+      rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+      exact add_pos (mul_pos hx (hpos m hmk)) (mul_pos hy (hpos' m hmk'))
+    · rw [not_lt] at hΔ
+      obtain ⟨d, hdk, hdk'⟩ := fin3_third' k k' (fun e => hkk e.symm)
+      obtain ⟨g, g1, g2⟩ := hS.ext (L t d)
+      have e := dual_ev hd t g ((w t k (c (L t' j)) - w t k' (c (L t' j))) • c (L t' j0) +
+        (w t k' (c (L t' j0)) - w t k (c (L t' j0))) • c (L t' j))
+      rw [sum3 (fun m => w t m ((w t k (c (L t' j)) - w t k' (c (L t' j))) • c (L t' j0) +
+        (w t k' (c (L t' j0)) - w t k (c (L t' j0))) • c (L t' j)) * g (c (L t m))) k k' d (fun e => hkk e.symm)
+        hdk.symm hdk'.symm, g1, ek, ek'] at e
+      have hs : dPl w t ((w t k (c (L t' j)) - w t k' (c (L t' j))) • c (L t' j0) +
+          (w t k' (c (L t' j0)) - w t k (c (L t' j0))) • c (L t' j)) =
+          (w t k (c (L t' j)) - w t k' (c (L t' j))) + (w t k' (c (L t' j0)) - w t k (c (L t' j0))) := by
+        rw [map_add, map_smul, map_smul, hcop, hcop, smul_eq_mul, smul_eq_mul, mul_one, mul_one]
+      rw [dPl_apply, sum3 (fun m => w t m ((w t k (c (L t' j)) - w t k' (c (L t' j))) • c (L t' j0) +
+        (w t k' (c (L t' j0)) - w t k (c (L t' j0))) • c (L t' j))) k k' d (fun e => hkk e.symm)
+        hdk.symm hdk'.symm, ek, ek'] at hs
+      have eg : g ((w t k (c (L t' j)) - w t k' (c (L t' j))) • c (L t' j0) +
+          (w t k' (c (L t' j0)) - w t k (c (L t' j0))) • c (L t' j)) =
+          (w t k (c (L t' j)) - w t k' (c (L t' j))) * g (c (L t' j0)) +
+          (w t k' (c (L t' j0)) - w t k (c (L t' j0))) * g (c (L t' j)) := by
+        simp only [map_add, map_smul, smul_eq_mul]
+      rw [eg] at e
+      have b0 := g2 (L t' j0) (fun h => hj0 d h.symm)
+      have bj := g2 (L t' j) (fun h => hjt d h.symm)
+      have bk := g2 (L t k) (fun h => hdk ((hS.inj t h).symm))
+      have bk' := g2 (L t k') (fun h => hdk' ((hS.inj t h).symm))
+      nlinarith [mul_nonneg (neg_nonneg.2 hΔ) (sub_nonneg.2 bk.le), mul_nonneg (neg_nonneg.2 hΔ) (sub_nonneg.2 bk'.le),
+        mul_pos hx (sub_pos.2 b0), mul_pos hy (sub_pos.2 bj)]
+
+end Frame
+
+lemma DiagSolid.frame (hS : DiagSolid c L) : ∃ w, DiagFrame c L w := by
+  choose w hd hle using hS.sup
+  have hle' : ∀ t v, dPl w t (c v) ≤ 1 := hle
+  refine ⟨w, hS.inj, hS.ne, hS.adj, hd, fun t v hv => ?_, frame_flat hS hd⟩
+  rcases (hle' t v).lt_or_eq with h | h
+  · exact Or.inl h
+  · exact Or.inr ⟨h, frame_conv hS hd t v hv h⟩
+
+/-- Two triangles in one plane, one beyond a side of the other, have no common interior point: the form of that side
+separates them. -/
+lemma disj_of_sides (hd : ∀ t i k, w t k (c (L t i)) = if i = k then 1 else 0)
+    (hflat : ∀ t t', t' ≠ t → (∀ j, (w t 0 + w t 1 + w t 2) (c (L t' j)) = 1) → ∃ k, ∀ j, w t k (c (L t' j)) ≤ 0)
+    (t t' : Fin N) (f : Pt3 →ₗ[ℝ] ℝ) (hne' : t ≠ t') (h1 : ∀ i, f (c (L t i)) = 1) (h2 : ∀ j, f (c (L t' j)) = 1)
+    (μ ν : Pt3) (hμ : ∀ i, 0 < μ i) (hν : ∀ i, 0 < ν i) :
+    cmap (fun i => c (L t i)) μ ≠ cmap (fun i => c (L t' i)) ν := fun heq => by
+  have hf : ∀ x, f x = dPl w t x := fun x => by
+    rw [dual_ev hd t f x, h1, h1, h1, dPl_apply]; ring
+  obtain ⟨k, hk⟩ := hflat t t' hne'.symm fun j => by
+    have := h2 j
+    rw [hf] at this
+    exact this
+  have a := dual_coord hd t μ k
+  rw [heq, lin_cmap] at a
+  nlinarith [hμ k, mul_nonpos_of_nonneg_of_nonpos (hν 0).le (hk 0), mul_nonpos_of_nonneg_of_nonpos (hν 1).le (hk 1),
+    mul_nonpos_of_nonneg_of_nonpos (hν 2).le (hk 2)]
+
+/-- A solid given with its coordinate forms, every triangle of a plane beyond one side of each other triangle of that
+plane, is a `DiagSolid`. -/
+theorem diagSolid_of_sides (hinj : ∀ t, Injective (L t)) (hne : ∀ t t', (∀ i, ∃ j, L t' j = L t i) → t = t')
+    (hext : ∀ v, ∃ g : Pt3 →ₗ[ℝ] ℝ, g (c v) = 1 ∧ ∀ u, u ≠ v → g (c u) < 1)
+    (hd : ∀ t i k, w t k (c (L t i)) = if i = k then 1 else 0) (hle : ∀ t v, (w t 0 + w t 1 + w t 2) (c v) ≤ 1)
+    (hflat : ∀ t t', t' ≠ t → (∀ j, (w t 0 + w t 1 + w t 2) (c (L t' j)) = 1) → ∃ k, ∀ j, w t k (c (L t' j)) ≤ 0)
+    (hadj : ∀ t (k : Fin 3), ∃ t', (∀ i, i ≠ k → ∃ j, L t' j = L t i) ∧ ∀ j, L t' j ≠ L t k) : DiagSolid c L :=
+  ⟨hinj, hne, hext, fun t => ⟨w t, hd t, hle t⟩, disj_of_sides hd hflat, hadj⟩
 
 lemma DiagFrame.coord (hD : DiagFrame c L w) (t : Fin N) (μ : Pt3) (k : Fin 3) :
     w t k (cmap (fun i => c (L t i)) μ) = μ k := by

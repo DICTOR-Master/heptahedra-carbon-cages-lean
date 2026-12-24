@@ -53,3 +53,5 @@ public import DictoHeptahedra.Fractal
 public import DictoHeptahedra.DehnCut
 public import DictoHeptahedra.ConvexFanDiag
 public import DictoHeptahedra.DiagSolids
+public import DictoHeptahedra.CutSolid
+public import DictoHeptahedra.MixSolid
