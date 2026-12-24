@@ -109,6 +109,23 @@ lemma inner_pt (f u : ZV) :
 
 variable {C}
 
+/-- The polytope is the convex hull of the listed corners. -/
+lemma body_eq (h : C.verts.length = C.n) : C.body =
+    convexHull ℝ {x : EuclideanSpace ℝ (Fin 3) | ∃ v ∈ C.verts, x = WithLp.toLp 2 (evV v)} := by
+  unfold body
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨i, rfl⟩
+    refine ⟨C.vert i, ?_, rfl⟩
+    have hi : (i : ℕ) < C.verts.length := by rw [h]; exact i.2
+    simp only [vert, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
+    exact List.getElem_mem hi
+  · rintro ⟨v, hv, rfl⟩
+    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hv
+    refine ⟨⟨k, by rw [← h]; exact hk⟩, ?_⟩
+    simp only [pt, vert, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
+
 lemma supp_of_chk (h : C.SuppChk) {X : ℕ × ℤ} (hX : X ∈ C.FLp) : Supp C.pt X.1 := by
   obtain ⟨Y, hY, rfl⟩ := List.mem_map.mp hX
   refine ⟨WithLp.toLp 2 (evV Y.f), ev Y.c, fun i => ?_⟩

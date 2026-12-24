@@ -8,7 +8,8 @@ public import DictoHeptahedra.Fractal
 # The dimension of the dust (Proposition 5 of #126)
 
 The remainder `A = ⋂ n, fracR O X n` of the fractal dissection of a tetrahedron `O, X₀, X₁, X₂` has Hausdorff dimension 1
-(`fractal_dimH`) and lies in the face `X₀ X₁ X₂` (`dust_subset_face`; together `fractal_dust`). Mathlib has no theorem on
+(`fractal_dimH`) and lies in the face `X₀ X₁ X₂` (`dust_subset_face`) and is totally disconnected
+(`dust_totallyDisconnected`; together `fractal_dust`). Mathlib has no theorem on
 self-similar sets, so both bounds are proved from the definition.
 
 * Upper bound (`dust_dimH_le`, any `O`, `X`): `A` lies in the `3ⁿ` copies `h_w(T)` of the words of length `n`, each of
@@ -248,11 +249,114 @@ theorem dust_subset_face [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E)
       = a • X 0 + b • X 1 + c • X 2 + (1 - a - b - c) • O := by module
     _ = a • X 0 + b • X 1 + c • X 2 := by rw [h1, zero_smul, add_zero]
 
+lemma fracR_subset_tetra (O : E) (X : Fin 3 → E) (n : ℕ) : fracR O X n ⊆ tetra O (X 0) (X 1) (X 2) := by
+  induction n with
+  | zero => rw [fracR_zero]
+  | succ n ih => exact (fracR_anti O X n).trans ih
+
+/-- **Proposition 5, the dust is totally disconnected.** A connected subset of the remainder of a non-flat tetrahedron
+has at most one point: the three copies of the tetrahedron are apart (the coordinate at `Xᵢ` is at least `2/3` on the
+copy at `Xᵢ` and at most `1/3` on the other two), so a connected subset of the copies of length `n` lies in one of
+them, and its coordinates vary by at most `3⁻ⁿ`. -/
+theorem dust_totallyDisconnected [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E)
+    (hind : LinearIndependent ℝ fun i => X i - O) : IsTotallyDisconnected (⋂ n, fracR O X n) := by
+  choose ψ hψ using fun j : Fin 3 => exists_edge_form O X hind fun i => if i = j then (1 : ℝ) else 0
+  have hcont : ∀ j, Continuous fun p : E => ψ j (p - O) := fun j =>
+    (LinearMap.toContinuousLinearMap (ψ j)).continuous.comp (continuous_id.sub continuous_const)
+  have hco : ∀ (j : Fin 3) (a b c : ℝ), ψ j (O + a • (X 0 - O) + b • (X 1 - O) + c • (X 2 - O) - O) =
+      a * (if (0 : Fin 3) = j then 1 else 0) + b * (if (1 : Fin 3) = j then 1 else 0) +
+        c * (if (2 : Fin 3) = j then 1 else 0) := fun j a b c => by
+    rw [show O + a • (X 0 - O) + b • (X 1 - O) + c • (X 2 - O) - O =
+      a • (X 0 - O) + b • (X 1 - O) + c • (X 2 - O) by abel]
+    simp only [map_add, map_smul, smul_eq_mul, hψ]
+  have hrange : ∀ j, ∀ x ∈ tetra O (X 0) (X 1) (X 2), 0 ≤ ψ j (x - O) ∧ ψ j (x - O) ≤ 1 := by
+    rintro j x ⟨a, b, c, ha, hb, hc, hs, rfl⟩
+    rw [hco]
+    fin_cases j <;> simp <;> constructor <;> linarith
+  have hthird : ∀ (i j : Fin 3) (z : E), ψ j (third (X i) z - O) =
+      2 / 3 * (if i = j then 1 else 0) + ψ j (z - O) / 3 := fun i j z => by
+    rw [show third (X i) z - O = (2 / 3 : ℝ) • (X i - O) + (1 / 3 : ℝ) • (z - O) by simp only [third]; module]
+    simp only [map_add, map_smul, smul_eq_mul, hψ]; ring
+  have key : ∀ n : ℕ, ∀ t : Set E, t ⊆ fracR O X n → IsPreconnected t → ∀ x ∈ t, ∀ y ∈ t, ∀ j,
+      |ψ j (x - O) - ψ j (y - O)| ≤ (1 / 3 : ℝ) ^ n := by
+    intro n
+    induction n with
+    | zero =>
+      intro t ht _ x hx y hy j
+      have h1 := hrange j x (fracR_subset_tetra O X 0 (ht hx))
+      have h2 := hrange j y (fracR_subset_tetra O X 0 (ht hy))
+      rw [pow_zero, abs_sub_le_iff]; constructor <;> linarith
+    | succ n ih =>
+      intro t ht hpc x hx y hy j
+      have hx' := ht hx
+      rw [fracR_succ] at hx'
+      obtain ⟨i, z, hz, rfl⟩ := Set.mem_iUnion.mp hx'
+      have hall : ∀ y ∈ t, ∃ z' ∈ fracR O X n, y = third (X i) z' := by
+        intro y hy
+        have hy' := ht hy
+        rw [fracR_succ] at hy'
+        obtain ⟨k, z', hz', rfl⟩ := Set.mem_iUnion.mp hy'
+        by_cases hki : k = i
+        · subst hki; exact ⟨z', hz', rfl⟩
+        · exfalso
+          have hpi := hpc.image (fun p : E => ψ i (p - O)) (hcont i).continuousOn
+          have hu : ψ i (third (X k) z' - O) ≤ 1 / 3 := by
+            rw [hthird]; simp only [hki, ↓reduceIte]
+            have := (hrange i z' (fracR_subset_tetra O X n hz')).2
+            linarith
+          have hv : 2 / 3 ≤ ψ i (third (X i) z - O) := by
+            rw [hthird]; simp only [↓reduceIte]
+            have := (hrange i z (fracR_subset_tetra O X n hz)).1
+            linarith
+          have hsub := hpi.Icc_subset ⟨_, hy, rfl⟩ ⟨_, hx, rfl⟩
+          obtain ⟨p, hp, hp2⟩ := hsub (show (1 / 2 : ℝ) ∈ Set.Icc _ _ from ⟨by linarith, by linarith⟩)
+          have hp' := ht hp
+          rw [fracR_succ] at hp'
+          obtain ⟨m, q, hq, rfl⟩ := Set.mem_iUnion.mp hp'
+          have hq' := hrange i q (fracR_subset_tetra O X n hq)
+          simp only [hthird] at hp2
+          by_cases hmi : m = i
+          · subst hmi; simp only [↓reduceIte] at hp2; linarith [hq'.1]
+          · simp only [hmi, ↓reduceIte] at hp2; linarith [hq'.2]
+      let s : E → E := fun p => X i + (3 : ℝ) • (p - X i)
+      have hs : ∀ z', s (third (X i) z') = z' := fun z' => by simp only [s, third]; module
+      have hsc : Continuous s := by fun_prop
+      have ht' : s '' t ⊆ fracR O X n := by
+        rintro _ ⟨y, hy, rfl⟩
+        obtain ⟨z', hz', rfl⟩ := hall y hy
+        rw [hs]; exact hz'
+      obtain ⟨zy, hzy, rfl⟩ := hall y hy
+      have h := ih (s '' t) ht' (hpc.image s hsc.continuousOn) z ⟨_, hx, hs z⟩ zy ⟨_, hy, hs zy⟩ j
+      rw [hthird, hthird, pow_succ]
+      rw [show 2 / 3 * (if i = j then (1 : ℝ) else 0) + ψ j (z - O) / 3 -
+        (2 / 3 * (if i = j then (1 : ℝ) else 0) + ψ j (zy - O) / 3) = (ψ j (z - O) - ψ j (zy - O)) / 3 by ring,
+        abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+      linarith
+  intro t ht hpc x hx y hy
+  have heq : ∀ j, ψ j (x - O) = ψ j (y - O) := by
+    intro j
+    by_contra hne
+    have hpos : 0 < |ψ j (x - O) - ψ j (y - O)| := abs_pos.mpr (sub_ne_zero.mpr hne)
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hpos (by norm_num : (1 / 3 : ℝ) < 1)
+    have := key n t (fun p hp => Set.mem_iInter.mp (ht hp) n) hpc x hx y hy j
+    linarith
+  have hxT := fracR_subset_tetra O X 0 (Set.mem_iInter.mp (ht hx) 0)
+  have hyT := fracR_subset_tetra O X 0 (Set.mem_iInter.mp (ht hy) 0)
+  obtain ⟨a, b, c, -, -, -, -, rfl⟩ := hxT
+  obtain ⟨a', b', c', -, -, -, -, rfl⟩ := hyT
+  have h0 := heq 0
+  have h1 := heq 1
+  have h2 := heq 2
+  rw [hco, hco] at h0 h1 h2
+  simp at h0 h1 h2
+  rw [h0, h1, h2]
+
 /-- **Proposition 5, the dust.** The remainder of the fractal dissection of a non-flat tetrahedron lies in the face
-`X₀ X₁ X₂` and has Hausdorff dimension 1. -/
+`X₀ X₁ X₂`, is totally disconnected, and has Hausdorff dimension 1. -/
 theorem fractal_dust [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
     (⋂ n, fracR O X n) ⊆ {x | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧
-      x = a • X 0 + b • X 1 + c • X 2} ∧ dimH (⋂ n, fracR O X n) = 1 :=
-  ⟨dust_subset_face O X hind, fractal_dimH O X hind⟩
+      x = a • X 0 + b • X 1 + c • X 2} ∧ IsTotallyDisconnected (⋂ n, fracR O X n) ∧
+      dimH (⋂ n, fracR O X n) = 1 :=
+  ⟨dust_subset_face O X hind, dust_totallyDisconnected O X hind, fractal_dimH O X hind⟩
 
 end DictoHeptahedraProof
