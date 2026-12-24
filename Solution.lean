@@ -1463,6 +1463,20 @@ theorem fractal_disjoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] 
       rw [ih]; rfl
   rw [e, e]
   exact DictoHeptahedraProof.fractal_disjoint h3 O X hind w w' hne
+/-- **Proposition 5, the dust.** The remainder lies in the face `X₀ X₁ X₂`, is totally disconnected, and has Hausdorff dimension 1. -/
+theorem fractal_dust {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
+    (⋂ n, fracR O X n) ⊆ {x | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧ x = a • X 0 + b • X 1 + c • X 2} ∧ IsTotallyDisconnected (⋂ n, fracR O X n) ∧ dimH (⋂ n, fracR O X n) = 1 := by
+  have e : ∀ w : List (Fin 3), hw X w = DictoHeptahedraProof.hw X w := by
+    intro w
+    induction w with
+    | nil => rfl
+    | cons i u ih =>
+      show third (X i) ∘ hw X u = DictoHeptahedraProof.third (X i) ∘ DictoHeptahedraProof.hw X u
+      rw [ih]; rfl
+  have eR : ∀ n, fracR O X n = DictoHeptahedraProof.fracR O X n := fun n => by
+    unfold fracR DictoHeptahedraProof.fracR; simp only [e]; rfl
+  simp only [eR]
+  exact DictoHeptahedraProof.fractal_dust O X hind
 /-- **Proposition 6 (pits are covered).** The corner cut from a tetrahedron at an outer corner lies in the piece of that
 tetrahedron moved by the step to that corner. -/
 theorem pit_covered (O X₁ X₂ X₃ : V) : cornerAt X₁ O X₂ X₃ ⊆ tshift (stp O X₁) (cutTet O X₁ X₂ X₃) ∧
@@ -1609,6 +1623,132 @@ theorem affDim_needed : ¬ ∀ (p : Set (EuclideanSpace ℝ (Fin 3))) (a b : ℕ
     omega
   have := h ∅ 0 0 ⟨∅, Set.finite_empty, by simp⟩ (by simp [hE 2 (by norm_num)]) (by simp [hE 0 le_rfl])
   simp [hE 0 le_rfl, hE 1 (by norm_num), hE 2 (by norm_num)] at this
+/-- **The five Platonic solids have the five types**: each the convex hull of its corners, with its type `(a, b, V, E, F)`. -/
+theorem platonic_solids_types : ∀ q ∈ ([
+    (convexHull ℝ {!₂[1, 1, 1], !₂[1, -1, -1], !₂[-1, 1, -1], !₂[-1, -1, 1]}, (3, 3, 4, 6, 4)),
+    (convexHull ℝ {!₂[1, 0, 0], !₂[-1, 0, 0], !₂[0, 1, 0], !₂[0, -1, 0], !₂[0, 0, 1], !₂[0, 0, -1]}, (3, 4, 6, 12, 8)),
+    (convexHull ℝ {!₂[1, 1, 1], !₂[1, 1, -1], !₂[1, -1, 1], !₂[1, -1, -1], !₂[-1, 1, 1], !₂[-1, 1, -1], !₂[-1, -1, 1], !₂[-1, -1, -1]}, (4, 3, 8, 12, 6)),
+    (convexHull ℝ {!₂[0, 1, gold], !₂[gold, 0, 1], !₂[1, gold, 0], !₂[0, 1, -gold], !₂[-gold, 0, 1], !₂[1, -gold, 0], !₂[0, -1, gold], !₂[gold, 0, -1], !₂[-1, gold, 0], !₂[0, -1, -gold], !₂[-gold, 0, -1], !₂[-1, -gold, 0]}, (3, 5, 12, 30, 20)),
+    (convexHull ℝ {!₂[1, 1, 1], !₂[1, 1, -1], !₂[1, -1, 1], !₂[1, -1, -1], !₂[-1, 1, 1], !₂[-1, 1, -1], !₂[-1, -1, 1], !₂[-1, -1, -1], !₂[0, gold - 1, gold], !₂[gold, 0, gold - 1], !₂[gold - 1, gold, 0], !₂[0, gold - 1, -gold], !₂[-gold, 0, gold - 1], !₂[gold - 1, -gold, 0], !₂[0, 1 - gold, gold], !₂[gold, 0, 1 - gold], !₂[1 - gold, gold, 0], !₂[0, 1 - gold, -gold], !₂[-gold, 0, 1 - gold], !₂[1 - gold, -gold, 0]}, (5, 3, 20, 30, 12))] :
+    List (Set (EuclideanSpace ℝ (Fin 3)) × ℕ × ℕ × ℕ × ℕ × ℕ)), IsPolytope q.1 ∧ affDim q.1 = 3 ∧ (∀ f ∈ facesOfDim q.1 2, {e ∈ facesOfDim q.1 1 | e ⊆ f}.ncard = q.2.1) ∧ (∀ v ∈ facesOfDim q.1 0, {e ∈ facesOfDim q.1 1 | v ⊆ e}.ncard = q.2.2.1) ∧
+      (facesOfDim q.1 0).ncard = q.2.2.2.1 ∧ (facesOfDim q.1 1).ncard = q.2.2.2.2.1 ∧ (facesOfDim q.1 2).ncard = q.2.2.2.2.2 := by
+  intro q hq
+  have h := DictoHeptahedraProof.platonic_solids_types q hq
+  simp only [facesOfDim_eq, affDim_eq]
+  exact h
 end Platonic
+
+/-- **Theorem 8 for every class.** If `L` is the class-`(h, k)` net (point map `P`, bijection `E` with Coxeter's triangles), its `(d + 1)`-fold subdivision is `GP((d + 1) h, (d + 1) k)`. -/
+theorem gc_GP_class (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) {N nV : ℕ} (L : Fin N → Fin 3 → Fin nV) (P : Fin nV → Fin 12 → ℤ) (hP : Function.Injective P) (hL : ∀ t, Function.Injective (L t)) (E : Fin N ≃ {S // IsCoxTri h k S})
+    (hE : ∀ t, (E t).1 = Finset.univ.image fun i => P (L t i)) (d : ℕ) : Nonempty (gcGraph L (d + 1) ≃g coxGraph (((d : ℤ) + 1) * h) (((d : ℤ) + 1) * k)) := by
+  exact DictoHeptahedraProof.gc_GP_class h k hk L P hP hL E hE d
+/-- **Such a net exists for every class.** -/
+theorem class_net_exists (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) : ∃ (N nV : ℕ) (L : Fin N → Fin 3 → Fin nV) (P : Fin nV → Fin 12 → ℤ) (E : Fin N ≃ {S // IsCoxTri h k S}),
+    Function.Injective P ∧ (∀ t, Function.Injective (L t)) ∧ ∀ t, (E t).1 = Finset.univ.image fun i => P (L t i) := by
+  exact DictoHeptahedraProof.class_net_exists h k hk
+/-- Proposition 9 in every dimension `d`. The cell `|xᵢ| ≤ 1, ∑ |xᵢ| ≤ d/2` and the body-centred cubic lattice. -/
+def bccCell (d : ℕ) : Set (Fin d → ℝ) := {x | (∀ i, |x i| ≤ 1) ∧ ∑ i, |x i| ≤ (d : ℝ) / 2}
+def bccLat (d : ℕ) : Set (Fin d → ℝ) := {p | ∃ z : Fin d → ℤ, (∀ i, p i = 2 * z i) ∨ (∀ i, p i = 2 * z i + 1)}
+/-- **The cell is the Voronoi cell of the lattice.** -/
+theorem bccCell_voronoi (d : ℕ) : bccCell d = {x | ∀ p ∈ bccLat d, ∑ i, x i ^ 2 ≤ ∑ i, (x i - p i) ^ 2} := by
+  exact DictoHeptahedraProof.bccCell_voronoi d
+/-- **In dimension 4 it is the 24-cell**, by its corners. -/
+theorem bccCell_four : bccCell 4 = convexHull ℝ {v : Fin 4 → ℝ | ∃ i j, i ≠ j ∧ |v i| = 1 ∧ |v j| = 1 ∧ ∀ k, k ≠ i → k ≠ j → v k = 0} := by
+  exact DictoHeptahedraProof.bccCell_four
+/-- **In dimension 3 it is the truncated octahedron**, which is the convex hull of its 24 corners. -/
+theorem truncOct_eq_bccCell : truncOct = (fun x : Fin 3 → ℝ => (2 : ℝ) • x) '' bccCell 3 := by
+  exact DictoHeptahedraProof.truncOct_eq_bccCell
+theorem truncOct_hull : truncOct = convexHull ℝ {v : Fin 3 → ℝ | ∃ i j, i ≠ j ∧ |v i| = 2 ∧ |v j| = 1 ∧ ∀ k, k ≠ i → k ≠ j → v k = 0} := by
+  exact DictoHeptahedraProof.truncOct_hull
+/-- **The cells tile**: cover, and no common interior point. -/
+theorem bccCell_cover {d : ℕ} (x : Fin d → ℝ) : ∃ p ∈ bccLat d, x - p ∈ bccCell d := by
+  exact DictoHeptahedraProof.bccCell_cover x
+theorem bccCell_disjoint {d : ℕ} {p p' : Fin d → ℝ} (hp : p ∈ bccLat d) (hp' : p' ∈ bccLat d) (x : Fin d → ℝ) (h1 : (∀ i, |x i - p i| < 1) ∧ ∑ i, |x i - p i| < (d : ℝ) / 2)
+    (h2 : (∀ i, |x i - p' i| < 1) ∧ ∑ i, |x i - p' i| < (d : ℝ) / 2) : p = p' := by
+  exact DictoHeptahedraProof.bccCell_disjoint hp hp' x h1 h2
+section EveryDim
+variable {d : ℕ}
+/-- The parallelotope with `d` edges `a`, its halves `∑ sᵢ ≤ d/2` and `≥ d/2`, the point reflection, the simplex cut at `2/d`, the lattice, the strict halves. -/
+def ptN (o : V) (a : Fin d → V) (s : Fin d → ℝ) : V := o + ∑ i, s i • a i
+def parN (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ x = ptN o a s}
+def half1N (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ ∑ i, s i ≤ (d : ℝ) / 2 ∧ x = ptN o a s}
+def half2N (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ (d : ℝ) / 2 ≤ ∑ i, s i ∧ x = ptN o a s}
+noncomputable def reflN (o : V) (a : Fin d → V) (x : V) : V := (2 : ℝ) • (o + (1 / 2 : ℝ) • ∑ i, a i) - x
+def cutSimplex (O : V) (X : Fin d → V) : Set V := {x | ∃ l : Fin d → ℝ, (∀ i, 0 ≤ l i ∧ l i ≤ 2 / (d : ℝ)) ∧ ∑ i, l i ≤ 1 ∧ x = O + ∑ i, l i • (X i - O)}
+def latN (a : Fin d → V) (z : Fin d → ℤ) : V := ∑ i, (z i : ℝ) • a i
+def openHalfN (o : V) (a : Fin d → V) (up : Bool) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 < s i ∧ s i < 1) ∧ (if up then (d : ℝ) / 2 < ∑ i, s i else ∑ i, s i < (d : ℝ) / 2) ∧ x = ptN o a s}
+/-- **Proposition 9, halves in every dimension**: union, point reflection, the cut simplex, cover, no overlap. -/
+theorem parN_eq_union (o : V) (a : Fin d → V) : parN o a = half1N o a ∪ half2N o a := by
+  exact DictoHeptahedraProof.parN_eq_union o a
+theorem half2N_eq_reflN (o : V) (a : Fin d → V) : half2N o a = reflN o a '' half1N o a := by
+  exact DictoHeptahedraProof.half2N_eq_reflN o a
+theorem cutSimplex_eq_half1N (hd : 0 < d) (O : V) (X : Fin d → V) : cutSimplex O X = half1N O (fun i => (2 / (d : ℝ)) • (X i - O)) := by
+  exact DictoHeptahedraProof.cutSimplex_eq_half1N hd O X
+theorem halvesN_cover (o : V) (a : Fin d → V) (hspan : ∀ x : V, ∃ s : Fin d → ℝ, x = ptN o a s) (x : V) : ∃ z : Fin d → ℤ, x - latN a z ∈ half1N o a ∪ half2N o a := by
+  exact DictoHeptahedraProof.halvesN_cover o a hspan x
+theorem halvesN_tile (o : V) (a : Fin d → V) (hind : ∀ c : Fin d → ℝ, ∑ i, c i • a i = 0 → ∀ i, c i = 0) (x : V) (z z' : Fin d → ℤ) (up up' : Bool) (h1 : x - latN a z ∈ openHalfN o a up)
+    (h2 : x - latN a z' ∈ openHalfN o a up') : z = z' ∧ up = up' := by
+  exact DictoHeptahedraProof.halvesN_tile o a hind x z z' up up' h1 h2
+/-- The half cube in the orthant with signs `ε` (`true`: negative) has the edges `orthStep ε`. -/
+def sgnB (b : Bool) : ℝ := if b then -1 else 1
+def orthStep (ε : Fin d → Bool) (i : Fin d) : Fin d → ℝ := Pi.single i (sgnB (ε i))
+/-- **The cell is the union of the `2^d` half cubes at the origin**, which meet only on coordinate planes. -/
+theorem crossBody : (⋃ ε : Fin d → Bool, half1N 0 (orthStep ε)) = bccCell d := by
+  exact DictoHeptahedraProof.crossBody
+theorem crossBody_disjoint {ε ε' : Fin d → Bool} (h : ε ≠ ε') {x : Fin d → ℝ} (hx : x ∈ half1N 0 (orthStep ε)) (hx' : x ∈ half1N 0 (orthStep ε')) : ∃ i, x i = 0 := by
+  exact DictoHeptahedraProof.crossBody_disjoint h hx hx'
+end EveryDim
+/-- **A convex solid cut from its centre `0`, each face cut into triangles by diagonals or from a point inside it** (marked by `ctr`); the hypotheses are explained in the README. -/
+structure CutSolid {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) (ctr : Fin nV → Bool) : Prop where
+  inj : ∀ t, Function.Injective (L t)
+  ne : ∀ t t', (∀ i, ∃ j, L t' j = L t i) → t = t'
+  ext : ∀ v, ctr v = false → ∃ g : Pt3 →ₗ[ℝ] ℝ, g (c v) = 1 ∧ ∀ u, u ≠ v → g (c u) < 1
+  cen : ∀ v, ctr v = true → ∃ t i, L t i = v
+  one : ∀ t i j, ctr (L t i) = true → ctr (L t j) = true → i = j
+  sup : ∀ t, ∃ w : Fin 3 → Pt3 →ₗ[ℝ] ℝ, (∀ i k, w k (c (L t i)) = if i = k then 1 else 0) ∧
+    ∀ v, (w 0 + w 1 + w 2) (c v) ≤ 1 ∧ ((w 0 + w 1 + w 2) (c v) = 1 → (ctr v = true → ∃ i, L t i = v) ∧ ∀ k, ctr (L t k) = true → 0 ≤ w k (c v))
+  disj : ∀ t t' (f : Pt3 →ₗ[ℝ] ℝ), t ≠ t' → (∀ i, f (c (L t i)) = 1) → (∀ j, f (c (L t' j)) = 1) →
+    ∀ μ ν : Pt3, (∀ i, 0 < μ i) → (∀ i, 0 < ν i) → cmap (fun i => c (L t i)) μ ≠ cmap (fun i => c (L t' i)) ν
+  adj : ∀ t (k : Fin 3), ∃ t', (∀ i, i ≠ k → ∃ j, L t' j = L t i) ∧ ∀ j, L t' j ≠ L t k
+/-- **Theorems 7 and 8 for every such solid**: a closed fan, its build fills space, and skin `d` is the dual graph of its surface cut into `(d + 1)²` small triangles per triangle. -/
+theorem cut_solid {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool} (hS : CutSolid c L ctr) (hN : 0 < N) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) :
+    (∃ partner σ σ', ClosedFan (solidSteps c L r) partner σ σ') ∧ FillsSpace (solidSteps c L r) ∧ ∀ d, Nonempty (bondGraph (solidSteps c L r) d ≃g gcGraph L (d + 1)) := by
+  have hS' : DictoHeptahedraProof.CutSolid c L ctr := ⟨hS.inj, hS.ne, hS.ext, hS.cen, hS.one, hS.sup, hS.disj, hS.adj⟩
+  obtain ⟨p, σ, σ', h⟩ := hS'.closedFan r hr
+  exact ⟨⟨p, σ, σ', ⟨h.ind, h.opp, h.ne, h.inj, h.wall, h.sep⟩⟩, hS'.fills hN r hr, fun d => hS'.skin_GC r hr d⟩
+/-- The cube `(±1, ±1, ±1)`: side faces cut by diagonals chosen cyclically, the top from its centre (corner `8`), the bottom by a diagonal. -/
+def mixC : Fin 9 → Pt3 := ![![-1, -1, -1], ![-1, -1, 1], ![-1, 1, -1], ![-1, 1, 1], ![1, -1, -1], ![1, -1, 1], ![1, 1, -1], ![1, 1, 1], ![0, 0, 1]]
+def mixL : Fin 14 → Fin 3 → Fin 9 := ![![4, 6, 7], ![4, 7, 5], ![6, 2, 3], ![6, 3, 7], ![2, 0, 1], ![2, 1, 3], ![0, 4, 5], ![0, 5, 1], ![5, 7, 8], ![7, 3, 8], ![3, 1, 8], ![1, 5, 8], ![4, 6, 2], ![4, 2, 0]]
+def mixM : Fin 9 → Bool := ![false, false, false, false, false, false, false, false, true]
+/-- **It is such a solid.** -/ theorem mix_cut : CutSolid mixC mixL mixM := by
+  have h := DictoHeptahedraProof.mix_cut
+  exact ⟨h.inj, h.ne, h.ext, h.cen, h.one, h.sup, h.disj, h.adj⟩
+section Dehn
+open MeasureTheory Module TensorProduct
+/-- The Dehn invariant of a set, from DICTO's Dehn Canon (PALOMAR-2026-11-20-000003): angles modulo rational multiples of π; at a point the cone of directions that stay in the set, its angle round the line it contains, and Σ over angle classes θ of (length of the points with class θ) ⊗ θ. -/
+noncomputable def ratPi : Submodule ℚ ℝ := Submodule.span ℚ {Real.pi}
+abbrev Angle := ℝ ⧸ ratPi
+abbrev DehnSpace := ℝ ⊗[ℚ] Angle
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+def tcone (P : Set E) (x : E) : Set E := {v | x ∈ P ∧ ∃ t : ℝ, 0 < t ∧ x + t • v ∈ P}
+def linSpace (T : Set E) : Submodule ℝ E := Submodule.span ℝ {v | v ∈ T ∧ -v ∈ T}
+def wedgeSet (T : Set E) (K : Submodule ℝ E) : Set Kᗮ := {w | (w : E) ∈ T ∧ ‖w‖ < 1}
+noncomputable def wedgeAngle (T : Set E) (K : Submodule ℝ E) : ℝ := 2 * Real.pi * ((volume (wedgeSet T K)).toReal / (volume (Metric.ball (0 : Kᗮ) 1)).toReal)
+noncomputable def theta (T : Set E) : Angle := if finrank ℝ (linSpace T) = 1 then Submodule.Quotient.mk (wedgeAngle T (linSpace T)) else 0
+noncomputable def edgeAngle (P : Set E) (x : E) : Angle := theta (tcone P x)
+noncomputable def dehnSet (P : Set E) : DehnSpace := ∑ᶠ θ : Angle, (μH[1] {x | edgeAngle P x = θ}).toReal ⊗ₜ[ℚ] θ
+/-- The tetrahedron `O, X₁, X₂, X₃` with its outer corners cut at fractions `c₁, c₂, c₃` (at thirds: `cutTet`). -/
+def cutTetC (O X₁ X₂ X₃ : V) (c₁ c₂ c₃ : ℝ) : Set V :=
+  {x | ∃ l₁ l₂ l₃ : ℝ, 0 ≤ l₁ ∧ 0 ≤ l₂ ∧ 0 ≤ l₃ ∧ l₁ + l₂ + l₃ ≤ 1 ∧ l₁ ≤ 1 - c₁ ∧ l₂ ≤ 1 - c₂ ∧ l₃ ≤ 1 - c₃ ∧ x = O + l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O)}
+/-- **Proposition 4 (the cuts must sum to one).** The Dehn invariant of the cut piece is `(1 − c₁ − c₂ − c₃) D(T)`; when `D(T) ≠ 0` it is zero exactly when `c₁ + c₂ + c₃ = 1` (a space-filler has Dehn invariant zero: Debrunner, cited, not proved). -/
+theorem dehn_cut [Fact (finrank ℝ E = 3)] (O X₁ X₂ X₃ : E) (h : LinearIndependent ℝ ![X₁ - O, X₂ - O, X₃ - O]) {c₁ c₂ c₃ : ℝ} (h₁ : 0 ≤ c₁) (h₂ : 0 ≤ c₂) (h₃ : 0 ≤ c₃) (h₁₂ : c₁ + c₂ ≤ 1) (h₁₃ : c₁ + c₃ ≤ 1) (h₂₃ : c₂ + c₃ ≤ 1) :
+    dehnSet (cutTetC O X₁ X₂ X₃ c₁ c₂ c₃) = (1 - c₁ - c₂ - c₃) • dehnSet (tetra O X₁ X₂ X₃) ∧ (dehnSet (tetra O X₁ X₂ X₃) ≠ 0 → (dehnSet (cutTetC O X₁ X₂ X₃ c₁ c₂ c₃) = 0 ↔ c₁ + c₂ + c₃ = 1)) := by
+  exact ⟨DictoHeptahedraProof.dehn_cut O X₁ X₂ X₃ h h₁ h₂ h₃ h₁₂ h₁₃ h₂₃,
+    DictoHeptahedraProof.dehn_cut_zero_iff O X₁ X₂ X₃ h h₁ h₂ h₃ h₁₂ h₁₃ h₂₃⟩
+/-- **Proposition 4 for the regular tetrahedron** (its Dehn invariant is not zero). -/
+theorem regular_cut {c₁ c₂ c₃ : ℝ} (h₁ : 0 ≤ c₁) (h₂ : 0 ≤ c₂) (h₃ : 0 ≤ c₃) (h₁₂ : c₁ + c₂ ≤ 1) (h₁₃ : c₁ + c₃ ≤ 1) (h₂₃ : c₂ + c₃ ≤ 1) :
+    dehnSet (cutTetC (!₂[-1, -1, -1] : EuclideanSpace ℝ (Fin 3)) !₂[1, 1, -1] !₂[1, -1, 1] !₂[-1, 1, 1] c₁ c₂ c₃) = 0 ↔ c₁ + c₂ + c₃ = 1 := by
+  exact DictoHeptahedraProof.regular_cut_zero_iff h₁ h₂ h₃ h₁₂ h₁₃ h₂₃
+end Dehn
 
 end DictoHeptahedra

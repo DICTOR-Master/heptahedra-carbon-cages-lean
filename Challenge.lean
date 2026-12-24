@@ -4,9 +4,7 @@ public import Mathlib
 /-!
 # The DICTO Heptahedra (DICTO, paper #126): statements
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean`.
-Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126, Version 4, 4 December 2026, DICTO DOI: 10.5281/zenodo.24830778 (all versions: 10.5281/zenodo.24698637): Corollary 2, Propositions 3 and 6, Theorem 7, Theorem 8 and Proposition 10 (the star law); what each statement covers is listed in `README.md` and `CLAIMS.md`.
-The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut each other corner off by the plane parallel to the opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type found by Goldberg (Geom. Dedicata 1978); for the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
-Also: DICTO's Penta-die (#35), an exact member of its family built from coordinates, is at no skin a Goldberg polyhedron; (classical, last section) the five Platonic types D, I, C, T, O in ℝ³.
+Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126, Version 4, 4 December 2026, DICTO DOI: 10.5281/zenodo.24830778 (all versions: 10.5281/zenodo.24698637). What each statement covers, and the longer notes on the sections and statements (README, Notes on the statements), are in `README.md` and `CLAIMS.md`.
 With Claude (Anthropic).
 -/
 namespace DictoHeptahedra
@@ -25,12 +23,10 @@ noncomputable def refl (o a b c : V) (x : V) : V := (2 : ℝ) • (o + (1 / 2 : 
 def cutTet (O X₁ X₂ X₃ : V) : Set V :=
   {x | ∃ l₁ l₂ l₃ : ℝ, 0 ≤ l₁ ∧ 0 ≤ l₂ ∧ 0 ≤ l₃ ∧ l₁ + l₂ + l₃ ≤ 1 ∧ l₁ ≤ 2 / 3 ∧ l₂ ≤ 2 / 3 ∧ l₃ ≤ 2 / 3 ∧
     x = O + l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O)}
-/-- The lattice vector with integer coordinates `i, j, k`. -/
-def latv (a b c : V) (i j k : ℤ) : V := (i : ℝ) • a + (j : ℝ) • b + (k : ℝ) • c
+/-- The lattice vector with integer coordinates `i, j, k`. -/ def latv (a b c : V) (i j k : ℤ) : V := (i : ℝ) • a + (j : ℝ) • b + (k : ℝ) • c
 /-- The step along an edge: two thirds of it. -/ noncomputable def stp (O X : V) : V := (2 / 3 : ℝ) • (X - O)
 /-- A translate of a set. -/ def tshift (v : V) (S : Set V) : Set V := (fun z => z + v) '' S
-/-- The cone from `o` over the edges `a, b, c`. -/
-def cone (o a b c : V) : Set V := {y | ∃ s t r : ℝ, 0 ≤ s ∧ 0 ≤ t ∧ 0 ≤ r ∧ y = pt o a b c s t r}
+/-- The cone from `o` over the edges `a, b, c`. -/ def cone (o a b c : V) : Set V := {y | ∃ s t r : ℝ, 0 ≤ s ∧ 0 ≤ t ∧ 0 ≤ r ∧ y = pt o a b c s t r}
 /-- **Proposition 3 (a).** The parallelepiped is the union of its two halves. -/
 theorem par_eq_union (o a b c : V) : par o a b c = half1 o a b c ∪ half2 o a b c := by sorry
 /-- **Proposition 3 (b).** The second half is the point reflection of the first. -/
@@ -51,8 +47,7 @@ theorem window_cover (o a b c : V) (d : ℕ) {s t r : ℝ} (hs : 0 ≤ s) (ht : 
     (∃ i j k : ℕ, i + j + k + 1 ≤ d ∧ pt o a b c s t r - latv a b c i j k ∈ half2 o a b c) := by sorry
 section Topology
 variable [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V]
-/-- **Corollary 2 (every tetrahedron cut at three corners by a third tiles space).** For a tetrahedron `O, X₁, X₂, X₃` (edges from `O` independent and spanning), the lattice translates of the cut tetrahedron and of its point reflection cover space, and two different tiles have disjoint interiors. -/
-theorem corollary2 (O X₁ X₂ X₃ : V)
+/-- **Corollary 2 (every tetrahedron cut at three corners by a third tiles space).** -/ theorem corollary2 (O X₁ X₂ X₃ : V)
     (hspan : ∀ x : V, ∃ l₁ l₂ l₃ : ℝ, x = O + l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O))
     (hind : ∀ l₁ l₂ l₃ : ℝ, l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O) = 0 → l₁ = 0 ∧ l₂ = 0 ∧ l₃ = 0) :
     (∀ x : V, ∃ i j k : ℤ,
@@ -72,11 +67,7 @@ theorem corollary2 (O X₁ X₂ X₃ : V)
         (interior (tshift (latv (stp O X₁) (stp O X₂) (stp O X₃) i' j' k')
           (refl O (stp O X₁) (stp O X₂) (stp O X₃) '' cutTet O X₁ X₂ X₃)))) := by sorry
 end Topology
-/-! ## Theorem 8 (skins have the networks of Goldberg cages): the cone part and the walls
-Cone coordinates: `coordMap o a b c x = o + x₀ a + x₁ b + x₂ c` with the steps `a, b, c = (2/3)(Xᵢ - O)`. The piece at
-`n ∈ ℤ³` is the half `∑ tᵢ ≤ 3/2` (`t = x - n`) of the unit cell at `n`, the window piece the other half (`coordMap_piece`,
-`coordMap_window`: the translates of `half1`, `half2`). A contact of positive area is three points not on a line in the
-intersection (`areaContact`); for these convex pieces and faces this is overlap in positive area. -/
+/-! ## Theorem 8 (skins have the networks of Goldberg cages): the cone part and the walls -/
 /-- Directly congruent: a rotation (linear isometry of determinant `1`) and a translation carry `A` onto `B`. -/
 def DirectlyCongruent (A B : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
   ∃ (g : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3)) (v : EuclideanSpace ℝ (Fin 3)),
@@ -99,14 +90,12 @@ def lineContact (A B : Set V) : Prop := ∃ p ∈ A ∩ B, ∃ q ∈ A ∩ B, p 
 /-- The unit cell at `n`. -/ def cell (n : Z3) : Set Pt3 :=
   {x | ((n 0 : ℝ) ≤ x 0 ∧ x 0 ≤ n 0 + 1) ∧ ((n 1 : ℝ) ≤ x 1 ∧ x 1 ≤ n 1 + 1) ∧
     ((n 2 : ℝ) ≤ x 2 ∧ x 2 ≤ n 2 + 1)}
-/-- The sum of the coordinates of `x` measured from the corner `n`. -/
-def tsum (n : Z3) (x : Pt3) : ℝ := (x 0 - n 0) + (x 1 - n 1) + (x 2 - n 2)
+/-- The sum of the coordinates of `x` measured from the corner `n`. -/ def tsum (n : Z3) (x : Pt3) : ℝ := (x 0 - n 0) + (x 1 - n 1) + (x 2 - n 2)
 /-- The piece at `n`: the half `∑ tᵢ ≤ 3/2` of the cell (a heptahedron: three pentagons on the planes `sᵢ = nᵢ`, three triangles on `sᵢ = nᵢ + 1`, one hexagon). -/
 def piece (n : Z3) : Set Pt3 := {x | x ∈ cell n ∧ tsum n x ≤ 3 / 2}
 /-- The window piece at `m`: the other half `∑ tᵢ ≥ 3/2` (three pentagons on `sᵢ = mᵢ + 1`, three triangles on `sᵢ = mᵢ`). -/
 def window (m : Z3) : Set Pt3 := {x | x ∈ cell m ∧ 3 / 2 ≤ tsum m x}
-/-- The pentagon face of the piece at `n` on the plane `s_k = n_k`. -/
-def pentPiece (n : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ piece n ∧ x k = n k}
+/-- The pentagon face of the piece at `n` on the plane `s_k = n_k`. -/ def pentPiece (n : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ piece n ∧ x k = n k}
 /-- The pentagon face of the window piece at `m` on the plane `s_k = m_k + 1`. -/
 def pentWindow (m : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ window m ∧ x k = m k + 1}
 /-- The triangle face of the window piece at `m` on the plane `s_k = m_k`. -/
@@ -114,23 +103,19 @@ def triWindow (m : Z3) (k : Fin 3) : Set Pt3 := {x | x ∈ window m ∧ x k = m 
 /-- The unit lattice vector `e_k`. -/ def eIdx (k : Fin 3) : Z3 := fun l => if l = k then 1 else 0
 /-- Indices with no negative entry (the pieces of the build). -/ def nonneg (n : Z3) : Prop := 0 ≤ n 0 ∧ 0 ≤ n 1 ∧ 0 ≤ n 2
 /-- The shell number `n₀ + n₁ + n₂`. -/ def isum (n : Z3) : ℤ := n 0 + n 1 + n 2
-/-- The plane `s₀ + s₁ + s₂ = c` (the outer face of the cone's tetrahedron scaled by `2c/3`). -/
-def level (c : ℝ) : Set Pt3 := {x | x 0 + x 1 + x 2 = c}
+/-- The plane `s₀ + s₁ + s₂ = c` (the outer face of the cone's tetrahedron scaled by `2c/3`). -/ def level (c : ℝ) : Set Pt3 := {x | x 0 + x 1 + x 2 = c}
 /-- The up triangle at `n`: corners `n + e₀, n + e₁, n + e₂`. -/ def upTri (n : Z3) : Set Pt3 :=
   {x | ((n 0 : ℝ) ≤ x 0 ∧ (n 1 : ℝ) ≤ x 1 ∧ (n 2 : ℝ) ≤ x 2) ∧ tsum n x = 1}
 /-- The down triangle at `m`: corners `m + e₀ + e₁, m + e₀ + e₂, m + e₁ + e₂`. -/ def downTri (m : Z3) : Set Pt3 :=
   {x | (x 0 ≤ m 0 + 1 ∧ x 1 ≤ m 1 + 1 ∧ x 2 ≤ m 2 + 1) ∧ tsum m x = 2}
 /-- Members of a skin: `Sum.inl n` is the piece at `n`, `Sum.inr m` the window piece at `m`. -/ abbrev Tile := Z3 ⊕ Z3
 /-- The solid of a member. -/ def solid (X : Tile) : Set Pt3 := Sum.elim piece window X
-/-- The section of a member by the plane `∑ sᵢ = d + 1`: up triangle or down triangle. -/
-def sect (X : Tile) : Set Pt3 := Sum.elim upTri downTri X
-/-- The pentagon faces of a member. -/
-def pent (X : Tile) (k : Fin 3) : Set Pt3 := Sum.elim (fun n => pentPiece n k) (fun m => pentWindow m k) X
+/-- The section of a member by the plane `∑ sᵢ = d + 1`: up triangle or down triangle. -/ def sect (X : Tile) : Set Pt3 := Sum.elim upTri downTri X
+/-- The pentagon faces of a member. -/ def pent (X : Tile) (k : Fin 3) : Set Pt3 := Sum.elim (fun n => pentPiece n k) (fun m => pentWindow m k) X
 /-- Membership of skin `d`: pieces of shell `d` and the window pieces that come in with it (shell number `d - 1`). -/
 def inSkin (d : ℕ) (X : Tile) : Prop := Sum.elim (fun n => nonneg n ∧ isum n = d) (fun m => nonneg m ∧ isum m + 1 = d) X
 /-- The pentagon contact between two members. -/ def pentContact (X Y : Tile) : Prop := ∃ k l, areaContact (pent X k) (pent Y l)
-/-- The point of the cone with coordinates `x` (steps `a, b, c` from `o`). -/
-def coordMap (o a b c : V) (x : Pt3) : V := o + x 0 • a + x 1 • b + x 2 • c
+/-- The point of the cone with coordinates `x` (steps `a, b, c` from `o`). -/ def coordMap (o a b c : V) (x : Pt3) : V := o + x 0 • a + x 1 • b + x 2 • c
 /-- **Contacts of positive area are kept by the affine coordinate map**, so they can be read in unit cubes. -/
 theorem areaContact_image_iff (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
     (A B : Set Pt3) : areaContact (coordMap o a b c '' A) (coordMap o a b c '' B) ↔ areaContact A B := by sorry
@@ -140,8 +125,7 @@ theorem coordMap_piece (o a b c : V) (n : Z3) :
 /-- The window piece at `m` is the second half of the parallelepiped (`half2`) moved by the lattice vector `m`. -/
 theorem coordMap_window (o a b c : V) (m : Z3) :
     coordMap o a b c '' window m = tshift (latv a b c (m 0) (m 1) (m 2)) (half2 o a b c) := by sorry
-/-- **Unit-cube contact lemma (pentagons).** In the lattice tiling by pieces and window pieces, a pentagon face of the piece at `n` and a pentagon face of the window piece at `m` overlap in positive area exactly when `m = n - e_k` for some `k`. -/
-theorem pent_contact_iff (n m : Z3) :
+/-- **Unit-cube contact lemma (pentagons).** -/ theorem pent_contact_iff (n m : Z3) :
     (∃ k l, areaContact (pentPiece n k) (pentWindow m l)) ↔ ∃ k, m = n - eIdx k := by sorry
 /-- Two different pieces of the tiling never have overlapping pentagon faces. -/
 theorem pent_piece_piece {n n' : Z3} {k l : Fin 3} (hc : areaContact (pentPiece n k) (pentPiece n' l)) : n = n' := by sorry
@@ -151,8 +135,7 @@ theorem pent_window_window {m m' : Z3} {k l : Fin 3} (hc : areaContact (pentWind
 /-- The whole contact of the piece at `n` and the window piece at `n - e_k` lies in their pentagon faces on `s_k = n_k`. -/
 theorem contact_in_pentagons (n : Z3) (k : Fin 3) :
     piece n ∩ window (n - eIdx k) ⊆ pentPiece n k ∩ pentWindow (n - eIdx k) k := by sorry
-/-- **The overlap is a hexagon**: the pentagon of the piece at `n` on `s_k = n_k` and the pentagon of the window piece at `n - e_k` overlap in the points of the cell on that plane with `1/2 ≤ ∑ tᵢ ≤ 3/2` (`t = s - n`). -/
-theorem pent_overlap (n : Z3) (k : Fin 3) (x : Pt3) :
+/-- **The overlap is a hexagon** -/ theorem pent_overlap (n : Z3) (k : Fin 3) (x : Pt3) :
     x ∈ pentPiece n k ∩ pentWindow (n - eIdx k) k ↔
       x ∈ cell n ∧ x k = n k ∧ 1 / 2 ≤ tsum n x ∧ tsum n x ≤ 3 / 2 := by sorry
 /-- In a skin, the piece at `n` and the window piece at `m` (shell numbers `d` and `d - 1`) meet in positive area exactly when `m = n - e_k`. -/
@@ -160,16 +143,12 @@ theorem skin_piece_window {n m : Z3} (hs : isum m + 1 = isum n) :
     areaContact (piece n) (window m) ↔ ∃ k, m = n - eIdx k := by sorry
 /-- **Sections.** The section of a member of skin `d` by the plane `∑ sᵢ = d + 1` is its small triangle. -/
 theorem section_eq (d : ℕ) {X : Tile} (hX : inSkin d X) : solid X ∩ level ((d : ℝ) + 1) = sect X := by sorry
-/-- **The sections cover the triangle** `sᵢ ≥ 0, ∑ sᵢ = d + 1`: every point of it lies in the up triangle of a piece of skin `d` or in the down triangle of a window piece of skin `d`. -/
-theorem skin_sections_cover (d : ℕ) {x : Pt3} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) (h2 : 0 ≤ x 2)
+/-- **The sections cover the triangle** -/ theorem skin_sections_cover (d : ℕ) {x : Pt3} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) (h2 : 0 ≤ x 2)
     (hs : x 0 + x 1 + x 2 = d + 1) : ∃ X : Tile, inSkin d X ∧ x ∈ sect X := by sorry
 /-- **No overlaps**: two different small triangles of skin `d` meet in no positive area. -/
 theorem sections_no_overlap (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
     ¬ areaContact (sect X) (sect Y) := by sorry
-/-- **Theorem 8, one cone.** For two different members of skin `d` in one cone, a pentagon contact, and also any contact of
-positive area, happens exactly when their small triangles in the plane `∑ sᵢ = d + 1` share a side. So the bond network of
-skin `d` in a cone is the dual graph of the triangle cut into `(d + 1)²` small triangles (pieces up, window pieces down). -/
-theorem skin_network (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
+/-- **Theorem 8, one cone.** -/ theorem skin_network (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
     (pentContact X Y ↔ lineContact (sect X) (sect Y)) ∧
       (areaContact (solid X) (solid Y) ↔ lineContact (sect X) (sect Y)) := by sorry
 /-- **Theorem 8, one cone, real pieces.** The same statement for the real pieces of the cone of any tetrahedron (edges from `o` independent). -/
@@ -178,19 +157,13 @@ theorem skin_network_real (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t •
     ((∃ k l, areaContact (coordMap o a b c '' pent X k) (coordMap o a b c '' pent Y l)) ↔
         lineContact (sect X) (sect Y)) ∧
       (areaContact (coordMap o a b c '' solid X) (coordMap o a b c '' solid Y) ↔ lineContact (sect X) (sect Y)) := by sorry
-/-- **Wall, pieces.** A piece of one cone (index `n ≥ 0`) and a piece of the neighbouring cone (index `n' ≥ 0`, coordinates
-of the neighbour) meet in positive area exactly when both sit on the wall (`n₂ = 0`) in the same wall cell (`n' = n`); then
-they meet in their pentagon faces on the wall. -/
-theorem wall_piece_piece (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
+/-- **Wall, pieces.** -/ theorem wall_piece_piece (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
     {α β γ : ℝ} (hγ : 0 < γ) {n n' : Z3} (hn : nonneg n) (hn' : nonneg n') :
     (areaContact (coordMap o a b c '' piece n) (coordMap o a b (α • a + β • b - γ • c) '' piece n') ↔
         n 2 = 0 ∧ n' = n) ∧
       (areaContact (coordMap o a b c '' pentPiece n 2) (coordMap o a b (α • a + β • b - γ • c) '' pentPiece n' 2) ↔
         n 2 = 0 ∧ n' = n) := by sorry
-/-- **Wall, window pieces.** A window piece of one cone and one of the neighbouring cone meet in positive area exactly when
-both sit on the wall in the same wall cell; they meet in a triangle face (on the wall), and no pentagon face of either takes
-part in any contact of positive area across the wall. -/
-theorem wall_window_window (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
+/-- **Wall, window pieces.** -/ theorem wall_window_window (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
     {α β γ : ℝ} (hγ : 0 < γ) {m m' : Z3} (hm : nonneg m) (hm' : nonneg m') :
     (areaContact (coordMap o a b c '' window m) (coordMap o a b (α • a + β • b - γ • c) '' window m') ↔
         m 2 = 0 ∧ m' = m) ∧
@@ -203,13 +176,7 @@ theorem wall_piece_window (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t •
     {α β γ : ℝ} (hγ : 0 < γ) {n m : Z3} (hn : nonneg n) (hm : nonneg m) :
     ¬ areaContact (coordMap o a b c '' piece n) (coordMap o a b (α • a + β • b - γ • c) '' window m) ∧
       ¬ areaContact (coordMap o a b c '' window m) (coordMap o a b (α • a + β • b - γ • c) '' piece n) := by sorry
-/-! ## Theorem 8 for the whole build; the icosahedron and dodecahedron builds
-A closed fan (`ClosedFan`) is the cone-adjacency hypothesis: independent steps per cone; across each wall a partner cone
-sharing two steps, its third step strictly on the other side; any two cones that are not partners separated by a linear form
-vanishing at most along one edge ray. The two concrete builds are given by exact data in `ℤ[φ]` (`a + b φ` as `(a, b)`) and
-are proved to be closed fans from their coordinates. The Goldberg graphs are built from coordinates (dodecahedron,
-truncated icosahedron), the chamfer (Goldberg–Coxeter operation GC(2,0)) and the leapfrog (GC(1,1)). In any closed fan two
-different members have disjoint interiors (`fan_disjoint`); the four builds cover space (`FillsSpace`, `ico_fills`, …). -/
+/-! ## Theorem 8 for the whole build; the icosahedron and dodecahedron builds -/
 set_option maxRecDepth 100000
 set_option maxHeartbeats 4000000
 /-- `a + b φ`. -/ abbrev ZP := ℤ × ℤ
@@ -271,7 +238,7 @@ def zv0 : ZV := ((0, 0), (0, 0), (0, 0))
   [(4, 3, 0), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 3, 0), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3)]
 /-- Corner `i` of triangle `t` of a triangle table. -/ def triAt (tri : List (ℕ × ℕ × ℕ)) (t i : ℕ) : ℕ := g3 (tri.getD t (0, 0, 0)) i
 /-- Direction `v` of a direction table. -/ def dirAt (dirs : List ZV) (v : ℕ) : ZV := dirs.getD v zv0
-/-- The steps of the build with directions `dirs` and triangles `tri` (`N` cones from the centre `0`), corner `v` placed at `λ_v` times its direction: two thirds of the edges. -/
+/-- The steps of the build with directions `dirs` and triangles `tri` (`N` cones from the centre `0`), corner `v` placed at … -/
 noncomputable def stepsOf (dirs : List ZV) (tri : List (ℕ × ℕ × ℕ)) (N : ℕ) (lam : ℕ → ℝ) (t : Fin N) (i : Fin 3) :
     Fin 3 → ℝ :=
   (2 / 3 : ℝ) • (lam (g3 (tri.getD t (0, 0, 0)) i) • evV (dirs.getD (g3 (tri.getD t (0, 0, 0)) i) zv0))
@@ -280,19 +247,14 @@ def partOf (part : List (ℕ × ℕ × ℕ)) (N : ℕ) (t : Fin N) (k : Fin 3) :
   ⟨g3 (part.getD t (0, 0, 0)) k % N, Nat.mod_lt _ (Nat.pos_of_ne_zero fun h => by subst h; exact t.elim0)⟩
 /-- The permutation at the wall opposite position `k`, from a permutation table. -/
 def sgOf (sg : List (ℕ × ℕ × ℕ)) (N : ℕ) (t : Fin N) (k : Fin 3) : Equiv.Perm (Fin 3) := perm6N (g3 (sg.getD t (0, 0, 0)) k)
-/-- The icosahedron surface: 12 directions, the vertices `(0, ±1, ±φ)` (cyclic); 20 different triangles, each of three
-vertices at mutual distance 2 (an edge of the icosahedron), so they are its 20 faces. -/
-def icoSurfOk : Bool :=
+/-- The icosahedron surface: 12 directions, the vertices `(0, ±1, ±φ)` (cyclic); 20 different triangles, each of three … -/ def icoSurfOk : Bool :=
   decide (icoDirs.length = 12) && decide (icoTri.length = 20) &&
   (List.range 20).all (fun t => (List.range 3).all fun i => (List.range 3).all fun j =>
     decide (triAt icoTri t i < 12) && (decide (i = j) || decide (zvD2 (dirAt icoDirs (triAt icoTri t i))
       (dirAt icoDirs (triAt icoTri t j)) = (4, 0)))) &&
   (List.range 20).all (fun t => (List.range 20).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt icoTri t i = triAt icoTri t' j)))
-/-- The pentakis dodecahedron surface: labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60
-different triangles `(c, a, b)` with `a, b` vertices at the edge distance `2/φ` lying on the face of `c` (largest value of
-`c · v` over all vertices `v`). -/
-def dodSurfOk : Bool :=
+/-- The pentakis dodecahedron surface: labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60 … -/ def dodSurfOk : Bool :=
   decide (dodDirs.length = 32) && decide (dodTri.length = 60) &&
   (List.range 60).all (fun t =>
     decide (20 ≤ triAt dodTri t 0) && decide (triAt dodTri t 0 < 32) && decide (triAt dodTri t 1 < 20) &&
@@ -309,13 +271,11 @@ def dodSurfOk : Bool :=
 /-- The solid of a member `(t, X)` of the build: member `X` of cone `t`. -/
 def rSolid (s : Fin N → Fin 3 → V) (P : Fin N × Tile) : Set V := cmap (s P.1) '' solid P.2
 /-- The section (small triangle) of a member. -/ def rSect (s : Fin N → Fin 3 → V) (P : Fin N × Tile) : Set V := cmap (s P.1) '' sect P.2
-/-- The pentagon faces of a member. -/
-def rPent (s : Fin N → Fin 3 → V) (P : Fin N × Tile) (k : Fin 3) : Set V := cmap (s P.1) '' pent P.2 k
+/-- The pentagon faces of a member. -/ def rPent (s : Fin N → Fin 3 → V) (P : Fin N × Tile) (k : Fin 3) : Set V := cmap (s P.1) '' pent P.2 k
 /-- A bond: a pentagon face of one member and a pentagon face of the other overlap in positive area. -/
 def rPentContact (s : Fin N → Fin 3 → V) (P Q : Fin N × Tile) : Prop :=
   ∃ k l, areaContact (rPent s P k) (rPent s Q l)
-/-- Two cones separated by a linear form: nonnegative on the steps of `t`, positive on all but at most one of them
-(`k`, the shared edge), nonpositive on the steps of `t'`. -/
+/-- Two cones separated by a linear form: nonnegative on the steps of `t`, positive on all but at most one of them (`k`, the shared edge), nonpositive on the steps of `t'`. -/
 def SepPair (s : Fin N → Fin 3 → V) (t t' : Fin N) : Prop :=
   ∃ f : V →ₗ[ℝ] ℝ, ∃ k : Fin 3, (∀ i, 0 ≤ f (s t i)) ∧ (∀ i, i ≠ k → 0 < f (s t i)) ∧ ∀ j, f (s t' j) ≤ 0
 /-- **The cone-adjacency hypothesis** of a build (a closed fan). -/
@@ -333,10 +293,8 @@ structure ClosedFan (s : Fin N → Fin 3 → V) (partner : Fin N → Fin 3 → F
 def skinTile (d : ℕ) (p : ℕ × ℕ) : Tile :=
   if p.1 + p.2 ≤ d then Sum.inl ![(p.1 : ℤ), (p.2 : ℤ), (d : ℤ) - p.1 - p.2]
   else Sum.inr ![(d : ℤ) - p.2, (d : ℤ) - p.1, (p.1 : ℤ) + p.2 - d - 1]
-/-- The members of skin `d` in one cone. -/
-def skinFinset (d : ℕ) : Finset Tile := (Finset.range (d + 1) ×ˢ Finset.range (d + 1)).image (skinTile d)
-/-- The members of skin `d` of a build with `N` cones. -/
-def skinMembers {N : ℕ} (d : ℕ) : Finset (Fin N × Tile) := Finset.univ ×ˢ skinFinset d
+/-- The members of skin `d` in one cone. -/ def skinFinset (d : ℕ) : Finset Tile := (Finset.range (d + 1) ×ˢ Finset.range (d + 1)).image (skinTile d)
+/-- The members of skin `d` of a build with `N` cones. -/ def skinMembers {N : ℕ} (d : ℕ) : Finset (Fin N × Tile) := Finset.univ ×ˢ skinFinset d
 /-- The bond graph of skin `d`: members, joined by pentagon contacts. -/
 def bondGraph (s : Fin N → Fin 3 → V) (d : ℕ) : SimpleGraph (skinMembers (N := N) d) :=
   SimpleGraph.fromRel fun P Q => rPentContact s P.1 Q.1
@@ -395,9 +353,7 @@ def dodFaces : List (List ℕ) := [[0, 4, 8, 9, 15], [0, 1, 9, 10, 16], [0, 2, 8
 def tiFaces : List (List ℕ) := [[0, 12, 24, 36, 48], [1, 13, 25, 37, 49], [2, 14, 26, 38, 50], [3, 15, 27, 39, 51], [4, 16, 28, 40, 52], [5, 17, 29, 41, 53], [6, 18, 30, 42, 54], [7, 19, 31, 43, 55], [8, 20, 32, 44, 56], [9, 21, 33, 45, 57], [10, 22, 34, 46, 58], [11, 23, 35, 47, 59], [12, 13, 14, 36, 37, 38], [15, 20, 25, 39, 44, 49], [16, 18, 26, 40, 42, 50], [21, 28, 32, 45, 52, 56], [17, 19, 24, 41, 43, 48], [23, 27, 31, 47, 51, 55], [22, 29, 30, 46, 53, 54], [33, 34, 35, 57, 58, 59], [1, 7, 12, 24, 37, 43], [2, 8, 13, 25, 38, 44], [0, 6, 14, 26, 36, 42], [1, 7, 15, 27, 49, 55], [2, 8, 16, 28, 50, 56], [0, 6, 17, 29, 48, 54], [4, 10, 18, 30, 40, 46], [5, 11, 19, 31, 41, 47], [3, 9, 20, 32, 39, 45], [4, 10, 21, 33, 52, 58], [5, 11, 22, 34, 53, 59], [3, 9, 23, 35, 51, 57]]
 /-- The dodecahedron: vertices `(±1, ±1, ±1)`, `(0, ±1/φ, ±φ)` and cyclic; faces by the normals `(0, ±φ, ±1)` and cyclic. -/
 def dodPoly : Poly := ⟨cube1 ++ cyc0 (-1, 1) (0, 1), cyc0 (0, 1) (1, 0), (8, -4), dodFaces⟩
-/-- The truncated icosahedron: vertices `(0, ±1, ±3φ)`, `(±1, ±(2+φ), ±2φ)`, `(±φ, ±2, ±(2φ+1))` and cyclic; pentagon normals
-`(0, ±1, ±φ)`, hexagon normals `(±1, ±1, ±1)` and `(0, ±φ, ±1/φ)`, cyclic. -/
-def tiPoly : Poly :=
+/-- The truncated icosahedron: vertices `(0, ±1, ±3φ)`, `(±1, ±(2+φ), ±2φ)`, `(±φ, ±2, ±(2φ+1))` and cyclic; pentagon … -/ def tiPoly : Poly :=
   ⟨cyc0 (1, 0) (0, 3) ++ cyc3 (1, 0) (2, 1) (0, 2) ++ cyc3 (0, 1) (2, 0) (1, 2),
     cyc0 (1, 0) (0, 1) ++ cube1 ++ cyc0 (0, 1) (-1, 1), (4, 0), tiFaces⟩
 /-- GP(1,0) = C20, the graph of the dodecahedron. -/ def gpC20 : SimpleGraph (Fin 20) := listGraph 20 dodPoly.nbrs
@@ -441,11 +397,9 @@ end PG
 /-- The dodecahedron as a plane graph (GP(1,0)). -/ def dodPG : PG := ⟨20, (List.range 20).map dodPoly.nbrs, dodFaces⟩
 /-- The truncated icosahedron as a plane graph (GP(1,1)). -/ def tiPG : PG := ⟨60, (List.range 60).map tiPoly.nbrs, tiFaces⟩
 /-- GP(3,0) = C180: the leapfrog of C60. -/ def gpC180 : SimpleGraph (Fin 180) := listGraph 180 (PG.leapfrog tiPG).nbrs
-/-- GP(4,0) = C320: the chamfer of C80, the chamfer of C20. -/
-def gpC320 : SimpleGraph (Fin 320) := listGraph 320 (PG.chamfer (PG.chamfer dodPG)).nbrs
+/-- GP(4,0) = C320: the chamfer of C80, the chamfer of C20. -/ def gpC320 : SimpleGraph (Fin 320) := listGraph 320 (PG.chamfer (PG.chamfer dodPG)).nbrs
 /-- GP(3,3) = C540: the leapfrog of C180. -/ def gpC540 : SimpleGraph (Fin 540) := listGraph 540 (PG.leapfrog (PG.leapfrog tiPG)).nbrs
-/-- GP(4,4) = C960: the chamfer of C240, the chamfer of C60. -/
-def gpC960 : SimpleGraph (Fin 960) := listGraph 960 (PG.chamfer (PG.chamfer tiPG)).nbrs
+/-- GP(4,4) = C960: the chamfer of C240, the chamfer of C60. -/ def gpC960 : SimpleGraph (Fin 960) := listGraph 960 (PG.chamfer (PG.chamfer tiPG)).nbrs
 /-- The steps of the cone over the face of the octahedron with signs `ε` (`true`: negative). -/
 noncomputable def octStep (ε : Fin 3 → Bool) (i : Fin 3) : Fin 3 → ℝ := Pi.single i (if ε i then -2 else 2)
 /-- The truncated octahedron. -/ def truncOct : Set (Fin 3 → ℝ) := {x | (∀ i, |x i| ≤ 2) ∧ |x 0| + |x 1| + |x 2| ≤ 3}
@@ -469,17 +423,14 @@ noncomputable def octStep (ε : Fin 3 → Bool) (i : Fin 3) : Fin 3 → ℝ := P
   [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
 /-- The permutation (`perm6N`) of the partner at each wall. -/ def cubSg' : List (ℕ × ℕ × ℕ) :=
   [(4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3), (4, 0, 0), (4, 0, 0), (4, 3, 3), (4, 3, 3)]
-/-- The octahedron surface: 6 directions `±e_i`; 8 different triangles of mutually adjacent corners (distance `√2`). -/
-def octSurfOk : Bool :=
+/-- The octahedron surface: 6 directions `±e_i`; 8 different triangles of mutually adjacent corners (distance `√2`). -/ def octSurfOk : Bool :=
   decide (octDirs.length = 6) && decide (octTri.length = 8) &&
   (List.range 8).all (fun t => (List.range 3).all fun i => (List.range 3).all fun j =>
     decide (triAt octTri t i < 6) && (decide (i = j) || decide (zvD2 (dirAt octDirs (triAt octTri t i))
       (dirAt octDirs (triAt octTri t j)) = (2, 0)))) &&
   (List.range 8).all (fun t => (List.range 8).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt octTri t i = triAt octTri t' j)))
-/-- The tetrakis hexahedron surface: labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 different
-triangles `(c, a, b)` with `a, b` adjacent cube vertices on the face of `c`. -/
-def cubSurfOk : Bool :=
+/-- The tetrakis hexahedron surface: labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 … -/ def cubSurfOk : Bool :=
   decide (cubDirs.length = 14) && decide (cubTri.length = 24) &&
   (List.range 24).all (fun t =>
     decide (8 ≤ triAt cubTri t 0) && decide (triAt cubTri t 0 < 14) && decide (triAt cubTri t 1 < 8) &&
@@ -495,8 +446,7 @@ def cubSurfOk : Bool :=
 /-- The truncated octahedron, vertices the permutations of `(0, ±1, ±2)`, edges at distance `√2`. -/
 def truncOctPoly : Poly := ⟨cyc0 (1, 0) (2, 0) ++ cyc0 (2, 0) (1, 0), [], (2, 0), []⟩
 /-- The graph of the cube, Q3. -/ def gpQ3 : SimpleGraph (Fin 8) := listGraph 8 cubePoly.nbrs
-/-- The graph of the truncated octahedron (the permutohedron of order 4). -/
-def gpTruncOct : SimpleGraph (Fin 24) := listGraph 24 truncOctPoly.nbrs
+/-- The graph of the truncated octahedron (the permutohedron of order 4). -/ def gpTruncOct : SimpleGraph (Fin 24) := listGraph 24 truncOctPoly.nbrs
 def zc (n : ℤ) : ZP := (n, 0)
 def lin3 (a b c : ℤ) (A B C : ZV) : ZV := zvAdd (zvAdd (zvSmul (zc a) A) (zvSmul (zc b) B)) (zvSmul (zc c) C)
 /-- Face `f` of the icosahedron, oriented outward. -/ def icoFace (f : ℕ) : ZV × ZV × ZV :=
@@ -532,8 +482,7 @@ def netPt (h k : ℤ) (F : ZV × ZV × ZV) (a b : ℤ) : Option ZV :=
     decide ((x * (h + k) + y * k) + (y * h - x * k) ≤ 3 * (h * h + h * k + k * k))
 /-- The lattice range around a face. -/
 def netRange (h k : ℤ) : List ℤ := (List.range (2 * (h + k).toNat + 5)).map fun i => (i : ℤ) - ((h + k).toNat + 2)
-/-- The lattice unit triangles of face `f` whose centre lies in the face, as point lists. -/
-def faceTris (h k : ℤ) (f : ℕ) : List (List ZV) :=
+/-- The lattice unit triangles of face `f` whose centre lies in the face, as point lists. -/ def faceTris (h k : ℤ) (f : ℕ) : List (List ZV) :=
   (netRange h k).flatMap fun a => (netRange h k).flatMap fun b =>
     (if inFace3 h k (3 * a + 1) (3 * b + 1) then
       ([netPt h k (icoFace f) a b, netPt h k (icoFace f) (a + 1) b, netPt h k (icoFace f) a (b + 1)].mapM id).toList
@@ -550,10 +499,7 @@ def faceTris (h k : ℤ) (f : ℕ) : List (List ZV) :=
     decide (i ≠ j) && decide (((L.getD i []).filter (· ∈ L.getD j [])).length = 2)
 /-- **GP(h, k)**: the dual graph of the class-`(h, k)` geodesic triangulation of the icosahedron, on `n` vertices. -/
 def gpNet (h k : ℤ) (n : ℕ) : SimpleGraph (Fin n) := listGraph n fun a => (nbrsOf (netTris h k)).getD a []
-/-- **Theorem 8, the whole build.** For a closed fan (the cone-adjacency hypothesis), two different members of skin `d`
-have a bond exactly when their small triangles share a side: the bond network is the dual graph of the surface cut into
-`(d + 1)²` small triangles per face. -/
-theorem global_network {N : ℕ} {s : Fin N → Fin 3 → V} {partner : Fin N → Fin 3 → Fin N}
+/-- **Theorem 8, the whole build.** -/ theorem global_network {N : ℕ} {s : Fin N → Fin 3 → V} {partner : Fin N → Fin 3 → Fin N}
     {σ σ' : Fin N → Fin 3 → Equiv.Perm (Fin 3)} (hF : ClosedFan s partner σ σ') (d : ℕ) {P Q : Fin N × Tile}
     (hP : inSkin d P.2) (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
     rPentContact s P Q ↔ lineContact (rSect s P) (rSect s Q) := by sorry
@@ -561,8 +507,7 @@ theorem global_network {N : ℕ} {s : Fin N → Fin 3 → V} {partner : Fin N �
 along their directions. -/
 theorem ico_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     ClosedFan (stepsOf icoDirs icoTri 20 lam) (partOf icoPart 20) (sgOf icoSg 20) (sgOf icoSg' 20) := by sorry
-/-- The triangles of the icosahedron build are the faces of the icosahedron (see the definition). -/
-theorem ico_surface : icoSurfOk = true := by sorry
+/-- The triangles of the icosahedron build are the faces of the icosahedron (see the definition). -/ theorem ico_surface : icoSurfOk = true := by sorry
 /-- **Icosahedron build, skin `d`: the bond network is the dual graph of the `(d + 1)²` subdivision.** -/
 theorem ico_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q : Fin 20 × Tile} (hP : inSkin d P.2)
     (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
@@ -570,8 +515,7 @@ theorem ico_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q
 /-- Skin `d` of the icosahedron build has `20 (d + 1)²` members. -/
 theorem ico_pieces (d : ℕ) : (skinMembers (N := 20) d).card = 20 * (d + 1) ^ 2 := by sorry
 open Classical in
-/-- Icosahedron build: every member has three bonds; `30 (d + 1)²` bonds. -/
-theorem ico_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+/-- Icosahedron build: every member has three bonds; `30 (d + 1)²` bonds. -/ theorem ico_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (∀ P, (bondGraph (stepsOf icoDirs icoTri 20 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf icoDirs icoTri 20 lam) d).edgeFinset.card = 30 * (d + 1) ^ 2 := by sorry
 /-- **The dodecahedron build is a closed fan**, proved from exact coordinates, for any positive placement `λ` of the corners
@@ -587,14 +531,12 @@ theorem dod_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q
 /-- Skin `d` of the dodecahedron build has `60 (d + 1)²` members. -/
 theorem dod_pieces (d : ℕ) : (skinMembers (N := 60) d).card = 60 * (d + 1) ^ 2 := by sorry
 open Classical in
-/-- Dodecahedron build: every member has three bonds; `90 (d + 1)²` bonds. -/
-theorem dod_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+/-- Dodecahedron build: every member has three bonds; `90 (d + 1)²` bonds. -/ theorem dod_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (∀ P, (bondGraph (stepsOf dodDirs dodTri 60 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf dodDirs dodTri 60 lam) d).edgeFinset.card = 90 * (d + 1) ^ 2 := by sorry
 /-- **The octahedron body is the truncated octahedron**: the union of the 8 half cubes. -/
 theorem octBody : (⋃ ε : Fin 3 → Bool, cmap (octStep ε) '' piece 0) = truncOct := by sorry
-/-- Two different half cubes of the body meet only on a coordinate plane. -/
-theorem octBody_disjoint {ε ε' : Fin 3 → Bool} (h : ε ≠ ε') {x : Fin 3 → ℝ}
+/-- Two different half cubes of the body meet only on a coordinate plane. -/ theorem octBody_disjoint {ε ε' : Fin 3 → Bool} (h : ε ≠ ε') {x : Fin 3 → ℝ}
     (hx : x ∈ cmap (octStep ε) '' piece 0) (hx' : x ∈ cmap (octStep ε') '' piece 0) : ∃ i, x i = 0 := by sorry
 /-- **The octahedron build is a closed fan**, from exact coordinates. -/ theorem oct_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     ClosedFan (stepsOf octDirs octTri 8 lam) (partOf octPart 8) (sgOf octSg 8) (sgOf octSg' 8) := by sorry
@@ -604,8 +546,7 @@ theorem oct_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q
     (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
     rPentContact (stepsOf octDirs octTri 8 lam) P Q ↔ lineContact (rSect (stepsOf octDirs octTri 8 lam) P) (rSect (stepsOf octDirs octTri 8 lam) Q) := by sorry
 open Classical in
-/-- Octahedron build: `8 (d + 1)²` members, three bonds each, `12 (d + 1)²` bonds. -/
-theorem oct_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+/-- Octahedron build: `8 (d + 1)²` members, three bonds each, `12 (d + 1)²` bonds. -/ theorem oct_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (skinMembers (N := 8) d).card = 8 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf octDirs octTri 8 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf octDirs octTri 8 lam) d).edgeFinset.card = 12 * (d + 1) ^ 2 := by sorry
 /-- **The cube build is a closed fan**, from exact coordinates. -/ theorem cub_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
@@ -616,8 +557,7 @@ theorem cub_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q
     (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
     rPentContact (stepsOf cubDirs cubTri 24 lam) P Q ↔ lineContact (rSect (stepsOf cubDirs cubTri 24 lam) P) (rSect (stepsOf cubDirs cubTri 24 lam) Q) := by sorry
 open Classical in
-/-- Cube build: `24 (d + 1)²` members, three bonds each, `36 (d + 1)²` bonds. -/
-theorem cub_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
+/-- Cube build: `24 (d + 1)²` members, three bonds each, `36 (d + 1)²` bonds. -/ theorem cub_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     (skinMembers (N := 24) d).card = 24 * (d + 1) ^ 2 ∧ (∀ P, (bondGraph (stepsOf cubDirs cubTri 24 lam) d).degree P = 3) ∧
       (bondGraph (stepsOf cubDirs cubTri 24 lam) d).edgeFinset.card = 36 * (d + 1) ^ 2 := by sorry
 /-- **No overlap in a closed fan**: two different members of the build (pieces and window pieces of any skins) have
@@ -638,10 +578,8 @@ theorem ico_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (st
 theorem dod_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf dodDirs dodTri 60 lam) := by sorry
 /-- **The octahedron build fills space.** -/
 theorem oct_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf octDirs octTri 8 lam) := by sorry
-/-- **The cube build fills space.** -/
-theorem cub_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf cubDirs cubTri 24 lam) := by sorry
-/-- **Swap 1: the octahedron build's body has the bond network of the cube.** -/
-theorem oct_skin0_Q3 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
+/-- **The cube build fills space.** -/ theorem cub_fills (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) : FillsSpace (stepsOf cubDirs cubTri 24 lam) := by sorry
+/-- **Swap 1: the octahedron build's body has the bond network of the cube.** -/ theorem oct_skin0_Q3 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf octDirs octTri 8 lam) 0 ≃g gpQ3) := by sorry
 /-- **Swap 2: the cube build's body has the bond network of the truncated octahedron** (the octahedron build's body). -/
 theorem cub_skin0_truncOct (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
@@ -694,14 +632,12 @@ theorem dod_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
 /-- Corners of face `f` of the icosahedron, outward (the order of `icoFace`). -/ def icoO (f : Fin 20) : Fin 3 → Fin 12 :=
   if zpPos (zvDet (dirAt icoDirs (triAt icoTri f 0)) (dirAt icoDirs (triAt icoTri f 1)) (dirAt icoDirs (triAt icoTri f 2)))
   then icoL f else ![icoL f 0, icoL f 2, icoL f 1]
-/-- The third corner of the face through `x` and `z` that does not contain `y` (`icoOther` on labels). -/
-def oth (x z y : Fin 12) : Fin 12 :=
+/-- The third corner of the face through `x` and `z` that does not contain `y` (`icoOther` on labels). -/ def oth (x z y : Fin 12) : Fin 12 :=
   ((List.finRange 20).filterMap fun f =>
     if x ∈ List.ofFn (icoL f) ∧ z ∈ List.ofFn (icoL f) ∧ y ∉ List.ofFn (icoL f) then
       ((List.ofFn (icoL f)).filter fun w => decide (w ≠ x) && decide (w ≠ z)).head?
     else none).headD 0
-/-- Lattice point `a + b τ` of a face with corners `A`, scaled by `T = h² + hk + k²`, unfolded across one edge if needed
-(`netPt` with labels: `U A + S B + R C` is the function `A ↦ U, B ↦ S, C ↦ R`). -/
+/-- Lattice point `a + b τ` of a face with corners `A`, scaled by `T = h² + hk + k²`, unfolded across one edge if needed … -/
 def coxPt (h k : ℤ) (A : Fin 3 → Fin 12) (a b : ℤ) : Option (Fin 12 → ℤ) :=
   if 0 ≤ a * (h + k) + b * k ∧ 0 ≤ b * h - a * k ∧
       0 ≤ h * h + h * k + k * k - (a * (h + k) + b * k) - (b * h - a * k) then
@@ -745,22 +681,15 @@ theorem ico_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
 /-- **Theorem 8, dodecahedron build: every skin `d` is GP(d + 1, d + 1)**, for every positive placement `λ`. -/
 theorem dod_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g coxGraph ((d : ℤ) + 1) ((d : ℤ) + 1)) := by sorry
-/-- **The eight cages built by chamfer and leapfrog are the Goldberg polyhedra of Coxeter's net**, `GP(m, 0)` and `GP(m, m)`
-for `m = 1, 2, 3, 4`: no theorem about chamfer or leapfrog is taken from the literature. -/
+/-- **The eight cages built by chamfer and leapfrog are the Goldberg polyhedra of Coxeter's net** -/
 theorem cages_GP : Nonempty (gpC20 ≃g coxGraph 1 0) ∧ Nonempty (gpC80 ≃g coxGraph 2 0) ∧ Nonempty (gpC180 ≃g coxGraph 3 0) ∧
     Nonempty (gpC320 ≃g coxGraph 4 0) ∧ Nonempty (gpC60 ≃g coxGraph 1 1) ∧ Nonempty (gpC240 ≃g coxGraph 2 2) ∧
     Nonempty (gpC540 ≃g coxGraph 3 3) ∧ Nonempty (gpC960 ≃g coxGraph 4 4) := by sorry
-/-- There is a closed fan of `N` cones in `ℝ³` whose body (skin 0) has the bond network of GP(h, k). -/
-def HasBodyGP (h k : ℤ) (N : ℕ) : Prop :=
+/-- There is a closed fan of `N` cones in `ℝ³` whose body (skin 0) has the bond network of GP(h, k). -/ def HasBodyGP (h k : ℤ) (N : ℕ) : Prop :=
   ∃ s : Fin N → Fin 3 → Pt3, (∃ partner σ σ', ClosedFan s partner σ σ') ∧ Nonempty (bondGraph s 0 ≃g gpNet h k N)
-/-- **Theorem 8 (b), five classes**: sets of heptahedra whose bodies have the networks of GP(1,1), GP(2,0), GP(2,1), GP(3,1)
-and GP(3,2) (C60, C80 and the chiral C140, C260, C380), from explicit convex solids; Steinitz's theorem is not used. -/
+/-- **Theorem 8 (b), five classes** -/
 theorem class_bodies : HasBodyGP 1 1 60 ∧ HasBodyGP 2 0 80 ∧ HasBodyGP 2 1 140 ∧ HasBodyGP 3 1 260 ∧ HasBodyGP 3 2 380 := by sorry
-/-- **A convex solid cut from its centre `0`** (Theorems 7 and 8, the general case): corners `c` (the corners of the solid, and
-a face centre, marked by `ctr`, for each face cut from one); triangles `L`, three different corners each, no two with the same
-corners. Every triangle lies in the plane `f = 1` of its face, every other corner on the side of the centre (`f < 1`) or on the
-same face (`f = 1`); `h` is `0` on the solid's corners of the triangle, `-1` on its face centre, negative on the other corners of
-the face (`h = 0` for a face left whole). Every side (opposite corner `k`) lies on another triangle without corner `k`. -/
+/-- **A convex solid cut from its centre `0`** -/
 structure ConvexSolid {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) (ctr : Fin nV → Bool) : Prop where
   inj : ∀ t, Function.Injective (L t)
   ne : ∀ t t', (∀ i, ∃ j, L t' j = L t i) → t = t'
@@ -776,38 +705,27 @@ theorem convex_closedFan {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 
 /-- **Theorem 7 for every convex solid cut from its centre: its build fills space** without overlap. -/
 theorem convex_fills {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
     (hS : ConvexSolid c L ctr) (hN : 0 < N) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) : FillsSpace (solidSteps c L r) := by sorry
-/-- **Theorem 8 for every convex solid cut from its centre**: the bond network of skin `d` is the dual graph of its surface
-cut into `(d + 1)²` small triangles per triangle. -/
+/-- **Theorem 8 for every convex solid cut from its centre** -/
 theorem convex_skin_GC {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
     (hS : ConvexSolid c L ctr) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) (d : ℕ) :
     Nonempty (bondGraph (solidSteps c L r) d ≃g gcGraph L (d + 1)) := by sorry
-/-- The corners of a regular tetrahedron round the centre `0`. -/
-def tetC : Fin 4 → Pt3 := ![![1, 1, 1], ![1, -1, -1], ![-1, 1, -1], ![-1, -1, 1]]
+/-- The corners of a regular tetrahedron round the centre `0`. -/ def tetC : Fin 4 → Pt3 := ![![1, 1, 1], ![1, -1, -1], ![-1, 1, -1], ![-1, -1, 1]]
 /-- Its four faces: face `t` has the three corners other than corner `t`. -/
 def tetL : Fin 4 → Fin 3 → Fin 4 := ![![1, 2, 3], ![0, 2, 3], ![0, 1, 3], ![0, 1, 2]]
 /-- **The regular tetrahedron is such a solid** (so its build fills space, and the hypothesis can be met). -/
 theorem tet_convex : ConvexSolid tetC tetL fun _ => false := by sorry
-/-- **The counts of Theorem 7**, in one cone: shell `d` has `(d + 1)(d + 2)/2` pieces, `d (d + 1)/2` window pieces come in
-with it, and the filled build of depth `d` has `(d + 1)(d + 2)(2d + 3)/6` members (1, 5, 14, 30, 55, …). -/
-theorem skin_counts (d : ℕ) : 2 * ((skinFinset d).filter fun X => X.isLeft = true).card = (d + 1) * (d + 2) ∧
+/-- **The counts of Theorem 7** -/ theorem skin_counts (d : ℕ) : 2 * ((skinFinset d).filter fun X => X.isLeft = true).card = (d + 1) * (d + 2) ∧
     2 * ((skinFinset d).filter fun X => X.isRight = true).card = d * (d + 1) ∧
     6 * ∑ e ∈ Finset.range (d + 1), (skinFinset e).card = (d + 1) * (d + 2) * (2 * d + 3) := by sorry
-/-- **The arithmetic behind `pd_not_GP`**: `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n` (the skin-`n`
-network of the Penta-die build has `360 (n + 1) ^ 2` members, Coxeter's net of class `(h, k)` has `20 (h ^ 2 + h k + k ^ 2)` triangles). -/
-theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n + 1) ^ 2 := by sorry
+/-- **The arithmetic behind `pd_not_GP`** -/ theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n + 1) ^ 2 := by sorry
 /-- **No 360-cone build (the Penta-die's) has at any skin `n` the network of a graph with `20 T` vertices.** -/
 theorem pentaDie_not_cage (s : Fin 360 → Fin 3 → V) (n h k : ℕ) {W : Type*} [Fintype W] (G : SimpleGraph W)
     (hW : Fintype.card W = 20 * (h ^ 2 + h * k + k ^ 2)) : IsEmpty (bondGraph s n ≃g G) := by sorry
-/-! ## DICTO's Penta-die (#35): the build of an exact member of its family, every skin, and the faces of its networks
-The Penta-die has 72 pentagon faces (12 regular, 60 congruent) and 110 corners; the fair one is fixed by solid-angle equations.
-The member here has exact coordinates: 12 faces on the planes `g c · y = φ²`, `c = (0, φ, 1)`, 60 on `g (c + μ (1, φ², 0)) · y = ρ φ²`
-(`g` the 60 rotations of the icosahedron), `μ = 7√5/12`, `ρ = 23/16 + 29√5/48`; it has the Penta-die's faces and corners and is
-not claimed fair. `pdCorners`: its corners times one common factor, in `Z[φ]`. The build: one cone per face side. -/
+/-! ## DICTO's Penta-die (#35): the build of an exact member of its family, every skin, and the faces of its networks -/
 def pdCorners : List ZV :=
   cyc3 (-87590430, 72992025) (47688123, 55473939) (80777841, 33089718) ++ cyc3 (72992025, -14598405) (-39902307, 128465964) (7785816, 47688123) ++ cyc3 (45094455, 70946925) (19241985, 25852470) (25852470, 45094455) ++
   cube1.map (zvSmul (31882690, 48984950)) ++ cyc0 (120680148, 40875534) (95376246, -25303902) ++ cyc0 (17102260, 31882690) (48984950, 80867640) ++ (bools.flatMap fun s => cycV (sgnZ s (51704940, 90188910), (0, 0), (0, 0)))
-/-- The 72 faces: the labels of the five corners in order round the face; faces 0 to 11 regular. -/
-def pdFaces : List (List ℕ) :=
+/-- The 72 faces: the labels of the five corners in order round the face; faces 0 to 11 regular. -/ def pdFaces : List (List ℕ) :=
   [[0, 24, 80, 36, 12], [1, 25, 81, 37, 13], [2, 26, 82, 38, 14], [3, 15, 39, 83, 27], [4, 16, 40, 84, 28], [5, 17, 41, 85, 29], [6, 18, 42, 86, 30], [7, 19, 43, 87, 31], [8, 20, 44, 88, 32], [9, 33, 89, 45, 21], [10, 34, 90, 46, 22], [11, 35, 91, 47, 23], [0, 49, 72, 50, 24], [12, 55, 92, 49, 0], [1, 50, 72, 48, 25], [13, 56, 93, 50, 1], [14, 54, 94, 48, 2], [2, 48, 72, 49, 26], [27, 56, 73, 61, 3], [3, 61, 95, 67, 15], [4, 62, 96, 68, 16], [28, 54, 74, 62, 4], [29, 55, 76, 60, 5], [5, 60, 97, 66, 17],
    [30, 62, 74, 52, 6], [6, 52, 98, 58, 18], [7, 53, 99, 59, 19], [31, 60, 76, 53, 7], [32, 61, 73, 51, 8], [8, 51, 100, 57, 20], [9, 64, 75, 68, 33], [21, 70, 101, 64, 9], [10, 65, 78, 66, 34], [22, 71, 102, 65, 10], [23, 69, 103, 63, 11], [11, 63, 77, 67, 35], [36, 53, 76, 55, 12], [37, 51, 73, 56, 13], [38, 52, 74, 54, 14], [15, 67, 77, 59, 39], [16, 68, 75, 57, 40], [17, 66, 78, 58, 41], [18, 58, 78, 65, 42], [19, 59, 77, 63, 43], [20, 57, 75, 64, 44], [45, 71, 79, 70, 21], [46, 69, 79, 71, 22], [47, 70, 79, 69, 23],
    [24, 50, 93, 106, 80], [25, 48, 94, 104, 81], [26, 49, 92, 105, 82], [83, 106, 93, 56, 27], [84, 104, 94, 54, 28], [85, 105, 92, 55, 29], [86, 109, 96, 62, 30], [87, 107, 97, 60, 31], [88, 108, 95, 61, 32], [33, 68, 96, 109, 89], [34, 66, 97, 107, 90], [35, 67, 95, 108, 91], [80, 106, 99, 53, 36], [81, 104, 100, 51, 37], [82, 105, 98, 52, 38], [39, 59, 99, 106, 83], [40, 57, 100, 104, 84], [41, 58, 98, 105, 85], [42, 65, 102, 109, 86], [43, 63, 103, 107, 87], [44, 64, 101, 108, 88], [89, 109, 102, 71, 45], [90, 107, 103, 69, 46], [91, 108, 101, 70, 47]]
@@ -818,10 +736,7 @@ def pdTri : List (ℕ × ℕ × ℕ) := (List.range 72).flatMap fun f => (List.r
     (110 + f, (pdFaces.getD f []).getD i 0, (pdFaces.getD f []).getD ((i + 1) % 5) 0)
 def faceC (C : List ZV) (F : List ℕ) (i : ℕ) : ZV := C.getD (F.getD (i % 5) 0) zv0
 def faceN (C : List ZV) (F : List ℕ) : ZV := zvCross (zvSub (faceC C F 1) (faceC C F 0)) (zvSub (faceC C F 2) (faceC C F 0))
-/-- **A convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent**, as finite checks: 110 different
-corners; 72 faces of five different corners; every face in a plane with the centre and every other corner strictly on one side;
-every side of a face on exactly one other face; faces 0 to 11 with five equal sides and five equal diagonals; faces 12 to 71
-with the ten corner distances of face 12, in order; face 12 with two unequal sides. -/
+/-- **A convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent** -/
 def pentaSurfOk (C : List ZV) (F : List (List ℕ)) : Bool :=
   decide (C.length = 110) && decide C.Nodup && decide (F.length = 72) &&
   (List.range 72).all (fun f =>
@@ -859,27 +774,17 @@ theorem pd_bonds (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
 /-- **Penta-die build, every skin `d`: the bond network is the dual graph of the `(d + 1)`-fold subdivision of its surface.** -/
 theorem pd_skin_GC (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     Nonempty (bondGraph (stepsOf pdDirs pdTri 360 lam) d ≃g gcGraph pdL (d + 1)) := by sorry
-/-- **Penta-die build, every skin `d`: 30 octagons, 72 pentagons, hexagons elsewhere.** Exactly 30 points of the subdivision
-lie in eight small triangles, exactly 72 in five, every other one in six (a function that is no point of it: in none). -/
+/-- **Penta-die build, every skin `d`: 30 octagons, 72 pentagons, hexagons elsewhere.** -/
 theorem pd_faces (d : ℕ) : {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 8}.ncard = 30 ∧
     {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 5}.ncard = 72 ∧ ∀ p : Fin 182 → ℤ, faceSize pdL (d + 1) p = 0 ∨
       faceSize pdL (d + 1) p = 5 ∨ faceSize pdL (d + 1) p = 6 ∨ faceSize pdL (d + 1) p = 8 := by sorry
-/-- **Coxeter's net of class `(h, k)` has exactly `20 (h² + hk + k²)` triangles** (the vertices of `coxGraph h k`), for all
-integers `(h, k) ≠ (0, 0)`; counted from the definition, no theorem of Goldberg or Coxeter used. -/
-theorem cox_card (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) :
+/-- **Coxeter's net of class `(h, k)` has exactly `20 (h² + hk + k²)` triangles** -/ theorem cox_card (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) :
     (Nat.card {S // IsCoxTri h k S} : ℤ) = 20 * (h * h + h * k + k * k) := by sorry
-/-- **The Penta-die build is no Goldberg polyhedron at any skin**: its skin-`d` bond network is isomorphic to Coxeter's net
-`coxGraph h k` of no class, for all integers `h`, `k`, every skin `d` and every placement `λ`. -/
-theorem pd_not_GP (lam : ℕ → ℝ) (d : ℕ) (h k : ℤ) :
+/-- **The Penta-die build is no Goldberg polyhedron at any skin** -/ theorem pd_not_GP (lam : ℕ → ℝ) (d : ℕ) (h k : ℤ) :
     IsEmpty (bondGraph (stepsOf pdDirs pdTri 360 lam) d ≃g coxGraph h k) := by sorry
-/-- **No build of 360 cones is a Goldberg polyhedron at any skin**, whatever its coordinates (so for every member of the
-Penta-die family, the fair one included): for any steps `s`, the skin-`d` bond network is isomorphic to no `coxGraph h k`. -/
+/-- **No build of 360 cones is a Goldberg polyhedron at any skin** -/
 theorem cones360_not_GP (s : Fin 360 → Fin 3 → V) (d : ℕ) (h k : ℤ) : IsEmpty (bondGraph s d ≃g coxGraph h k) := by sorry
-/-! ## Proposition 10: the star law
-The corner cut at `v` (a third of the way along the edges from `v`) is the one-third homothety, centre `v`, of the
-tetrahedron; it has `1/27` of the volume, and the heptahedron keeps `8/9`. At an atom of the close-packed
-(tetrahedral-octahedral) honeycomb the 48 corners cut there (24 from tetrahedra, 24 from octahedra) form one solid star:
-they cover a neighbourhood of the atom, their open cones are disjoint, and each inner wall belongs to exactly two corners. -/
+/-! ## Proposition 10: the star law -/
 section Stars
 open MeasureTheory
 /-- The tetrahedron with corners `v, P₁, P₂, P₃`. -/ def tetra (v P₁ P₂ P₃ : V) : Set V :=
@@ -898,12 +803,15 @@ noncomputable def hw (X : Fin 3 → V) : List (Fin 3) → V → V
   | i :: w => third (X i) ∘ hw X w
 /-- The copies `h_w(T)` of the tetrahedron for the words of length `n`. -/ def fracR (O : V) (X : Fin 3 → V) (n : ℕ) : Set V :=
   {x | ∃ w : List (Fin 3), w.length = n ∧ x ∈ hw X w '' tetra O (X 0) (X 1) (X 2)}
-/-- **Proposition 5 (the fractal dissection).** A tetrahedron is the union of the heptahedra `h_w(H)`, one for each word, and of a remainder of volume zero (the points in a copy of every length). -/
+/-- **Proposition 5 (the fractal dissection).** -/
 theorem fractal_dissection {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure] (h3 : Module.finrank ℝ E = 3) (O : E) (X : Fin 3 → E) :
     tetra O (X 0) (X 1) (X 2) = (⋃ w, hw X w '' cutTet O (X 0) (X 1) (X 2)) ∪ ⋂ n, fracR O X n ∧ μ (⋂ n, fracR O X n) = 0 := by sorry
 /-- **Proposition 5, no overlap.** The pieces of two different words have no common interior point. -/
 theorem fractal_disjoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] (h3 : Module.finrank ℝ E = 3) (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) (w w' : List (Fin 3)) (hne : w ≠ w') :
     Disjoint (interior (hw X w '' cutTet O (X 0) (X 1) (X 2))) (interior (hw X w' '' cutTet O (X 0) (X 1) (X 2))) := by sorry
+/-- **Proposition 5, the dust.** The remainder lies in the face `X₀ X₁ X₂`, is totally disconnected, and has Hausdorff dimension 1. -/
+theorem fractal_dust {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
+    (⋂ n, fracR O X n) ⊆ {x | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧ x = a • X 0 + b • X 1 + c • X 2} ∧ IsTotallyDisconnected (⋂ n, fracR O X n) ∧ dimH (⋂ n, fracR O X n) = 1 := by sorry
 /-- **Proposition 6 (pits are covered).** The corner cut from a tetrahedron at an outer corner lies in the piece of that
 tetrahedron moved by the step to that corner. -/
 theorem pit_covered (O X₁ X₂ X₃ : V) : cornerAt X₁ O X₂ X₃ ⊆ tshift (stp O X₁) (cutTet O X₁ X₂ X₃) ∧
@@ -920,8 +828,7 @@ theorem volume_cutTet (O X₁ X₂ X₃ : Fin 3 → ℝ) :
 /-- Signs: `true ↦ 1`, `false ↦ -1`. -/ def sgz (b : Bool) : ℤ := if b then 1 else -1
 /-- A corner of the close-packed vertex star: coordinate `m`, signs `s`, kind `o` (`true`: from an octahedron). -/
 abbrev SIdx := Fin 3 × (Fin 3 → Bool) × Bool
-/-- The cell centre of the corner's tetrahedron: octahedron centre `(±6, 0, 0)`, … or tetrahedron centre `(±3, ±3, ±3)`
-(the atom at `0`, its 12 neighbours at `(±6, ±6, 0)`, …). -/
+/-- The cell centre of the corner's tetrahedron: octahedron centre `(±6, 0, 0)`, … or tetrahedron centre `(±3, ±3, ±3)` … -/
 def ZcZ (i : SIdx) : Fin 3 → ℤ := fun t =>
   if i.2.2 then (if t = i.1 then 6 * sgz (i.2.1 t) else 0) else 3 * sgz (i.2.1 t)
 /-- The first neighbouring atom of the corner's tetrahedron, `6 s_m e_m + 6 s_(m+1) e_(m+1)`. -/ def BcZ (i : SIdx) : Fin 3 → ℤ := fun t =>
@@ -945,11 +852,7 @@ theorem fcc_star_walls : ∀ i : SIdx, ∀ w : Fin 3,
       starPt j q = starPt i (w + 2))).card = 2 := by sorry
 /-- **Proposition 10, close-packed star.** There are 48 corners. -/ theorem fcc_star_card : Fintype.card SIdx = 48 := by sorry
 end Stars
-/-! The five Platonic types (classical: Euclid XIII; Euler, Schläfli): the counting step, and the theorem for actual
-convex polyhedra in real three-space, proved with Euler's formula from Wallace's eulers-gem and Morrison's
-euler-polyhedron (vendored in `vendor/` with their licences, see `vendor/NOTICE.md`). The four definitions are Wallace's
-(`EulersGem.affDim`, `EulersGem.IsPolytope`, `EulersGem.IsFaceOf`, `EulersGem.Platonic.facesOfDim`); definition bodies
-restated verbatim, doc comments ours. -/
+/-! ## The five Platonic types (classical: Euclid XIII; Euler, Schläfli) -/
 namespace Platonic
 section Geometry
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -964,19 +867,13 @@ noncomputable def affDim (s : Set E) : ℤ :=
 /-- `T` is a face of `S`: an extreme subset of `S` that is convex. -/ structure IsFaceOf (S T : Set E) : Prop where
   isExtreme : IsExtreme ℝ S T
   convex : Convex ℝ T
-/-- The faces of `p` of affine dimension `d` (`d = 0, 1, 2`: vertices, edges, 2-faces). -/
-def facesOfDim (p : Set E) (d : ℤ) : Set (Set E) :=
+/-- The faces of `p` of affine dimension `d` (`d = 0, 1, 2`: vertices, edges, 2-faces). -/ def facesOfDim (p : Set E) (d : ℤ) : Set (Set E) :=
   {f : Set E | IsFaceOf p f ∧ affDim f = d}
 end Geometry
-/-- **The five Platonic types, counting step.** `V - E + F = 2` assumed; every face a `p`-gon, `q` faces at every corner:
-`(p, q, V, E, F)` is that of the tetrahedron, octahedron, cube, icosahedron or dodecahedron. -/
-theorem platonic_types (p q V E F : ℕ) (hp : 3 ≤ p) (hq : 3 ≤ q)
+/-- **The five Platonic types, counting step.** -/ theorem platonic_types (p q V E F : ℕ) (hp : 3 ≤ p) (hq : 3 ≤ q)
     (heuler : (V : ℤ) - E + F = 2) (hf : p * F = 2 * E) (hv : q * V = 2 * E) :
     (p, q, V, E, F) ∈ [(3, 3, 4, 6, 4), (3, 4, 6, 12, 8), (4, 3, 8, 12, 6), (3, 5, 12, 30, 20), (5, 3, 20, 30, 12)] := by sorry
-/-- **The five Platonic types for convex polyhedra.** A convex polytope in real three-space of affine dimension 3 with
-every 2-face containing exactly `a` edges and every vertex in exactly `b` edges has `(a, b, V, E, F)` one of the five
-Platonic types, `V, E, F` the numbers of its geometric faces of dimension 0, 1, 2. Euler's formula is proved, not assumed. -/
-theorem platonic_types_of_polytope {p : Set (EuclideanSpace ℝ (Fin 3))} {a b : ℕ}
+/-- **The five Platonic types for convex polyhedra.** -/ theorem platonic_types_of_polytope {p : Set (EuclideanSpace ℝ (Fin 3))} {a b : ℕ}
     (hp : IsPolytope p) (hdim : affDim p = 3)
     (hface_edges : ∀ f ∈ facesOfDim p 2, {e ∈ facesOfDim p 1 | e ⊆ f}.ncard = a)
     (hvert_edges : ∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = b) :
@@ -992,5 +889,102 @@ theorem affDim_needed : ¬ ∀ (p : Set (EuclideanSpace ℝ (Fin 3))) (a b : ℕ
     (∀ v ∈ facesOfDim p 0, {e ∈ facesOfDim p 1 | v ⊆ e}.ncard = b) →
     (a, b, (facesOfDim p 0).ncard, (facesOfDim p 1).ncard, (facesOfDim p 2).ncard) ∈
       [(3, 3, 4, 6, 4), (3, 4, 6, 12, 8), (4, 3, 8, 12, 6), (3, 5, 12, 30, 20), (5, 3, 20, 30, 12)] := by sorry
+/-- **The five Platonic solids have the five types**: each the convex hull of its corners, with its type `(a, b, V, E, F)`. -/
+theorem platonic_solids_types : ∀ q ∈ ([
+    (convexHull ℝ {!₂[1, 1, 1], !₂[1, -1, -1], !₂[-1, 1, -1], !₂[-1, -1, 1]}, (3, 3, 4, 6, 4)),
+    (convexHull ℝ {!₂[1, 0, 0], !₂[-1, 0, 0], !₂[0, 1, 0], !₂[0, -1, 0], !₂[0, 0, 1], !₂[0, 0, -1]}, (3, 4, 6, 12, 8)),
+    (convexHull ℝ {!₂[1, 1, 1], !₂[1, 1, -1], !₂[1, -1, 1], !₂[1, -1, -1], !₂[-1, 1, 1], !₂[-1, 1, -1], !₂[-1, -1, 1], !₂[-1, -1, -1]}, (4, 3, 8, 12, 6)),
+    (convexHull ℝ {!₂[0, 1, gold], !₂[gold, 0, 1], !₂[1, gold, 0], !₂[0, 1, -gold], !₂[-gold, 0, 1], !₂[1, -gold, 0], !₂[0, -1, gold], !₂[gold, 0, -1], !₂[-1, gold, 0], !₂[0, -1, -gold], !₂[-gold, 0, -1], !₂[-1, -gold, 0]}, (3, 5, 12, 30, 20)),
+    (convexHull ℝ {!₂[1, 1, 1], !₂[1, 1, -1], !₂[1, -1, 1], !₂[1, -1, -1], !₂[-1, 1, 1], !₂[-1, 1, -1], !₂[-1, -1, 1], !₂[-1, -1, -1], !₂[0, gold - 1, gold], !₂[gold, 0, gold - 1], !₂[gold - 1, gold, 0], !₂[0, gold - 1, -gold], !₂[-gold, 0, gold - 1], !₂[gold - 1, -gold, 0], !₂[0, 1 - gold, gold], !₂[gold, 0, 1 - gold], !₂[1 - gold, gold, 0], !₂[0, 1 - gold, -gold], !₂[-gold, 0, 1 - gold], !₂[1 - gold, -gold, 0]}, (5, 3, 20, 30, 12))] :
+    List (Set (EuclideanSpace ℝ (Fin 3)) × ℕ × ℕ × ℕ × ℕ × ℕ)), IsPolytope q.1 ∧ affDim q.1 = 3 ∧ (∀ f ∈ facesOfDim q.1 2, {e ∈ facesOfDim q.1 1 | e ⊆ f}.ncard = q.2.1) ∧ (∀ v ∈ facesOfDim q.1 0, {e ∈ facesOfDim q.1 1 | v ⊆ e}.ncard = q.2.2.1) ∧
+      (facesOfDim q.1 0).ncard = q.2.2.2.1 ∧ (facesOfDim q.1 1).ncard = q.2.2.2.2.1 ∧ (facesOfDim q.1 2).ncard = q.2.2.2.2.2 := by sorry
 end Platonic
+/-- **Theorem 8 for every class.** If `L` is the class-`(h, k)` net (point map `P`, bijection `E` with Coxeter's triangles), its `(d + 1)`-fold subdivision is `GP((d + 1) h, (d + 1) k)`. -/
+theorem gc_GP_class (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) {N nV : ℕ} (L : Fin N → Fin 3 → Fin nV) (P : Fin nV → Fin 12 → ℤ) (hP : Function.Injective P) (hL : ∀ t, Function.Injective (L t)) (E : Fin N ≃ {S // IsCoxTri h k S})
+    (hE : ∀ t, (E t).1 = Finset.univ.image fun i => P (L t i)) (d : ℕ) : Nonempty (gcGraph L (d + 1) ≃g coxGraph (((d : ℤ) + 1) * h) (((d : ℤ) + 1) * k)) := by sorry
+/-- **Such a net exists for every class.** -/
+theorem class_net_exists (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) : ∃ (N nV : ℕ) (L : Fin N → Fin 3 → Fin nV) (P : Fin nV → Fin 12 → ℤ) (E : Fin N ≃ {S // IsCoxTri h k S}),
+    Function.Injective P ∧ (∀ t, Function.Injective (L t)) ∧ ∀ t, (E t).1 = Finset.univ.image fun i => P (L t i) := by sorry
+/-- Proposition 9 in every dimension `d`. The cell `|xᵢ| ≤ 1, ∑ |xᵢ| ≤ d/2` and the body-centred cubic lattice. -/
+def bccCell (d : ℕ) : Set (Fin d → ℝ) := {x | (∀ i, |x i| ≤ 1) ∧ ∑ i, |x i| ≤ (d : ℝ) / 2}
+def bccLat (d : ℕ) : Set (Fin d → ℝ) := {p | ∃ z : Fin d → ℤ, (∀ i, p i = 2 * z i) ∨ (∀ i, p i = 2 * z i + 1)}
+/-- **The cell is the Voronoi cell of the lattice.** -/
+theorem bccCell_voronoi (d : ℕ) : bccCell d = {x | ∀ p ∈ bccLat d, ∑ i, x i ^ 2 ≤ ∑ i, (x i - p i) ^ 2} := by sorry
+/-- **In dimension 4 it is the 24-cell**, by its corners. -/
+theorem bccCell_four : bccCell 4 = convexHull ℝ {v : Fin 4 → ℝ | ∃ i j, i ≠ j ∧ |v i| = 1 ∧ |v j| = 1 ∧ ∀ k, k ≠ i → k ≠ j → v k = 0} := by sorry
+/-- **In dimension 3 it is the truncated octahedron**, which is the convex hull of its 24 corners. -/
+theorem truncOct_eq_bccCell : truncOct = (fun x : Fin 3 → ℝ => (2 : ℝ) • x) '' bccCell 3 := by sorry
+theorem truncOct_hull : truncOct = convexHull ℝ {v : Fin 3 → ℝ | ∃ i j, i ≠ j ∧ |v i| = 2 ∧ |v j| = 1 ∧ ∀ k, k ≠ i → k ≠ j → v k = 0} := by sorry
+/-- **The cells tile**: cover, and no common interior point. -/
+theorem bccCell_cover {d : ℕ} (x : Fin d → ℝ) : ∃ p ∈ bccLat d, x - p ∈ bccCell d := by sorry
+theorem bccCell_disjoint {d : ℕ} {p p' : Fin d → ℝ} (hp : p ∈ bccLat d) (hp' : p' ∈ bccLat d) (x : Fin d → ℝ) (h1 : (∀ i, |x i - p i| < 1) ∧ ∑ i, |x i - p i| < (d : ℝ) / 2)
+    (h2 : (∀ i, |x i - p' i| < 1) ∧ ∑ i, |x i - p' i| < (d : ℝ) / 2) : p = p' := by sorry
+section EveryDim
+variable {d : ℕ}
+/-- The parallelotope with `d` edges `a`, its halves `∑ sᵢ ≤ d/2` and `≥ d/2`, the point reflection, the simplex cut at `2/d`, the lattice, the strict halves. -/
+def ptN (o : V) (a : Fin d → V) (s : Fin d → ℝ) : V := o + ∑ i, s i • a i
+def parN (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ x = ptN o a s}
+def half1N (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ ∑ i, s i ≤ (d : ℝ) / 2 ∧ x = ptN o a s}
+def half2N (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ (d : ℝ) / 2 ≤ ∑ i, s i ∧ x = ptN o a s}
+noncomputable def reflN (o : V) (a : Fin d → V) (x : V) : V := (2 : ℝ) • (o + (1 / 2 : ℝ) • ∑ i, a i) - x
+def cutSimplex (O : V) (X : Fin d → V) : Set V := {x | ∃ l : Fin d → ℝ, (∀ i, 0 ≤ l i ∧ l i ≤ 2 / (d : ℝ)) ∧ ∑ i, l i ≤ 1 ∧ x = O + ∑ i, l i • (X i - O)}
+def latN (a : Fin d → V) (z : Fin d → ℤ) : V := ∑ i, (z i : ℝ) • a i
+def openHalfN (o : V) (a : Fin d → V) (up : Bool) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 < s i ∧ s i < 1) ∧ (if up then (d : ℝ) / 2 < ∑ i, s i else ∑ i, s i < (d : ℝ) / 2) ∧ x = ptN o a s}
+/-- **Proposition 9, halves in every dimension**: union, point reflection, the cut simplex, cover, no overlap. -/
+theorem parN_eq_union (o : V) (a : Fin d → V) : parN o a = half1N o a ∪ half2N o a := by sorry
+theorem half2N_eq_reflN (o : V) (a : Fin d → V) : half2N o a = reflN o a '' half1N o a := by sorry
+theorem cutSimplex_eq_half1N (hd : 0 < d) (O : V) (X : Fin d → V) : cutSimplex O X = half1N O (fun i => (2 / (d : ℝ)) • (X i - O)) := by sorry
+theorem halvesN_cover (o : V) (a : Fin d → V) (hspan : ∀ x : V, ∃ s : Fin d → ℝ, x = ptN o a s) (x : V) : ∃ z : Fin d → ℤ, x - latN a z ∈ half1N o a ∪ half2N o a := by sorry
+theorem halvesN_tile (o : V) (a : Fin d → V) (hind : ∀ c : Fin d → ℝ, ∑ i, c i • a i = 0 → ∀ i, c i = 0) (x : V) (z z' : Fin d → ℤ) (up up' : Bool) (h1 : x - latN a z ∈ openHalfN o a up)
+    (h2 : x - latN a z' ∈ openHalfN o a up') : z = z' ∧ up = up' := by sorry
+/-- The half cube in the orthant with signs `ε` (`true`: negative) has the edges `orthStep ε`. -/ def sgnB (b : Bool) : ℝ := if b then -1 else 1
+def orthStep (ε : Fin d → Bool) (i : Fin d) : Fin d → ℝ := Pi.single i (sgnB (ε i))
+/-- **The cell is the union of the `2^d` half cubes at the origin**, which meet only on coordinate planes. -/
+theorem crossBody : (⋃ ε : Fin d → Bool, half1N 0 (orthStep ε)) = bccCell d := by sorry
+theorem crossBody_disjoint {ε ε' : Fin d → Bool} (h : ε ≠ ε') {x : Fin d → ℝ} (hx : x ∈ half1N 0 (orthStep ε)) (hx' : x ∈ half1N 0 (orthStep ε')) : ∃ i, x i = 0 := by sorry
+end EveryDim
+/-- **A convex solid cut from its centre `0`, each face cut into triangles by diagonals or from a point inside it** (marked by `ctr`); the hypotheses are explained in the README. -/
+structure CutSolid {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) (ctr : Fin nV → Bool) : Prop where
+  inj : ∀ t, Function.Injective (L t)
+  ne : ∀ t t', (∀ i, ∃ j, L t' j = L t i) → t = t'
+  ext : ∀ v, ctr v = false → ∃ g : Pt3 →ₗ[ℝ] ℝ, g (c v) = 1 ∧ ∀ u, u ≠ v → g (c u) < 1
+  cen : ∀ v, ctr v = true → ∃ t i, L t i = v
+  one : ∀ t i j, ctr (L t i) = true → ctr (L t j) = true → i = j
+  sup : ∀ t, ∃ w : Fin 3 → Pt3 →ₗ[ℝ] ℝ, (∀ i k, w k (c (L t i)) = if i = k then 1 else 0) ∧
+    ∀ v, (w 0 + w 1 + w 2) (c v) ≤ 1 ∧ ((w 0 + w 1 + w 2) (c v) = 1 → (ctr v = true → ∃ i, L t i = v) ∧ ∀ k, ctr (L t k) = true → 0 ≤ w k (c v))
+  disj : ∀ t t' (f : Pt3 →ₗ[ℝ] ℝ), t ≠ t' → (∀ i, f (c (L t i)) = 1) → (∀ j, f (c (L t' j)) = 1) →
+    ∀ μ ν : Pt3, (∀ i, 0 < μ i) → (∀ i, 0 < ν i) → cmap (fun i => c (L t i)) μ ≠ cmap (fun i => c (L t' i)) ν
+  adj : ∀ t (k : Fin 3), ∃ t', (∀ i, i ≠ k → ∃ j, L t' j = L t i) ∧ ∀ j, L t' j ≠ L t k
+/-- **Theorems 7 and 8 for every such solid**: a closed fan, its build fills space, and skin `d` is the dual graph of its surface cut into `(d + 1)²` small triangles per triangle. -/
+theorem cut_solid {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool} (hS : CutSolid c L ctr) (hN : 0 < N) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) :
+    (∃ partner σ σ', ClosedFan (solidSteps c L r) partner σ σ') ∧ FillsSpace (solidSteps c L r) ∧ ∀ d, Nonempty (bondGraph (solidSteps c L r) d ≃g gcGraph L (d + 1)) := by sorry
+/-- The cube `(±1, ±1, ±1)`: side faces cut by diagonals chosen cyclically, the top from its centre (corner `8`), the bottom by a diagonal. -/
+def mixC : Fin 9 → Pt3 := ![![-1, -1, -1], ![-1, -1, 1], ![-1, 1, -1], ![-1, 1, 1], ![1, -1, -1], ![1, -1, 1], ![1, 1, -1], ![1, 1, 1], ![0, 0, 1]]
+def mixL : Fin 14 → Fin 3 → Fin 9 := ![![4, 6, 7], ![4, 7, 5], ![6, 2, 3], ![6, 3, 7], ![2, 0, 1], ![2, 1, 3], ![0, 4, 5], ![0, 5, 1], ![5, 7, 8], ![7, 3, 8], ![3, 1, 8], ![1, 5, 8], ![4, 6, 2], ![4, 2, 0]]
+def mixM : Fin 9 → Bool := ![false, false, false, false, false, false, false, false, true]
+/-- **It is such a solid.** -/ theorem mix_cut : CutSolid mixC mixL mixM := by sorry
+section Dehn
+open MeasureTheory Module TensorProduct
+/-- The Dehn invariant of a set, from DICTO's Dehn Canon (PALOMAR-2026-11-20-000003): angles modulo rational multiples of π; at a point the cone of directions that stay in the set, its angle round the line it contains, and Σ over angle classes θ of (length of the points with class θ) ⊗ θ. -/
+noncomputable def ratPi : Submodule ℚ ℝ := Submodule.span ℚ {Real.pi}
+abbrev Angle := ℝ ⧸ ratPi
+abbrev DehnSpace := ℝ ⊗[ℚ] Angle
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+def tcone (P : Set E) (x : E) : Set E := {v | x ∈ P ∧ ∃ t : ℝ, 0 < t ∧ x + t • v ∈ P}
+def linSpace (T : Set E) : Submodule ℝ E := Submodule.span ℝ {v | v ∈ T ∧ -v ∈ T}
+def wedgeSet (T : Set E) (K : Submodule ℝ E) : Set Kᗮ := {w | (w : E) ∈ T ∧ ‖w‖ < 1}
+noncomputable def wedgeAngle (T : Set E) (K : Submodule ℝ E) : ℝ := 2 * Real.pi * ((volume (wedgeSet T K)).toReal / (volume (Metric.ball (0 : Kᗮ) 1)).toReal)
+noncomputable def theta (T : Set E) : Angle := if finrank ℝ (linSpace T) = 1 then Submodule.Quotient.mk (wedgeAngle T (linSpace T)) else 0
+noncomputable def edgeAngle (P : Set E) (x : E) : Angle := theta (tcone P x)
+noncomputable def dehnSet (P : Set E) : DehnSpace := ∑ᶠ θ : Angle, (μH[1] {x | edgeAngle P x = θ}).toReal ⊗ₜ[ℚ] θ
+/-- The tetrahedron `O, X₁, X₂, X₃` with its outer corners cut at fractions `c₁, c₂, c₃` (at thirds: `cutTet`). -/
+def cutTetC (O X₁ X₂ X₃ : V) (c₁ c₂ c₃ : ℝ) : Set V :=
+  {x | ∃ l₁ l₂ l₃ : ℝ, 0 ≤ l₁ ∧ 0 ≤ l₂ ∧ 0 ≤ l₃ ∧ l₁ + l₂ + l₃ ≤ 1 ∧ l₁ ≤ 1 - c₁ ∧ l₂ ≤ 1 - c₂ ∧ l₃ ≤ 1 - c₃ ∧ x = O + l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O)}
+/-- **Proposition 4 (the cuts must sum to one).** The Dehn invariant of the cut piece is `(1 − c₁ − c₂ − c₃) D(T)`; when `D(T) ≠ 0` it is zero exactly when `c₁ + c₂ + c₃ = 1` (a space-filler has Dehn invariant zero: Debrunner, cited, not proved). -/
+theorem dehn_cut [Fact (finrank ℝ E = 3)] (O X₁ X₂ X₃ : E) (h : LinearIndependent ℝ ![X₁ - O, X₂ - O, X₃ - O]) {c₁ c₂ c₃ : ℝ} (h₁ : 0 ≤ c₁) (h₂ : 0 ≤ c₂) (h₃ : 0 ≤ c₃) (h₁₂ : c₁ + c₂ ≤ 1) (h₁₃ : c₁ + c₃ ≤ 1) (h₂₃ : c₂ + c₃ ≤ 1) :
+    dehnSet (cutTetC O X₁ X₂ X₃ c₁ c₂ c₃) = (1 - c₁ - c₂ - c₃) • dehnSet (tetra O X₁ X₂ X₃) ∧ (dehnSet (tetra O X₁ X₂ X₃) ≠ 0 → (dehnSet (cutTetC O X₁ X₂ X₃ c₁ c₂ c₃) = 0 ↔ c₁ + c₂ + c₃ = 1)) := by sorry
+/-- **Proposition 4 for the regular tetrahedron** (its Dehn invariant is not zero). -/
+theorem regular_cut {c₁ c₂ c₃ : ℝ} (h₁ : 0 ≤ c₁) (h₂ : 0 ≤ c₂) (h₃ : 0 ≤ c₃) (h₁₂ : c₁ + c₂ ≤ 1) (h₁₃ : c₁ + c₃ ≤ 1) (h₂₃ : c₂ + c₃ ≤ 1) :
+    dehnSet (cutTetC (!₂[-1, -1, -1] : EuclideanSpace ℝ (Fin 3)) !₂[1, 1, -1] !₂[1, -1, 1] !₂[-1, 1, 1] c₁ c₂ c₃) = 0 ↔ c₁ + c₂ + c₃ = 1 := by sorry
+end Dehn
 end DictoHeptahedra

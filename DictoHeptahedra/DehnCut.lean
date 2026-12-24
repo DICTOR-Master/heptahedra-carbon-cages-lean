@@ -18,7 +18,7 @@ when `D(T) ≠ 0`, the invariant of the piece is zero exactly when `c₁ + c₂ 
 polyhedron that tiles space has Dehn invariant zero; cited by the paper, not proved here) this is the paper's "can
 fill space only if". `regular_cut_zero_iff`: the regular tetrahedron, whose invariant is not zero.
 
-The Dehn invariant is `dehnSet` of DICTO's own library *The Dehn Canon* (DICTOR-Master/dehn-canon-lean; twelve of its
+The Dehn invariant is `dehnSet` of DICTO's own library *The Dehn Canon* (DICTOR-Master/dehn-canon-lean, PALOMAR-2026-11-20-000003; twelve of its
 modules are included in `DictoHeptahedra/Canon/`): it is defined from the solid as a set of points, is additive over
 dissections into convex polytopes (`dehnSet_dissection`), unchanged by rigid motions (`dehnSet_image`) and multiplied
 by `a` under scaling by `a > 0` (`dehnSet_smul_set`). The proof here: in the coordinates of the three edges from `O`,

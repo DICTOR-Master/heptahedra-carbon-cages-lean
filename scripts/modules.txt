@@ -91,4 +91,10 @@ DictoHeptahedra.EveryDim
 DictoHeptahedra.CoxRefineA
 DictoHeptahedra.CoxRefineB
 DictoHeptahedra.CoxRefineC
+DictoHeptahedra.FractalDim
+DictoHeptahedra.PolyMask
+DictoHeptahedra.PolyFaces
+DictoHeptahedra.PolyCert
+DictoHeptahedra.PlatonicData
+DictoHeptahedra.PlatonicOccur
 DictoHeptahedra
