@@ -912,7 +912,7 @@ def bccLat (d : ℕ) : Set (Fin d → ℝ) := {p | ∃ z : Fin d → ℤ, (∀ i
 theorem bccCell_voronoi (d : ℕ) : bccCell d = {x | ∀ p ∈ bccLat d, ∑ i, x i ^ 2 ≤ ∑ i, (x i - p i) ^ 2} := by sorry
 /-- **In dimension 4 it is the 24-cell**, by its corners. -/
 theorem bccCell_four : bccCell 4 = convexHull ℝ {v : Fin 4 → ℝ | ∃ i j, i ≠ j ∧ |v i| = 1 ∧ |v j| = 1 ∧ ∀ k, k ≠ i → k ≠ j → v k = 0} := by sorry
-/-- **In dimension 3 it is the truncated octahedron**, which is the convex hull of its 24 corners. -/
+/-- **In dimension 3 it is the truncated octahedron at half the size**; `truncOct` is the convex hull of its 24 corners. -/
 theorem truncOct_eq_bccCell : truncOct = (fun x : Fin 3 → ℝ => (2 : ℝ) • x) '' bccCell 3 := by sorry
 theorem truncOct_hull : truncOct = convexHull ℝ {v : Fin 3 → ℝ | ∃ i j, i ≠ j ∧ |v i| = 2 ∧ |v j| = 1 ∧ ∀ k, k ≠ i → k ≠ j → v k = 0} := by sorry
 /-- **The cells tile**: cover, and no common interior point. -/
@@ -921,7 +921,7 @@ theorem bccCell_disjoint {d : ℕ} {p p' : Fin d → ℝ} (hp : p ∈ bccLat d) 
     (h2 : (∀ i, |x i - p' i| < 1) ∧ ∑ i, |x i - p' i| < (d : ℝ) / 2) : p = p' := by sorry
 section EveryDim
 variable {d : ℕ}
-/-- The parallelotope with `d` edges `a`, its halves `∑ sᵢ ≤ d/2` and `≥ d/2`, the point reflection, the simplex cut at `2/d`, the lattice, the strict halves. -/
+/-- The parallelotope with `d` edges `a`, its halves `∑ sᵢ ≤ d/2` and `≥ d/2`, the point reflection, the simplex with outer barycentric coordinates at most `2/d`, the lattice, the strict halves. -/
 def ptN (o : V) (a : Fin d → V) (s : Fin d → ℝ) : V := o + ∑ i, s i • a i
 def parN (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ x = ptN o a s}
 def half1N (o : V) (a : Fin d → V) : Set V := {x | ∃ s : Fin d → ℝ, (∀ i, 0 ≤ s i ∧ s i ≤ 1) ∧ ∑ i, s i ≤ (d : ℝ) / 2 ∧ x = ptN o a s}

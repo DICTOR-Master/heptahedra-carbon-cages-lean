@@ -2,7 +2,7 @@
 
 A Lean 4 / Mathlib formalisation of **Corollary 2, Propositions 3, 4, 5, 6 and 9, Theorems 7 and 8 (for every convex
 solid cut from its centre, its faces cut by diagonals or from a point; every skin of the icosahedron and dodecahedron
-builds a Goldberg cage; the subdivided net of every class), and Proposition 10 (the star law: parts (a), (c) and the
+builds a Goldberg cage; the subdivided net of every class), and Proposition 10 (the star law: parts (a), the one-tetrahedron part of (c) and the
 close-packed vertex star of (b)) of DICTO's paper #126**, *The DICTO
 Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space* (Version 4, 4 December 2026,
 DICTO DOI: [10.5281/zenodo.24830778](https://doi.org/10.5281/zenodo.24830778); all versions
@@ -158,14 +158,15 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 * **Convex solids cut either way: Theorems 7 and 8 as one statement** (`CutSolid`, `cut_solid`, `mix_cut`). Theorem 7 of
   the paper is one statement, for a convex solid cut from its centre into tetrahedra over triangles; a face that is not a
   triangle may be cut by diagonals or from a point inside it, and one solid may have faces of both kinds. `CutSolid c L ctr`
-  is that hypothesis, with the centre at `0` and the points inside faces marked by `ctr`: unmarked corners are corners of
+  is that hypothesis, with the centre at `0` and the points inside faces marked by `ctr`: every triangle has three
+  different corners and no two triangles have the same corners (`inj`, `ne`); unmarked corners are corners of
   the solid (`ext`: a linear form equal to `1` there and smaller at every other corner); a marked point is a corner of a
   triangle, at most one per triangle (`cen`, `one`); triangle `t` has coordinate forms `w k` (`1` on its corner `k`, `0` on
   the other two) whose sum is `1` on the plane of its face, with the solid on the side of the centre; a marked point in
   that plane is a corner of `t`, and the side of `t` opposite a marked corner is a side of the face (`sup`); triangles in
   one plane have no common interior point (`disj`); every side lies on another triangle (`adj`). That the triangles of a
   face cover it, and the position of one triangle beyond a side of another, are derived, not assumed. `cut_solid`: for
-  every such solid and every positive placement of its corners along their rays, the build is a closed fan, it fills space
+  every such solid with at least one triangle (`hN`) and every positive placement of its corners along their rays, the build is a closed fan, it fills space
   without overlap, and skin `d` is the dual graph of the surface cut into `(d + 1)²` small triangles per triangle.
   `mix_cut`: the cube with its top cut from its centre point, its four side faces cut by diagonals chosen cyclically and
   its bottom cut by a diagonal is such a solid. A convex lifting of the whole fan need not exist (the cube with its four
@@ -176,9 +177,10 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   is not derived from `CutSolid`, and `ConvexSolid → CutSolid` is not proved, because `ConvexSolid` does not state that
   corners are extreme.
 
-* **Theorem 8 for every class** (`gc_GP_class`, `class_net_exists`). Let the triangles `L` be the class-`(h, k)` net: an
-  injective point map `P` of the corner labels and a bijection `E` of the triangles of `L` with the geodesic triangles of
-  Coxeter's net of class `(h, k)`, under which every triangle goes to the set of its three corner points. Then the dual
+* **Theorem 8 for every class** (`gc_GP_class`, `class_net_exists`). Let the triangles `L` be the class-`(h, k)` net: every triangle has three different corners (`hL`), there is an
+  injective point map `P` of the corner labels (`hP`) and a bijection `E` of the triangles of `L` with the geodesic
+  triangles of Coxeter's net of class `(h, k)`, under which every triangle goes to the set of its three corner
+  points (`hE`). Then the dual
   graph of the `(d + 1)`-fold subdivision of `L` is the dual graph of Coxeter's net of class `((d + 1) h, (d + 1) k)`:
   `gcGraph L (d + 1) ≃g coxGraph ((d + 1) h) ((d + 1) k)`, for all integers `(h, k) ≠ (0, 0)` and every `d`. Such `L`,
   `P`, `E` exist for every class (`class_net_exists`). With `cut_solid`, skin `d` of a convex solid cut over the
@@ -199,9 +201,10 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 
 * **Proposition 9, every dimension** (section EveryDim). With `d` edges in place of three: a parallelotope is the union of
   its halves `∑ sᵢ ≤ d/2` and `∑ sᵢ ≥ d/2` (`parN_eq_union`), the second the point reflection of the first
-  (`half2N_eq_reflN`); the first is the simplex with each outer corner cut at `2/d` (`cutSimplex_eq_half1N`); the lattice
-  translates of the two halves cover space (`halvesN_cover`) and their strict parts meet only when they are the same half
-  of the same cell (`halvesN_tile`). The `2ᵈ` half cubes at the origin form `bccCell d = {|xᵢ| ≤ 1, ∑ |xᵢ| ≤ d/2}`
+  (`half2N_eq_reflN`); the first is the simplex with each outer corner cut off at the fraction `1 − 2/d` of its edges (barycentric
+  coordinate at most `2/d`; a third for `d = 3`), for `d ≥ 1` (`cutSimplex_eq_half1N`); the lattice
+  translates of the two halves cover space when the edges span it (`halvesN_cover`), and when the edges are
+  independent their strict parts meet only when they are the same half of the same cell (`halvesN_tile`). The `2ᵈ` half cubes at the origin form `bccCell d = {|xᵢ| ≤ 1, ∑ |xᵢ| ≤ d/2}`
   (`crossBody`) and meet only on coordinate planes (`crossBody_disjoint`); this cell is the Voronoi cell of the
   body-centred cubic lattice `2ℤᵈ ∪ (2ℤᵈ + (1, …, 1))` (`bccCell_voronoi`) and tiles space by it (`bccCell_cover`,
   `bccCell_disjoint`). For `d = 3` it is the truncated octahedron at half the size (`truncOct_eq_bccCell`), the convex hull
@@ -238,7 +241,8 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | #126 | Lean (`Challenge.lean`) |
 |---|---|
 | Corollary 2, tiling part | `corollary2` |
-| Proposition 3 | `par_eq_union`, `half2_eq_refl`, `cutTet_eq_half1` |
+| Theorem 1 (the regular piece) | the instance `O = (0,0,0)`, `X = (3,3,0), (3,0,3), (0,3,3)` of `corollary2` (steps `(2,2,0), (2,0,2), (0,2,2)`, reflection through `(2,2,2)`): `theorem1_regular`, `regular_steps`, `regular_refl`, proved in the library, not compared (the Challenge is at Palomar's size limit) |
+| Proposition 3 (the clause "no common interior point" is in `corollary2`, for independent spanning edges; for the two halves alone, with independent edges: `halves_interior_disjoint`, proved in the library, not compared (the Challenge is at Palomar's size limit)) | `par_eq_union`, `half2_eq_refl`, `cutTet_eq_half1` |
 | Theorem 7, cone part | `half1_shift_cone`, `half2_shift_cone`, `window_cover` |
 | Theorem 7 (a), (b): no two pieces or window pieces of a build have a common interior point (any closed fan) | `fan_disjoint` |
 | Theorem 8, proof: contacts read in unit cubes (the affine coordinate map of three linearly independent steps keeps them) | `areaContact_image_iff`, `coordMap_piece`, `coordMap_window` |
@@ -269,7 +273,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Proposition 6: the pit at each outer corner is covered by the pieces moved one step | `pit_covered` |
 | Theorem 8 (a): the cage graphs C20 to C320 and C60 to C960 are GP(m, 0) and GP(m, m) of Coxeter's net, `m = 1, …, 4` (no citation needed) | `cages_GP` |
 | Theorem 8 (b), classes (1,1), (2,0), (2,1), (3,1), (3,2): an explicit solid whose build is a closed fan and whose body has the network of GP(h, k) | `class_bodies` |
-| Proposition 10 (a), (c): the cut corner is the one-third homothety; 1/27 and 8/9 of the volume | `cornerAt_eq_third`, `tetra_eq_cut_union`, `volume_cornerAt`, `volume_cutTet` |
+| Proposition 10 (a) and the one-tetrahedron part of (c): the cut corner is the one-third homothety; 1/27 and 8/9 of the volume | `cornerAt_eq_third`, `tetra_eq_cut_union`, `volume_cornerAt`, `volume_cutTet` |
 | Proposition 10 (b), the close-packed vertex star: one solid star of 48 corners | `fcc_star_cover`, `fcc_star_disjoint`, `fcc_star_walls`, `fcc_star_card` |
 | A convex polyhedron with a edges per face and b per vertex has the counts of one of the five Platonic solids D, I, C, T, O of #126 (classical; not a theorem of #126) | `platonic_types_of_polytope`, `platonic_types`; controls `no_four_four_polytope`, `affDim_needed` |
 | The five Platonic solids, by the coordinates of their corners, have the five types (classical; not a theorem of #126) | `platonic_solids_types` |
@@ -282,10 +286,28 @@ Not formalised, with the obstacle for each.
   every class is Steinitz's theorem, which the paper cites; Mathlib does not have it.
 * **Proposition 4, "can fill space only if".** `dehn_cut` proves the formula and that the invariant is zero exactly when
   the cuts sum to one. That a polyhedron that tiles space has Dehn invariant zero is Debrunner's theorem (Arch. Math. 35,
-  1980), cited by the paper and not proved here.
-* **Proposition 10 (b) in general, (d), (e).** These quantify over locally finite face-to-face honeycombs with chosen
+  1980), cited by the paper and not proved here. `D(T) ≠ 0` is proved for the regular tetrahedron (`regular_cut`) and,
+  in the library, for the centre tetrahedra of the tetrahedron and of the octahedron (`dehn_centreT_ne_zero`,
+  `dehn_centreO_ne_zero`, with `centreT_cut_zero_iff`, `centreO_cut_zero_iff`; proved in the library, not compared (the Challenge is at Palomar's size limit)).
+  It is not proved for the centre tetrahedra of the dodecahedron and the icosahedron: the Dehn Canon shows only that
+  `arccos (1/3)` is not a rational multiple of `π`, and these two need the same for their own dihedral angles (a
+  statement of the kind of Conway, Radin and Sadun), which is not in this entry. The paper's two examples (the cuts
+  `1/2, 1/2, 0`; the cube's tetrahedron uncut) are not formalised: each is a tiling by a piece that is not a half
+  parallelepiped and needs its own proof.
+* **Proposition 10 (b) in general, (c) for a honeycomb, (d), (e).** These quantify over locally finite face-to-face honeycombs with chosen
   centres; no such structure, with the triangulation of space by its tetrahedra, is formalised here or in Mathlib. Only the
   vertex star of the tetrahedral-octahedral honeycomb is proved, from its 48 explicit corners.
+
+Smaller clauses of these statements, proved in the library, not compared (the Challenge is at Palomar's size limit), modules `Clauses` and `DehnCentre`: the
+outer bounds of Theorem 7 (c) (a build piece of depth at most `d` lies in the tetrahedron scaled by `(2d + 3)/3`, a window
+piece of the build of depth `d` in the tetrahedron scaled by `(2d + 4)/3`, and both bounds are reached:
+`build_in_scaled`, `window_in_scaled`, `piece_reach`, `window_reach`; the inner bound is `window_cover`); Theorem 7 (d)
+(the window piece is a translate of the piece of the tetrahedron reflected in the centre, which belongs to the solid when
+the solid is centrally symmetric: `window_translate`); in Theorem 8 (a), every skin `d` of the cube build is the dual
+graph of the subdivided tetrakis hexahedron, with six squares, `12 (d + 1)² − 4` hexagons and no other face, so 44 and
+104 hexagons at skins 1 and 2 (`cub_skin_GC`, `cub_faces`, `cub_hexagons`; the `24 (d + 1)²` members and three bonds each
+are `cub_bonds`). Not formalised: in Proposition 9 (a), that every zonotope is a union of such halves (Shephard, cited by
+the paper).
 
 ## Notes on the statements
 
@@ -413,7 +435,15 @@ maps it onto an interval, base-3 digits, and a Lipschitz map does not raise the 
 explicit polytope from a certificate: a list of corner sets with supporting planes, and crossing rules valid for every
 face, two segments between corners that cross; if the list is closed under adding a corner and applying the rules, the
 faces are exactly the listed ones; coordinates in `ℤ[φ]`, every check evaluated by the kernel; for these five polytopes
-only, not a decision procedure).
+only, not a decision procedure), `Clauses` (smaller clauses, not compared: Theorem 1 as the instance of Corollary 2;
+the halves of a parallelepiped with independent edges have no common interior point; the outer bounds of Theorem 7 (c)
+by adding the whole-number steps to the coordinates of a half; Theorem 7 (d): the second half is the first half of the
+parallelepiped with the opposite edges, moved by the sum of the edges; the faces of the cube build's skins from
+`faceSize_corner` and `faceSize_other`, the hexagons counted by counting the pairs of a point and a small triangle at
+it), `DehnCentre` (not compared: the regular tetrahedron is cut from its centre into four tetrahedra, each the image of
+the first under a half turn about a coordinate axis, so its Dehn invariant is four times theirs; the cube `[-1, 1]³` is
+the regular tetrahedron and four corners, each the point reflection of twice the centre tetrahedron of the octahedron,
+and the cube has Dehn invariant zero).
 
 ## Why it is of interest
 
@@ -452,8 +482,10 @@ icosahedron (there `cones_cover`; here a part of `ico_fills`). Specific to this 
 Theorem 8 (the unit-cell contact lemma, the walls, `global_network`, the counts, the cage isomorphisms and, new in this
 version, every skin as GC(d + 1, 0) and as GP from Coxeter's net), the filling of
 space without overlap by the icosahedron, dodecahedron, octahedron and cube builds (`fan_disjoint`, `ico_fills`,
-`dod_fills`, `oct_fills`, `cub_fills`), Proposition 10, the Platonic types, and the Penta-die build with the count of
-Coxeter's net (new in this version). We know of no other formalisation of these
+`dod_fills`, `oct_fills`, `cub_fills`), Proposition 10, the Platonic types, the Penta-die build with the count of
+Coxeter's net, Theorems 7 and 8 for every convex solid (`cut_solid`, `convex_fills`), Theorem 8 for every class
+(`gc_GP_class`), and Propositions 4, 5, 6 and 9 (new in this version; that entry also defines the body-centred
+cubic lattice in three dimensions, its `bcc`, but not its Voronoi cell). We know of no other formalisation of these
 statements.
 For the Platonic types: the classification is classical, and Wallace's eulers-gem already proves it in Lean
 (`schlafli_pair_mem_of_regular_polytope`) with every edge in two faces and a halfspace presentation as hypotheses; Morrison's

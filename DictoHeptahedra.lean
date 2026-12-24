@@ -65,3 +65,5 @@ public import DictoHeptahedra.PolyFaces
 public import DictoHeptahedra.PolyCert
 public import DictoHeptahedra.PlatonicData
 public import DictoHeptahedra.PlatonicOccur
+public import DictoHeptahedra.Clauses
+public import DictoHeptahedra.DehnCentre

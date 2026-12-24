@@ -97,4 +97,6 @@ DictoHeptahedra.PolyFaces
 DictoHeptahedra.PolyCert
 DictoHeptahedra.PlatonicData
 DictoHeptahedra.PlatonicOccur
+DictoHeptahedra.Clauses
+DictoHeptahedra.DehnCentre
 DictoHeptahedra

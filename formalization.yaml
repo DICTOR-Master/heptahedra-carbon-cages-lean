@@ -69,11 +69,15 @@ project:
     in exactly two 2-faces is proved here; the five Platonic solids
     themselves, by the coordinates of their corners, have the five types.
     Also formalised: Theorems 7 and 8 as one statement for every convex solid
-    cut from its centre, each face cut by diagonals or from a point inside it;
-    Theorem 8 for the subdivided net of every class (h, k); Proposition 4 (the
-    Dehn invariant of the piece cut at fractions c1, c2, c3); the Hausdorff
-    dimension 1 of the remainder of Proposition 5; Proposition 9 in every
-    dimension.
+    cut from its centre, each face cut by diagonals or from a point inside it,
+    and the counts of Theorem 7; the eight cage graphs as GP(m, 0) and
+    GP(m, m) of Coxeter's net; Theorem 8 for the subdivided net of every
+    class (h, k), and part (b) for five classes by explicit solids; the
+    congruence clause of Corollary 2; Proposition 4 (the Dehn invariant of
+    the piece cut at fractions c1, c2, c3); Proposition 5 (the fractal
+    dissection over all words, its remainder of volume zero in a face,
+    totally disconnected and of Hausdorff dimension 1); Proposition 6 (the
+    pits are covered); Proposition 9 in every dimension.
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -99,11 +103,25 @@ sources:
       each face cut by diagonals or from a point inside it, and for the
       icosahedron, dodecahedron, octahedron and cube builds; Theorem 8 for the
       subdivided net of every class (h, k), and part (b) for five classes by
-      explicit solids; Proposition 10 (a), (c) and the close-packed vertex
+      explicit solids; Proposition 10 (a), the one-tetrahedron part of (c) and the close-packed vertex
       star of part (b). Not formalised: the existence of a convex solid in
       every class (Steinitz's theorem, cited by the paper); Debrunner's
       theorem, cited by the paper for Proposition 4; Proposition 10 (b) in
-      general, (d) and (e).
+      general, (c) for a honeycomb, (d) and (e). Proved in the library, not
+      compared (the Challenge is at Palomar's size limit; modules Clauses and
+      DehnCentre): Theorem 1 as the instance of Corollary 2
+      (theorem1_regular); the last clause of Proposition 3
+      (halves_interior_disjoint); the outer bounds of Theorem 7 (c)
+      (build_in_scaled, window_in_scaled) and Theorem 7 (d)
+      (window_translate); D(T) not zero for the centre tetrahedra of the
+      tetrahedron and of the octahedron (dehn_centreT_ne_zero,
+      dehn_centreO_ne_zero); the squares and hexagon counts of the cube
+      build's skins in Theorem 8 (a) (cub_faces, cub_hexagons). Not
+      formalised either: D(T) not zero for the centre tetrahedra of the
+      dodecahedron and icosahedron (their dihedral angles are not shown to
+      be no rational multiples of pi), the two examples of Proposition 4
+      (separate tilings), and the zonotope remark of Proposition 9 (a)
+      (Shephard, cited).
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "Packing, tiling, and covering with tetrahedra"
@@ -195,7 +213,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/DICTOR-Master/dicto-heptahedra-networks-lean"
     relationship: "other"
-    note: "DICTO's entry PALOMAR-2026-12-18-000123 v1 (The DICTO Heptahedra networks, paper #136): the networks of these heptahedra in the builds of the Platonic solids, the cuboctahedron and the rhombic dodecahedron. Shared with this entry, in its own Lean code: the piece and its window as the halves of a cut unit cell, the cut grid filling one cone, and the cover of space by the twenty icosahedral cones; specific to this entry: Corollary 2, the contact networks and cage isomorphisms of Theorem 8 (every skin of the icosahedron and dodecahedron builds as GC(d + 1, 0) and as GP from Coxeter's net), the filling of space without overlap by the four builds, Proposition 10, the Platonic types and the Penta-die vertex count."
+    note: "DICTO's entry PALOMAR-2026-12-18-000123 v1 (The DICTO Heptahedra networks, paper #136): the networks of these heptahedra in the builds of the Platonic solids, the cuboctahedron and the rhombic dodecahedron. Shared with this entry, in its own Lean code: the piece and its window as the halves of a cut unit cell, the cut grid filling one cone, and the cover of space by the twenty icosahedral cones; specific to this entry: Corollary 2, the contact networks and cage isomorphisms of Theorem 8 (every skin of the icosahedron and dodecahedron builds as GC(d + 1, 0) and as GP from Coxeter's net), the filling of space without overlap by the four builds, Proposition 10, the Platonic types, the Penta-die build and the count of Coxeter's net, Theorems 7 and 8 for every convex solid cut from its centre, Theorem 8 for every class, and Propositions 4, 5, 6 and 9."
   - id: "https://github.com/tangentproofs/eulers-gem/tree/02c67906ae6b427f7c5c73fab0c89e7956a8a3c1/lean"
     relationship: "other"
     note: >-
@@ -304,7 +322,8 @@ status:
     Proposition 10, formalised: cornerAt_eq_third, tetra_eq_cut_union,
     volume_cornerAt, volume_cutTet, fcc_star_cover, fcc_star_disjoint,
     fcc_star_walls, fcc_star_card. Not formalised: part (b) for other
-    honeycombs and points, (d) and (e) (no structure of locally finite
+    honeycombs and points, (c) for a honeycomb (the heptahedra and the stars
+    fill space), (d) and (e) (no structure of locally finite
     face-to-face honeycombs with chosen centres is formalised).
     The Platonic types (classical, not a theorem of #126), formalised:
     platonic_types (counting step, Euler's formula as a hypothesis),
@@ -328,7 +347,7 @@ automation:
         session, compiling with Lake against Mathlib v4.35.0-rc2 on a Linux
         workstation; plain Mathlib tactics (linarith, nlinarith, module, omega).
       cost:
-        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026; Proposition 10 and the version 2 work (the Platonic types) on 20-22 December 2026; the space filling of the builds on 23 December 2026; every skin as a Goldberg cage, the Penta-die build and the count of Coxeter's net on 23-24 December 2026"
+        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026; Proposition 10 and the version 2 work (the Platonic types) on 20-22 December 2026; the space filling of the builds on 23 December 2026; every skin as a Goldberg cage, the Penta-die build and the count of Coxeter's net on 23-24 December 2026; convex solids cut either way, every class, Propositions 4, 5 (the dust) and 9 and the five Platonic solids on 24 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux workstation"
       prompting_notes: >-
@@ -411,8 +430,10 @@ fidelity:
     is stated for the strict halves; the body-centred cubic lattice is
     2 Z^d together with 2 Z^d + (1, ..., 1), and the truncated octahedron and
     the 24-cell are given as convex hulls of their corners. (11) The class
-    (h, k) net of gc_GP_class is a triangulation L with an injective point
-    map and a bijection onto the geodesic triangles of coxGraph h k.
+    (h, k) net of gc_GP_class is a triangulation L with three different
+    corners in every triangle, an injective point map of the corner labels
+    and a bijection onto the geodesic triangles of coxGraph h k taking
+    every triangle to the set of its three corner points.
 
 review:
   status: "self-assessed"
@@ -559,7 +580,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "With cox_card (Coxeter's net of class (h, k) has 20 (h^2 + hk + k^2) triangles), cones360_not_GP (every build of 360 cones), pentaDie_T_impossible, pentaDie_not_cage."
-    - source: "#126 Proposition 10 (a), (c): the corner is the one-third homothety; 1/27 and 8/9 of the volume"
+    - source: "#126 Proposition 10 (a) and the one-tetrahedron part of (c): the corner is the one-third homothety; 1/27 and 8/9 of the volume"
       lean: "DictoHeptahedra.volume_cutTet"
       module: "Challenge"
       status: "proved"
@@ -619,7 +640,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Any real vector space, every d."
-    - source: "#126 Proposition 9: the simplex with each outer corner cut at 2/d is the first half"
+    - source: "#126 Proposition 9: the simplex with each outer corner cut off at the fraction 1 - 2/d of its edges (barycentric coordinate at most 2/d) is the first half"
       lean: "DictoHeptahedra.cutSimplex_eq_half1N"
       module: "Challenge"
       status: "proved"
@@ -698,7 +719,7 @@ alignment:
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the Palomar template. Mathematical
   credits as listed under sources: Goldberg (1977, 1978; 1937); Conway and
-  Torquato; Gabbrielli, Jiao and Torquato; Caspar and Klug; Coxeter; Dutour Sikiric and Deza.
+  Torquato; Gabbrielli, Jiao and Torquato; Caspar and Klug; Coxeter; Dutour Sikiric and Deza; Debrunner.
   Euler's formula for convex polyhedra: Michal Wallace (eulers-gem, the main
   proof, a port of L. C. Paulson's Isabelle proof in the Archive of Formal
   Proofs) and Kim Morrison (euler-polyhedron, the final layers), vendored with
