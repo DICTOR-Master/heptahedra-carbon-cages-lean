@@ -8,7 +8,8 @@ public import DictoHeptahedra.Fractal
 # The dimension of the dust (Proposition 5 of #126)
 
 The remainder `A = ⋂ n, fracR O X n` of the fractal dissection of a tetrahedron `O, X₀, X₁, X₂` has Hausdorff dimension 1
-(`fractal_dimH`). Mathlib has no theorem on self-similar sets, so both bounds are proved from the definition.
+(`fractal_dimH`) and lies in the face `X₀ X₁ X₂` (`dust_subset_face`; together `fractal_dust`). Mathlib has no theorem on
+self-similar sets, so both bounds are proved from the definition.
 
 * Upper bound (`dust_dimH_le`, any `O`, `X`): `A` lies in the `3ⁿ` copies `h_w(T)` of the words of length `n`, each of
   diameter at most `3⁻ⁿ diam T`; so the 1-dimensional Hausdorff measure of `A` is at most `diam T`, which is finite.
@@ -132,11 +133,11 @@ theorem dust_dimH_le (O : E) (X : Fin 3 → E) : dimH (⋂ n, fracR O X n) ≤ 1
     (by simpa using (hmeas.trans_lt hD.lt_top).ne)
   simpa using h
 
-/-- A linear form with the values `0, 1/2, 1` on the three edges from `O`. -/
-lemma exists_edge_form [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
-    ∃ φ : E →ₗ[ℝ] ℝ, ∀ i : Fin 3, φ (X i - O) = ((i : ℕ) : ℝ) / 2 := by
+/-- A linear form with given values on the three edges from `O`. -/
+lemma exists_edge_form [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O)
+    (g : Fin 3 → ℝ) : ∃ φ : E →ₗ[ℝ] ℝ, ∀ i : Fin 3, φ (X i - O) = g i := by
   let b := Module.Basis.span hind
-  obtain ⟨φ, hφ⟩ := LinearMap.exists_extend (b.constr ℝ fun i : Fin 3 => ((i : ℕ) : ℝ) / 2)
+  obtain ⟨φ, hφ⟩ := LinearMap.exists_extend (b.constr ℝ g)
   refine ⟨φ, fun i => ?_⟩
   have h1 : (b i : E) = X i - O := congrArg Subtype.val (Module.Basis.span_apply hind i)
   have h2 := congrArg (fun g => g (b i)) hφ
@@ -174,7 +175,7 @@ lemma fracR_form_onto (O : E) (X : Fin 3 → E) (φ : E →ₗ[ℝ] ℝ) (hφ : 
 least 1. -/
 theorem dust_dimH_ge [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
     1 ≤ dimH (⋂ n, fracR O X n) := by
-  obtain ⟨φ, hφ⟩ := exists_edge_form O X hind
+  obtain ⟨φ, hφ⟩ := exists_edge_form O X hind fun i => ((i : ℕ) : ℝ) / 2
   set φc : E →L[ℝ] ℝ := LinearMap.toContinuousLinearMap φ with hφc
   have honto : Set.Icc (φ O) (φ O + 1) ⊆ φc '' ⋂ n, fracR O X n := by
     intro c hc
@@ -202,5 +203,56 @@ Hausdorff dimension 1. -/
 theorem fractal_dimH [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
     dimH (⋂ n, fracR O X n) = 1 :=
   le_antisymm (dust_dimH_le O X) (dust_dimH_ge O X hind)
+
+/-- **Proposition 5, the dust lies in the far face.** Every point of the remainder of a non-flat tetrahedron is a point
+of the triangle `X₀ X₁ X₂`. -/
+theorem dust_subset_face [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E)
+    (hind : LinearIndependent ℝ fun i => X i - O) : (⋂ n, fracR O X n) ⊆
+      {x | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧ x = a • X 0 + b • X 1 + c • X 2} := by
+  obtain ⟨ψ, hψ⟩ := exists_edge_form O X hind fun _ => 1
+  have hco : ∀ a b c : ℝ, ψ (O + a • (X 0 - O) + b • (X 1 - O) + c • (X 2 - O) - O) = a + b + c := fun a b c => by
+    rw [show O + a • (X 0 - O) + b • (X 1 - O) + c • (X 2 - O) - O =
+      a • (X 0 - O) + b • (X 1 - O) + c • (X 2 - O) by abel]
+    simp only [map_add, map_smul, smul_eq_mul, hψ, mul_one]
+  have hlow : ∀ n : ℕ, ∀ x ∈ fracR O X n, 1 - (1 / 3 : ℝ) ^ n ≤ ψ (x - O) := by
+    intro n
+    induction n with
+    | zero =>
+      intro x hx
+      rw [fracR_zero] at hx
+      obtain ⟨a, b, c, ha, hb, hc, -, rfl⟩ := hx
+      rw [hco, pow_zero]; linarith
+    | succ n ih =>
+      intro x hx
+      rw [fracR_succ] at hx
+      obtain ⟨i, y, hy, rfl⟩ := Set.mem_iUnion.mp hx
+      have h1 := ih y hy
+      have h2 : ψ (third (X i) y - O) = 2 / 3 + ψ (y - O) / 3 := by
+        rw [show third (X i) y - O = (2 / 3 : ℝ) • (X i - O) + (1 / 3 : ℝ) • (y - O) by simp only [third]; module]
+        simp only [map_add, map_smul, smul_eq_mul, hψ]; ring
+      rw [h2, pow_succ]; linarith
+  intro x hx
+  have hx0 := Set.mem_iInter.mp hx 0
+  rw [fracR_zero] at hx0
+  obtain ⟨a, b, c, ha, hb, hc, hs, rfl⟩ := hx0
+  have hge : 1 ≤ a + b + c := by
+    have ht : Tendsto (fun n : ℕ => 1 - (1 / 3 : ℝ) ^ n) atTop (𝓝 (1 - 0)) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).const_sub 1
+    rw [sub_zero] at ht
+    refine le_of_tendsto' ht fun n => ?_
+    have h := hlow n _ (Set.mem_iInter.mp hx n)
+    rw [hco] at h; exact h
+  have h1 : 1 - a - b - c = 0 := by linarith
+  refine ⟨a, b, c, ha, hb, hc, by linarith, ?_⟩
+  calc O + a • (X 0 - O) + b • (X 1 - O) + c • (X 2 - O)
+      = a • X 0 + b • X 1 + c • X 2 + (1 - a - b - c) • O := by module
+    _ = a • X 0 + b • X 1 + c • X 2 := by rw [h1, zero_smul, add_zero]
+
+/-- **Proposition 5, the dust.** The remainder of the fractal dissection of a non-flat tetrahedron lies in the face
+`X₀ X₁ X₂` and has Hausdorff dimension 1. -/
+theorem fractal_dust [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
+    (⋂ n, fracR O X n) ⊆ {x | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧
+      x = a • X 0 + b • X 1 + c • X 2} ∧ dimH (⋂ n, fracR O X n) = 1 :=
+  ⟨dust_subset_face O X hind, fractal_dimH O X hind⟩
 
 end DictoHeptahedraProof
