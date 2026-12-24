@@ -80,7 +80,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     other pair), for any positive placement `λ` of the corners along their directions. `ico_surface`, `dod_surface` are
     finite coordinate checks: 12 (32) directions, 20 (60) different triangles whose corners are at the edge distance (for
     the dodecahedron build, a face-centre direction `c` and two vertices at the edge distance on the face of `c`, where
-    `c · v` is largest); so the triangles are the faces of the icosahedron and of the pentakis dodecahedron.
+    `c · v` is largest); for the icosahedron these are its faces; for the dodecahedron the check is of the cone triangulation (each face coned from its centre direction), and the name pentakis dodecahedron is combinatorial: the check verifies the edge and face-direction incidences, not strict support (at the listed coordinates two triangles of adjacent faces can share a supporting plane), and no facet claim is made for a radial realization.
   - `fan_disjoint`, `ico_fills`, `dod_fills`, `oct_fills`, `cub_fills`: **the builds fill space.** In any closed fan
     two different members of the build (pieces and window pieces of any skins) have disjoint interiors
     (`fan_disjoint`). For the icosahedron, dodecahedron, octahedron and cube builds, every point of `ℝ³` lies in a
@@ -140,20 +140,20 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   octahedron with vertices `±3 e_i` make exactly the truncated octahedron `|xᵢ| ≤ 2, |x₀| + |x₁| + |x₂| ≤ 3`, and two of
   them meet only on a coordinate plane (`octBody_disjoint`). `oct_closedFan`, `cub_closedFan`, `oct_surface`,
   `cub_surface`, `oct_network`, `cub_network`, `oct_bonds`, `cub_bonds`: the octahedron build (8 cones) and the cube build
-  (24 cones over the tetrakis hexahedron) are closed fans from exact coordinates, with the global network theorem,
+  (24 cones over the face-centre subdivision of the cube; tetrakis hexahedron as a combinatorial name only) are closed fans from exact coordinates, with the global network theorem,
   `8 (d + 1)²` and `24 (d + 1)²` members and three bonds each. `oct_skin0_Q3`, `cub_skin0_truncOct`: the octahedron build's
   body has the bond network of the cube, and the cube build's body that of the truncated octahedron (the permutohedron of
   order 4), both graphs from coordinates.
 
-* **Every class (h, k), M3 — the bodies compared as `class_bodies`, the rest in the library** (`Builds2.lean`, `GPNet.lean`, `ClassData.lean`, `ClassIsoData.lean`, `ClassBuilds.lean`). For
+* **Every class (h, k), M3 — `class_bodies` compared, the explicit solids in the library** (`Builds2.lean`, `GPNet.lean`, `ClassData.lean`, `ClassIsoData.lean`, `ClassBuilds.lean`). For
   the heptahedron sets of classes (1,1), (2,0), (2,1), (3,1), (3,2) (as in the paper's Figures 8, 9: the class-(h, k) lattice
   points on the icosahedron, projected to the sphere, cut from the centre over the faces of their convex hull):
   `c*_closedFan` (closed fans, by an exact convexity certificate, `closedFan_of_convex`), `c*_network`, `c*_bonds`, and
   `c*_body_GP`: the body's bond network is isomorphic to GP(h, k) = `gpNet h k`, the dual of the class-(h, k) geodesic
   triangulation computed from the triangular-lattice net on the icosahedron (Goldberg's and Coxeter's definition; no
   Goldberg–Coxeter operation cited). The chiral classes give C140, C260, C380. A graph isomorphism does not distinguish
-  GP(h, k) from its mirror GP(k, h). These theorems are proved and checked by Lean's kernel when the library builds, but
-  they are not in `Challenge.lean`: their certificates are too large for the comparator's independent kernels.
+  GP(h, k) from its mirror GP(k, h). These theorems are dependencies of `class_bodies` and are checked with it by all three
+  kernels; they are not separate comparator targets. `class_bodies` (compared): for each of the five classes there are cone steps forming a closed fan whose body (skin 0) bond graph is isomorphic to the finite graph `gpNet h k N`; the statement names no particular solid, has no convexity predicate and does not relate `gpNet` to `coxGraph`. The explicit solids behind it (the lattice points on the icosahedron cut over the faces of their convex hull, convex by `closedFan_of_convex`) are its proof, in the library.
 
 * **Convex solids cut either way: Theorems 7 and 8 as one statement** (`CutSolid`, `cut_solid`, `mix_cut`). Theorem 7 of
   the paper is one statement, for a convex solid cut from its centre into tetrahedra over triangles; a face that is not a
@@ -201,8 +201,8 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 
 * **Proposition 9, every dimension** (section EveryDim). With `d` edges in place of three: a parallelotope is the union of
   its halves `∑ sᵢ ≤ d/2` and `∑ sᵢ ≥ d/2` (`parN_eq_union`), the second the point reflection of the first
-  (`half2N_eq_reflN`); the first is the simplex with each outer corner cut off at the fraction `1 − 2/d` of its edges (barycentric
-  coordinate at most `2/d`; a third for `d = 3`), for `d ≥ 1` (`cutSimplex_eq_half1N`); the lattice
+  (`half2N_eq_reflN`); the first is the simplex with barycentric coordinates at most `2/d` (for every `d ≥ 1`; the cap is inactive for `d ≤ 2`, and for `d ≥ 3` it cuts each outer
+  corner off at the fraction `1 − 2/d` of its edges, a third for `d = 3`) (`cutSimplex_eq_half1N`); the lattice
   translates of the two halves cover space when the edges span it (`halvesN_cover`), and when the edges are
   independent their strict parts meet only when they are the same half of the same cell (`halvesN_tile`). The `2ᵈ` half cubes at the origin form `bccCell d = {|xᵢ| ≤ 1, ∑ |xᵢ| ≤ d/2}`
   (`crossBody`) and meet only on coordinate planes (`crossBody_disjoint`); this cell is the Voronoi cell of the
@@ -252,7 +252,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Theorem 8, proof: across a cone wall, whole pentagons for pieces, small triangles for window pieces, no contact of positive area between a piece and a window piece (they may share a segment) | `wall_piece_piece`, `wall_window_window`, `wall_piece_window` |
 | Theorem 8: the pentagon-contact network of skin `d` has the graph of the dual of `Δ_{d+1}` (whole build, any closed fan; the two builds) | `global_network`, `ico_network`, `dod_network` |
 | Theorem 8, hypothesis, wall adjacency and separation: independent steps, across each wall a partner cone with its third step strictly on the other side, a separating plane for every other pair (from exact coordinates) | `ico_closedFan`, `dod_closedFan`, `oct_closedFan`, `cub_closedFan` |
-| Theorem 8, the surfaces: finite coordinate checks that the triangles are the faces of the icosahedron, pentakis dodecahedron, octahedron and tetrakis hexahedron | `ico_surface`, `dod_surface`, `oct_surface`, `cub_surface` |
+| Theorem 8, the surfaces: finite coordinate checks of the triangle tables: the faces of the icosahedron and octahedron, and the cone triangulations (face-centre subdivisions) of the dodecahedron and cube, pentakis and tetrakis as combinatorial names | `ico_surface`, `dod_surface`, `oct_surface`, `cub_surface` |
 | Theorems 7 and 8, hypothesis: the pieces and window pieces of all skins fill space without overlap, so the cones over the triangles cover space (the four builds) | `ico_fills`, `dod_fills`, `oct_fills`, `cub_fills`, `fan_disjoint` |
 | Theorem 8 (a): one heptahedron per atom, 3 bonds per piece | `ico_pieces`, `dod_pieces`, `ico_bonds`, `dod_bonds` |
 | Theorem 8 (a): C20, C80, C180, C320 (icosahedron), C60, C240, C540, C960 (dodecahedron) | `ico_skin0_C20` … `ico_skin3_C320`, `dod_skin0_C60` … `dod_skin3_C960` |
@@ -263,7 +263,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Theorem 8 (a): the octahedron body is the truncated octahedron; the cube and octahedron networks (Figure 10) | `octBody`, `octBody_disjoint`, `oct_skin0_Q3`, `cub_skin0_truncOct`, `oct_bonds`, `cub_bonds` |
 | Corollary 2, congruence clause: the point reflection of the piece is directly congruent to the piece exactly when the piece has a mirror plane | `corollary2_congruent` |
 | Theorems 7 and 8 for every convex solid cut the paper's way (triangular faces whole, every other face cut from a point of the face): its build is a closed fan, fills space without overlap, and skin `d` has the dual graph of the subdivided surface; the tetrahedron as an instance | `convex_closedFan`, `convex_fills`, `convex_skin_GC`, `tet_convex` |
-| Theorem 7, counts: `(d + 1)(d + 2)/2` pieces and `d(d + 1)/2` window pieces of depth `d` in a cone, `(d + 1)(d + 2)(2d + 3)/6` pieces to depth `d` | `skin_counts` |
+| Theorem 7, counts: `(d + 1)(d + 2)/2` pieces and `d(d + 1)/2` window pieces of depth `d` in a cone, `(d + 1)(d + 2)(2d + 3)/6` members to depth `d`, including window pieces | `skin_counts` |
 | Theorems 7 and 8, one statement: a convex solid cut from its centre, each face cut by diagonals or from a point inside it; closed fan, fills space, skin `d` the dual graph of the subdivided surface; the cube cut both ways as an instance | `cut_solid` (hypothesis `CutSolid`), `mix_cut` |
 | Theorem 8 for every class: the `(d + 1)`-fold subdivision of the class-`(h, k)` net is GP((d + 1) h, (d + 1) k); the net exists for every class | `gc_GP_class`, `class_net_exists` |
 | Proposition 4: the Dehn invariant of the piece cut at `c₁, c₂, c₃` is `(1 − c₁ − c₂ − c₃) D(T)`; zero exactly when the cuts sum to one (`D(T) ≠ 0`; the regular tetrahedron) | `dehn_cut`, `regular_cut` |
@@ -272,7 +272,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Proposition 9, the body: the half cubes at the origin form the Voronoi cell of the body-centred cubic lattice, which tiles; the truncated octahedron (`d = 3`) and the 24-cell (`d = 4`) by their corners | `crossBody`, `crossBody_disjoint`, `bccCell_voronoi`, `bccCell_cover`, `bccCell_disjoint`, `truncOct_eq_bccCell`, `truncOct_hull`, `bccCell_four` |
 | Proposition 6: the pit at each outer corner is covered by the pieces moved one step | `pit_covered` |
 | Theorem 8 (a): the cage graphs C20 to C320 and C60 to C960 are GP(m, 0) and GP(m, m) of Coxeter's net, `m = 1, …, 4` (no citation needed) | `cages_GP` |
-| Theorem 8 (b), classes (1,1), (2,0), (2,1), (3,1), (3,2): an explicit solid whose build is a closed fan and whose body has the network of GP(h, k) | `class_bodies` |
+| Theorem 8 (b), classes (1,1), (2,0), (2,1), (3,1), (3,2): cone steps forming a closed fan whose body bond graph is isomorphic to `gpNet h k N` (the explicit solids are in the proof) | `class_bodies` |
 | Proposition 10 (a) and the one-tetrahedron part of (c): the cut corner is the one-third homothety; 1/27 and 8/9 of the volume | `cornerAt_eq_third`, `tetra_eq_cut_union`, `volume_cornerAt`, `volume_cutTet` |
 | Proposition 10 (b), the close-packed vertex star: one solid star of 48 corners | `fcc_star_cover`, `fcc_star_disjoint`, `fcc_star_walls`, `fcc_star_card` |
 | A convex polyhedron with a edges per face and b per vertex has the counts of one of the five Platonic solids D, I, C, T, O of #126 (classical; not a theorem of #126) | `platonic_types_of_polytope`, `platonic_types`; controls `no_four_four_polytope`, `affDim_needed` |
@@ -282,10 +282,10 @@ Not formalised, with the obstacle for each.
 
 * **Theorem 8 (b), a convex solid in every class.** `cut_solid` gives skin `d` of every convex solid cut from its centre as
   `gcGraph L (d + 1)`, `gc_GP_class` identifies it with GP((d + 1) h, (d + 1) k) whenever the triangles are the
-  class-`(h, k)` net, and `class_bodies` gives explicit solids for five classes. That a convex solid with this net exists in
+  class-`(h, k)` net, and `class_bodies` gives, for five classes, a closed fan whose body graph is isomorphic to `gpNet h k N`. That a convex solid with this net exists in
   every class is Steinitz's theorem, which the paper cites; Mathlib does not have it.
-* **Proposition 4, "can fill space only if".** `dehn_cut` proves the formula and that the invariant is zero exactly when
-  the cuts sum to one. That a polyhedron that tiles space has Dehn invariant zero is Debrunner's theorem (Arch. Math. 35,
+* **Proposition 4, "can fill space only if".** `dehn_cut` proves the formula and, when `D(T) ≠ 0`, that the invariant is zero exactly when
+  the cuts sum to one (if `D(T) = 0` it is zero for every admissible cut); `regular_cut` is the regular tetrahedron case. That a polyhedron that tiles space has Dehn invariant zero is Debrunner's theorem (Arch. Math. 35,
   1980), cited by the paper and not proved here. `D(T) ≠ 0` is proved for the regular tetrahedron (`regular_cut`) and,
   in the library, for the centre tetrahedra of the tetrahedron, the octahedron, the icosahedron and the dodecahedron
   (`dehn_centreT_ne_zero`, `dehn_centreO_ne_zero`, `dehn_centreI_ne_zero`, `dehn_centreD_ne_zero`, each with its
@@ -337,16 +337,16 @@ surface; the longer notes on its sections, definitions and statements are here, 
 - `wall_window_window`: **Wall, window pieces.** A window piece of one cone and one of the neighbouring cone meet in positive area exactly when both sit on the wall in the same wall cell; they meet in a triangle face (on the wall), and no pentagon face of either takes part in any contact of positive area across the wall.
 - `stepsOf`: The steps of the build with directions `dirs` and triangles `tri` (`N` cones from the centre `0`), corner `v` placed at `λ_v` times its direction: two thirds of the edges.
 - `icoSurfOk`: The icosahedron surface: 12 directions, the vertices `(0, ±1, ±φ)` (cyclic); 20 different triangles, each of three vertices at mutual distance 2 (an edge of the icosahedron), so they are its 20 faces.
-- `dodSurfOk`: The pentakis dodecahedron surface: labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60 different triangles `(c, a, b)` with `a, b` vertices at the edge distance `2/φ` lying on the face of `c` (largest value of `c · v` over all vertices `v`).
+- `dodSurfOk`: The cone triangulation of the dodecahedron (pentakis dodecahedron as a combinatorial name): labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60 different triangles `(c, a, b)` with `a, b` vertices at the edge distance `2/φ` lying on the face of `c` (largest value of `c · v` over all vertices `v`).
 - `tiPoly`: The truncated icosahedron: vertices `(0, ±1, ±3φ)`, `(±1, ±(2+φ), ±2φ)`, `(±φ, ±2, ±(2φ+1))` and cyclic; pentagon normals `(0, ±1, ±φ)`, hexagon normals `(±1, ±1, ±1)` and `(0, ±φ, ±1/φ)`, cyclic.
-- `cubSurfOk`: The tetrakis hexahedron surface: labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 different triangles `(c, a, b)` with `a, b` adjacent cube vertices on the face of `c`.
+- `cubSurfOk`: The face-centre subdivision of the cube (tetrakis hexahedron as a combinatorial name): labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 different triangles `(c, a, b)` with `a, b` adjacent cube vertices on the face of `c`.
 - `global_network`: **Theorem 8, the whole build.** For a closed fan (the cone-adjacency hypothesis), two different members of skin `d` have a bond exactly when their small triangles share a side: the bond network is the dual graph of the surface cut into `(d + 1)²` small triangles per face.
 - `coxPt`: Lattice point `a + b τ` of a face with corners `A`, scaled by `T = h² + hk + k²`, unfolded across one edge if needed (`netPt` with labels: `U A + S B + R C` is the function `A ↦ U, B ↦ S, C ↦ R`).
 - `cages_GP`: **The eight cages built by chamfer and leapfrog are the Goldberg polyhedra of Coxeter's net**, `GP(m, 0)` and `GP(m, m)` for `m = 1, 2, 3, 4`: no theorem about chamfer or leapfrog is taken from the literature.
-- `class_bodies`: **Theorem 8 (b), five classes**: sets of heptahedra whose bodies have the networks of GP(1,1), GP(2,0), GP(2,1), GP(3,1) and GP(3,2) (C60, C80 and the chiral C140, C260, C380), from explicit convex solids; Steinitz's theorem is not used.
+- `class_bodies`: **Theorem 8 (b), five classes**: sets of heptahedra whose bodies have the networks of GP(1,1), GP(2,0), GP(2,1), GP(3,1) and GP(3,2) (C60, C80 and the chiral C140, C260, C380): for each, cone steps forming a closed fan whose body bond graph is isomorphic to `gpNet h k N`; the explicit convex solids are in the proof, not the statement; Steinitz's theorem is not used.
 - `ConvexSolid`: **A convex solid cut from its centre `0`** (Theorems 7 and 8, the general case): corners `c` (the corners of the solid, and a face centre, marked by `ctr`, for each face cut from one); triangles `L`, three different corners each, no two with the same corners. Every triangle lies in the plane `f = 1` of its face, every other corner on the side of the centre (`f < 1`) or on the same face (`f = 1`); `h` is `0` on the solid's corners of the triangle, `-1` on its face centre, negative on the other corners of the face (`h = 0` for a face left whole). Every side (opposite corner `k`) lies on another triangle without corner `k`.
 - `convex_skin_GC`: **Theorem 8 for every convex solid cut from its centre**: the bond network of skin `d` is the dual graph of its surface cut into `(d + 1)²` small triangles per triangle.
-- `skin_counts`: **The counts of Theorem 7**, in one cone: shell `d` has `(d + 1)(d + 2)/2` pieces, `d (d + 1)/2` window pieces come in with it, and the filled build of depth `d` has `(d + 1)(d + 2)(2d + 3)/6` members (1, 5, 14, 30, 55, …).
+- `skin_counts`: **The counts of Theorem 7**, in one cone: shell `d` has `(d + 1)(d + 2)/2` pieces, `d (d + 1)/2` window pieces come in with it, and the filled build of depth `d` has `(d + 1)(d + 2)(2d + 3)/6` members, including window pieces (1, 5, 14, 30, 55, …).
 - `pentaDie_T_impossible`: **The arithmetic behind `pd_not_GP`**: `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n` (the skin-`n` network of the Penta-die build has `360 (n + 1) ^ 2` members, Coxeter's net of class `(h, k)` has `20 (h ^ 2 + h k + k ^ 2)` triangles).
 - `pentaSurfOk`: **A convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent**, as finite checks: 110 different corners; 72 faces of five different corners; every face in a plane with the centre and every other corner strictly on one side; every side of a face on exactly one other face; faces 0 to 11 with five equal sides and five equal diagonals; faces 12 to 71 with the ten corner distances of face 12, in order; face 12 with two unequal sides.
 - `pd_faces`: **Penta-die build, every skin `d`: 30 octagons, 72 pentagons, hexagons elsewhere.** Exactly 30 points of the subdivision lie in eight small triangles, exactly 72 in five, every other one in six (a function that is no point of it: in none).

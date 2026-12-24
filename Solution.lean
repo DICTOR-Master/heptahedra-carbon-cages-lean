@@ -469,7 +469,7 @@ def icoSurfOk : Bool :=
   (List.range 20).all (fun t => (List.range 20).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt icoTri t i = triAt icoTri t' j)))
 
-/-- The pentakis dodecahedron surface: labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60
+/-- The cone triangulation of the dodecahedron (pentakis dodecahedron as a combinatorial name): labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60
 different triangles `(c, a, b)` with `a, b` vertices at the edge distance `2/φ` lying on the face of `c` (largest value of
 `c · v` over all vertices `v`). -/
 def dodSurfOk : Bool :=
@@ -788,7 +788,7 @@ def octSurfOk : Bool :=
   (List.range 8).all (fun t => (List.range 8).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt octTri t i = triAt octTri t' j)))
 
-/-- The tetrakis hexahedron surface: labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 different
+/-- The face-centre subdivision of the cube (tetrakis hexahedron as a combinatorial name): labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 different
 triangles `(c, a, b)` with `a, b` adjacent cube vertices on the face of `c`. -/
 def cubSurfOk : Bool :=
   decide (cubDirs.length = 14) && decide (cubTri.length = 24) &&
@@ -930,7 +930,7 @@ theorem dod_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
   have h := DictoHeptahedraProof.dod_closedFan lam hlam
   exact ⟨h.ind, h.opp, h.ne, h.inj, h.wall, h.sep⟩
 
-/-- The triangles of the dodecahedron build are the faces of the pentakis dodecahedron (see the definition). -/
+/-- The triangle table of the dodecahedron build: its cone triangulation (see the definition). -/
 theorem dod_surface : dodSurfOk = true := by
   exact DictoHeptahedraProof.dod_surface
 
@@ -989,7 +989,7 @@ theorem cub_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
   have h := DictoHeptahedraProof.cub_closedFan lam hlam
   exact ⟨h.ind, h.opp, h.ne, h.inj, h.wall, h.sep⟩
 
-/-- The triangles of the cube build are the faces of the tetrakis hexahedron. -/
+/-- The triangle table of the cube build: the face-centre subdivision of the cube. -/
 theorem cub_surface : cubSurfOk = true := by
   exact DictoHeptahedraProof.cub_surface
 

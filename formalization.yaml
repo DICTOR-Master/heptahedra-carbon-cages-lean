@@ -72,12 +72,17 @@ project:
     cut from its centre, each face cut by diagonals or from a point inside it,
     and the counts of Theorem 7; the eight cage graphs as GP(m, 0) and
     GP(m, m) of Coxeter's net; Theorem 8 for the subdivided net of every
-    class (h, k), and part (b) for five classes by explicit solids; the
+    class (h, k), and part (b) for five classes (closed fans whose body graphs
+    are isomorphic to the finite graphs gpNet h k); the
     congruence clause of Corollary 2; Proposition 4 (the Dehn invariant of
     the piece cut at fractions c1, c2, c3); Proposition 5 (the fractal
     dissection over all words, its remainder of volume zero in a face,
     totally disconnected and of Hausdorff dimension 1); Proposition 6 (the
-    pits are covered); Proposition 9 in every dimension.
+    pits are covered); and, in every dimension d, the dissection of a
+    parallelotope into two halves related by point reflection, whose lattice
+    translates tile space, and the Voronoi cell {|x_i| <= 1, sum |x_i| <= d/2}
+    of the generalized body-centred cubic lattice and its tiling (the
+    truncated octahedron for d = 3, the 24-cell for d = 4).
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -204,6 +209,14 @@ sources:
     location: "Archiv der Mathematik 35 (1980) 583-587"
     relationship: "background"
     note: "A polyhedron that tiles space has Dehn invariant zero. Cited by the paper for Proposition 4 (can fill space only if the cuts sum to one); cited here too, not proved: dehn_cut proves the Dehn invariant of the cut piece and when it is zero."
+  - title: "Vajrayana (paper #35, Version 5, 20 December 2026)"
+    authors:
+      - "DICTO"
+    id: "doi:10.5281/zenodo.25443458"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25443458"
+    relationship: "background"
+    note: "Names DICTO's Penta-die: a fair die with 72 pentagon faces (12 regular, 60 congruent) and 110 corners that closes the loose step O in rTI; it is fixed by solid-angle equations and has no closed form. The Penta-die build here uses the member of the same face family with exact coordinates (mu = 7 sqrt 5 / 12, rho = 23/16 + 29 sqrt 5 / 48), which has the Penta-die's faces and corners and is not claimed fair."
   - title: "Euler's Polyhedron Formula"
     authors:
       - "L. C. Paulson"
@@ -315,7 +328,9 @@ status:
     and is not claimed fair.
     cages_GP (the eight cage graphs are GP(m, 0) and GP(m, m), m = 1 to 4, so
     no cited fact about chamfer and leapfrog is used) and class_bodies (part
-    (b) for the classes (1,1), (2,0), (2,1), (3,1), (3,2), explicit solids).
+    (b) for the classes (1,1), (2,0), (2,1), (3,1), (3,2): cone steps forming
+    a closed fan whose body bond graph is isomorphic to gpNet h k N; the
+    explicit solids are in the proof).
     Theorem 8 for every class: gc_GP_class (the (d + 1)-fold subdivision of
     the class-(h, k) net is GP((d + 1) h, (d + 1) k), all integers (h, k)
     other than (0, 0)), class_net_exists (the net exists for every class).
@@ -496,7 +511,7 @@ alignment:
       lean: "DictoHeptahedra.skin_counts"
       module: "Challenge"
       status: "proved"
-      note: "Pieces and window pieces of depth d; pieces to depth d."
+      note: "Pieces and window pieces of depth d; members to depth d, including window pieces."
     - source: "#126 Proposition 6"
       lean: "DictoHeptahedra.pit_covered"
       module: "Challenge"
@@ -517,7 +532,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "C20 to C320 and C60 to C960 are GP(m, 0) and GP(m, m), m = 1 to 4."
-    - source: "#126 Theorem 8 (b), five classes"
+    - source: "#126 Theorem 8 (b), five classes: cone steps forming a closed fan whose body bond graph is isomorphic to gpNet h k N"
       lean: "DictoHeptahedra.class_bodies"
       module: "Challenge"
       status: "proved"
@@ -617,7 +632,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "The hypotheses of gc_GP_class are satisfiable for every class."
-    - source: "#126 Proposition 4: the Dehn invariant of the cut piece is (1 - c1 - c2 - c3) D(T), zero exactly when the cuts sum to one"
+    - source: "#126 Proposition 4: the Dehn invariant of the cut piece is (1 - c1 - c2 - c3) D(T); when D(T) is not zero, it is zero exactly when the cuts sum to one (regular_cut: the regular tetrahedron)"
       lean: "DictoHeptahedra.dehn_cut"
       module: "Challenge"
       status: "proved"
@@ -642,7 +657,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Any real vector space, every d."
-    - source: "#126 Proposition 9: the simplex with each outer corner cut off at the fraction 1 - 2/d of its edges (barycentric coordinate at most 2/d) is the first half"
+    - source: "#126 Proposition 9: the simplex with barycentric coordinates at most 2/d is the first half (every d >= 1; for d >= 3 each outer corner is cut off at the fraction 1 - 2/d)"
       lean: "DictoHeptahedra.cutSimplex_eq_half1N"
       module: "Challenge"
       status: "proved"
@@ -702,7 +717,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Each type occurs; the same definitions as platonic_types_of_polytope; kernel-checked certificates of the five face lattices."
-    - source: "#126 Theorem 8, the surfaces: the triangles of the icosahedron and dodecahedron builds are the faces of the icosahedron and of the pentakis dodecahedron"
+    - source: "#126 Theorem 8, the surfaces: the triangles of the icosahedron build are the faces of the icosahedron; those of the dodecahedron build are its cone triangulation (pentakis dodecahedron as a combinatorial name)"
       lean: "DictoHeptahedra.ico_surface"
       module: "Challenge"
       status: "proved"
@@ -711,7 +726,7 @@ alignment:
       lean: "DictoHeptahedra.oct_closedFan"
       module: "Challenge"
       status: "proved"
-      note: "With cub_closedFan, oct_surface, cub_surface, oct_network, cub_network, oct_bonds, cub_bonds."
+      note: "With cub_closedFan, oct_surface, cub_surface (the face-centre subdivision of the cube; tetrakis hexahedron as a combinatorial name), oct_network, cub_network, oct_bonds, cub_bonds."
     - source: "#126 Theorem 8 (a): the bodies of the octahedron and cube builds have the graphs of the cube and of the truncated octahedron"
       lean: "DictoHeptahedra.oct_skin0_Q3"
       module: "Challenge"

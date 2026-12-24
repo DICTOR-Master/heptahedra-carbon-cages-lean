@@ -254,7 +254,7 @@ def sgOf (sg : List (ℕ × ℕ × ℕ)) (N : ℕ) (t : Fin N) (k : Fin 3) : Equ
       (dirAt icoDirs (triAt icoTri t j)) = (4, 0)))) &&
   (List.range 20).all (fun t => (List.range 20).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt icoTri t i = triAt icoTri t' j)))
-/-- The pentakis dodecahedron surface: labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60 … -/ def dodSurfOk : Bool :=
+/-- The cone triangulation of the dodecahedron (pentakis dodecahedron as a combinatorial name): labels 0 to 19 the dodecahedron's vertices, 20 to 31 its face-centre directions; 60 … -/ def dodSurfOk : Bool :=
   decide (dodDirs.length = 32) && decide (dodTri.length = 60) &&
   (List.range 60).all (fun t =>
     decide (20 ≤ triAt dodTri t 0) && decide (triAt dodTri t 0 < 32) && decide (triAt dodTri t 1 < 20) &&
@@ -430,7 +430,7 @@ noncomputable def octStep (ε : Fin 3 → Bool) (i : Fin 3) : Fin 3 → ℝ := P
       (dirAt octDirs (triAt octTri t j)) = (2, 0)))) &&
   (List.range 8).all (fun t => (List.range 8).all fun t' => decide (t = t') ||
     !((List.range 3).all fun i => (List.range 3).any fun j => decide (triAt octTri t i = triAt octTri t' j)))
-/-- The tetrakis hexahedron surface: labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 … -/ def cubSurfOk : Bool :=
+/-- The face-centre subdivision of the cube (tetrakis hexahedron as a combinatorial name): labels 0 to 7 the cube's vertices `(±1, ±1, ±1)`, 8 to 13 its face centres; 24 … -/ def cubSurfOk : Bool :=
   decide (cubDirs.length = 14) && decide (cubTri.length = 24) &&
   (List.range 24).all (fun t =>
     decide (8 ≤ triAt cubTri t 0) && decide (triAt cubTri t 0 < 14) && decide (triAt cubTri t 1 < 8) &&
@@ -522,7 +522,7 @@ open Classical in
 along their directions. -/
 theorem dod_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     ClosedFan (stepsOf dodDirs dodTri 60 lam) (partOf dodPart 60) (sgOf dodSg 60) (sgOf dodSg' 60) := by sorry
-/-- The triangles of the dodecahedron build are the faces of the pentakis dodecahedron (see the definition). -/
+/-- The triangle table of the dodecahedron build: its cone triangulation (see the definition). -/
 theorem dod_surface : dodSurfOk = true := by sorry
 /-- **Dodecahedron build, skin `d`: the bond network is the dual graph of the `(d + 1)²` subdivision.** -/
 theorem dod_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q : Fin 60 × Tile} (hP : inSkin d P.2)
@@ -551,7 +551,7 @@ open Classical in
       (bondGraph (stepsOf octDirs octTri 8 lam) d).edgeFinset.card = 12 * (d + 1) ^ 2 := by sorry
 /-- **The cube build is a closed fan**, from exact coordinates. -/ theorem cub_closedFan (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     ClosedFan (stepsOf cubDirs cubTri 24 lam) (partOf cubPart 24) (sgOf cubSg 24) (sgOf cubSg' 24) := by sorry
-/-- The triangles of the cube build are the faces of the tetrakis hexahedron. -/ theorem cub_surface : cubSurfOk = true := by sorry
+/-- The triangle table of the cube build: the face-centre subdivision of the cube. -/ theorem cub_surface : cubSurfOk = true := by sorry
 /-- Cube build, skin `d`: the bond network is the dual graph of the `(d + 1)²` subdivision. -/
 theorem cub_network (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) {P Q : Fin 24 × Tile} (hP : inSkin d P.2)
     (hQ : inSkin d Q.2) (hPQ : P ≠ Q) :
