@@ -118,6 +118,18 @@ Cone coordinates: `coordMap o a b c x = o + x₀ a + x₁ b + x₂ c` with the s
 `coordMap_window`: the translates of `half1`, `half2`). A contact of positive area is three points not on a line in the
 intersection (`areaContact`); for these convex pieces and faces this is overlap in positive area. -/
 
+/-- Directly congruent: a rotation (linear isometry of determinant `1`) and a translation carry `A` onto `B`. -/
+def DirectlyCongruent (A B : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
+  ∃ (g : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3)) (v : EuclideanSpace ℝ (Fin 3)),
+    LinearMap.det (g.toLinearEquiv : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) = 1 ∧ (fun x => g x + v) '' A = B
+/-- A mirror plane (through `p`, normal `n`): the reflection in it carries `A` onto itself. -/
+def HasMirror (A : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
+  ∃ p n : EuclideanSpace ℝ (Fin 3), n ≠ 0 ∧ (fun x => x - (2 * inner ℝ (x - p) n / inner ℝ n n) • n) '' A = A
+/-- **Corollary 2, the congruence clause.** The point reflection of the piece is directly congruent to the piece exactly when the piece has a mirror plane. -/
+theorem corollary2_congruent (O X₁ X₂ X₃ : EuclideanSpace ℝ (Fin 3))
+    (hind : ∀ l₁ l₂ l₃ : ℝ, l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O) = 0 → l₁ = 0 ∧ l₂ = 0 ∧ l₃ = 0) :
+    DirectlyCongruent (cutTet O X₁ X₂ X₃) (refl O (stp O X₁) (stp O X₂) (stp O X₃) '' cutTet O X₁ X₂ X₃) ↔ HasMirror (cutTet O X₁ X₂ X₃) := by
+  exact DictoHeptahedraProof.corollary2_congruent O X₁ X₂ X₃ hind
 /-- A set has positive area (in the sense used here) when it contains three points not on a line. -/
 def areaSet (S : Set V) : Prop :=
   ∃ p ∈ S, ∃ q ∈ S, ∃ r ∈ S, LinearIndependent ℝ ![q - p, r - p]
@@ -1186,6 +1198,103 @@ theorem dod_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g coxGraph ((d : ℤ) + 1) ((d : ℤ) + 1)) := by
   exact DictoHeptahedraProof.dod_skin_GP lam hlam d
 
+/-- **The eight cages built by chamfer and leapfrog are the Goldberg polyhedra of Coxeter's net**, `GP(m, 0)` and `GP(m, m)`
+for `m = 1, 2, 3, 4`: no theorem about chamfer or leapfrog is taken from the literature. -/
+theorem cages_GP : Nonempty (gpC20 ≃g coxGraph 1 0) ∧ Nonempty (gpC80 ≃g coxGraph 2 0) ∧ Nonempty (gpC180 ≃g coxGraph 3 0) ∧
+    Nonempty (gpC320 ≃g coxGraph 4 0) ∧ Nonempty (gpC60 ≃g coxGraph 1 1) ∧ Nonempty (gpC240 ≃g coxGraph 2 2) ∧
+    Nonempty (gpC540 ≃g coxGraph 3 3) ∧ Nonempty (gpC960 ≃g coxGraph 4 4) := by
+  exact DictoHeptahedraProof.cages_GP
+
+/-- There is a closed fan of `N` cones in `ℝ³` whose body (skin 0) has the bond network of GP(h, k). -/
+def HasBodyGP (h k : ℤ) (N : ℕ) : Prop :=
+  ∃ s : Fin N → Fin 3 → Pt3, (∃ partner σ σ', ClosedFan s partner σ σ') ∧ Nonempty (bondGraph s 0 ≃g gpNet h k N)
+
+/-- **Theorem 8 (b), five classes**: sets of heptahedra whose bodies have the networks of GP(1,1), GP(2,0), GP(2,1), GP(3,1)
+and GP(3,2) (C60, C80 and the chiral C140, C260, C380), from explicit convex solids; Steinitz's theorem is not used. -/
+theorem class_bodies : HasBodyGP 1 1 60 ∧ HasBodyGP 2 0 80 ∧ HasBodyGP 2 1 140 ∧ HasBodyGP 3 1 260 ∧ HasBodyGP 3 2 380 := by
+  have e : ∀ (h k : ℤ) (n : ℕ), DictoHeptahedra.gpNet h k n = DictoHeptahedraProof.gpNet h k n := by
+    intro h k n
+    have e1 : ∀ a b c A B C, DictoHeptahedra.lin3 a b c A B C = DictoHeptahedraProof.lin3 a b c A B C :=
+      fun _ _ _ _ _ _ => rfl
+    have e2 : ∀ a c b, DictoHeptahedra.icoOther a c b = DictoHeptahedraProof.icoOther a c b := fun _ _ _ => rfl
+    have e3 : ∀ f, DictoHeptahedra.icoFace f = DictoHeptahedraProof.icoFace f := fun _ => rfl
+    have e4 : ∀ h k x y, DictoHeptahedra.inFace3 h k x y = DictoHeptahedraProof.inFace3 h k x y := fun _ _ _ _ => rfl
+    have e5 : ∀ h k, DictoHeptahedra.netRange h k = DictoHeptahedraProof.netRange h k := fun _ _ => rfl
+    have e6 : ∀ x y, DictoHeptahedra.sameTri x y = DictoHeptahedraProof.sameTri x y := fun _ _ => rfl
+    have e7 : ∀ L, DictoHeptahedra.nbrsOf L = DictoHeptahedraProof.nbrsOf L := fun _ => rfl
+    have e8 : ∀ M nb, DictoHeptahedra.listGraph M nb = DictoHeptahedraProof.listGraph M nb := fun _ _ => rfl
+    have e9 : ∀ (h k : ℤ) (F : _) (a b : ℤ), DictoHeptahedra.netPt h k F a b = DictoHeptahedraProof.netPt h k F a b := by
+      intro h k F a b
+      unfold DictoHeptahedra.netPt DictoHeptahedraProof.netPt
+      simp only [e1, e2]
+    have e10 : ∀ (h k : ℤ) (f : ℕ), DictoHeptahedra.faceTris h k f = DictoHeptahedraProof.faceTris h k f := by
+      intro h k f
+      unfold DictoHeptahedra.faceTris DictoHeptahedraProof.faceTris
+      simp only [e3, e4, e5, e9]
+    have e11 : ∀ (h k : ℤ), DictoHeptahedra.netTris h k = DictoHeptahedraProof.netTris h k := by
+      intro h k
+      unfold DictoHeptahedra.netTris DictoHeptahedraProof.netTris
+      simp only [fun x => funext (e6 x), fun h k => funext (e10 h k)]
+    unfold DictoHeptahedra.gpNet DictoHeptahedraProof.gpNet
+    simp only [e7, e8, e11]
+  have key : ∀ (h k : ℤ) (n : ℕ), DictoHeptahedraProof.HasBodyGP h k n → HasBodyGP h k n := by
+    rintro h k n ⟨s, ⟨p, a, b, hF⟩, g⟩
+    exact ⟨s, ⟨p, a, b, ⟨hF.ind, hF.opp, hF.ne, hF.inj, hF.wall, hF.sep⟩⟩, by rw [e]; exact g⟩
+  obtain ⟨h1, h2, h3, h4, h5⟩ := DictoHeptahedraProof.class_bodies
+  exact ⟨key _ _ _ h1, key _ _ _ h2, key _ _ _ h3, key _ _ _ h4, key _ _ _ h5⟩
+
+/-- **A convex solid cut from its centre `0`** (Theorems 7 and 8, the general case): corners `c` (the corners of the solid, and
+a face centre, marked by `ctr`, for each face cut from one); triangles `L`, three different corners each, no two with the same
+corners. Every triangle lies in the plane `f = 1` of its face, every other corner on the side of the centre (`f < 1`) or on the
+same face (`f = 1`); `h` is `0` on the solid's corners of the triangle, `-1` on its face centre, negative on the other corners of
+the face (`h = 0` for a face left whole). Every side (opposite corner `k`) lies on another triangle without corner `k`. -/
+structure ConvexSolid {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) (ctr : Fin nV → Bool) : Prop where
+  inj : ∀ t, Function.Injective (L t)
+  ne : ∀ t t', (∀ i, ∃ j, L t' j = L t i) → t = t'
+  sup : ∀ t, ∃ f h : Pt3 →ₗ[ℝ] ℝ, (∀ i, f (c (L t i)) = 1 ∧ h (c (L t i)) = if ctr (L t i) then -1 else 0) ∧
+    ∀ v, (∀ i, L t i ≠ v) → f (c v) < 1 ∨ (f (c v) = 1 ∧ h (c v) < 0 ∧ ctr v = false)
+  adj : ∀ t (k : Fin 3), ∃ t', (∀ i, i ≠ k → ∃ j, L t' j = L t i) ∧ ∀ j, L t' j ≠ L t k
+
+/-- The steps of the build of a solid: corner `v` placed at `r v` times `c v`. -/
+def solidSteps {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) (r : Fin nV → ℝ) (t : Fin N) (i : Fin 3) : Pt3 :=
+  r (L t i) • c (L t i)
+
+/-- **Every convex solid cut from its centre is a closed fan**, for every positive placement of its corners along their rays. -/
+theorem convex_closedFan {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
+    (hS : ConvexSolid c L ctr) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) : ∃ partner σ σ', ClosedFan (solidSteps c L r) partner σ σ' := by
+  obtain ⟨p, σ, σ', h⟩ := DictoHeptahedraProof.ConvexSolid.closedFan ⟨hS.inj, hS.ne, hS.sup, hS.adj⟩ r hr
+  exact ⟨p, σ, σ', ⟨h.ind, h.opp, h.ne, h.inj, h.wall, h.sep⟩⟩
+
+/-- **Theorem 7 for every convex solid cut from its centre: its build fills space** without overlap. -/
+theorem convex_fills {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
+    (hS : ConvexSolid c L ctr) (hN : 0 < N) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) : FillsSpace (solidSteps c L r) := by
+  exact DictoHeptahedraProof.ConvexSolid.fills ⟨hS.inj, hS.ne, hS.sup, hS.adj⟩ hN r hr
+
+/-- **Theorem 8 for every convex solid cut from its centre**: the bond network of skin `d` is the dual graph of its surface
+cut into `(d + 1)²` small triangles per triangle. -/
+theorem convex_skin_GC {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
+    (hS : ConvexSolid c L ctr) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) (d : ℕ) :
+    Nonempty (bondGraph (solidSteps c L r) d ≃g gcGraph L (d + 1)) := by
+  exact DictoHeptahedraProof.ConvexSolid.skin_GC ⟨hS.inj, hS.ne, hS.sup, hS.adj⟩ r hr d
+
+/-- The corners of a regular tetrahedron round the centre `0`. -/
+def tetC : Fin 4 → Pt3 := ![![1, 1, 1], ![1, -1, -1], ![-1, 1, -1], ![-1, -1, 1]]
+
+/-- Its four faces: face `t` has the three corners other than corner `t`. -/
+def tetL : Fin 4 → Fin 3 → Fin 4 := ![![1, 2, 3], ![0, 2, 3], ![0, 1, 3], ![0, 1, 2]]
+
+/-- **The regular tetrahedron is such a solid** (so its build fills space, and the hypothesis can be met). -/
+theorem tet_convex : ConvexSolid tetC tetL fun _ => false := by
+  have h := DictoHeptahedraProof.tet_convex
+  exact ⟨h.inj, h.ne, h.sup, h.adj⟩
+
+/-- **The counts of Theorem 7**, in one cone: shell `d` has `(d + 1)(d + 2)/2` pieces, `d (d + 1)/2` window pieces come in
+with it, and the filled build of depth `d` has `(d + 1)(d + 2)(2d + 3)/6` members (1, 5, 14, 30, 55, …). -/
+theorem skin_counts (d : ℕ) : 2 * ((skinFinset d).filter fun X => X.isLeft = true).card = (d + 1) * (d + 2) ∧
+    2 * ((skinFinset d).filter fun X => X.isRight = true).card = d * (d + 1) ∧
+    6 * ∑ e ∈ Finset.range (d + 1), (skinFinset e).card = (d + 1) * (d + 2) * (2 * d + 3) := by
+  exact DictoHeptahedraProof.skin_counts d
+
 /-- **The arithmetic behind `pd_not_GP`**: `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n` (the skin-`n`
 network of the Penta-die build has `360 (n + 1) ^ 2` members, Coxeter's net of class `(h, k)` has `20 (h ^ 2 + h k + k ^ 2)` triangles). -/
 theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n + 1) ^ 2 := by
@@ -1321,6 +1430,13 @@ theorem cornerAt_eq_third (v P₁ P₂ P₃ : V) : cornerAt v P₁ P₂ P₃ = t
 theorem tetra_eq_cut_union (O X₁ X₂ X₃ : V) :
     tetra O X₁ X₂ X₃ = cutTet O X₁ X₂ X₃ ∪ cornerAt X₁ O X₂ X₃ ∪ cornerAt X₂ O X₁ X₃ ∪ cornerAt X₃ O X₁ X₂ := by
   exact DictoHeptahedraProof.tetra_eq_cut_union O X₁ X₂ X₃
+
+/-- **Proposition 6 (pits are covered).** The corner cut from a tetrahedron at an outer corner lies in the piece of that
+tetrahedron moved by the step to that corner. -/
+theorem pit_covered (O X₁ X₂ X₃ : V) : cornerAt X₁ O X₂ X₃ ⊆ tshift (stp O X₁) (cutTet O X₁ X₂ X₃) ∧
+    cornerAt X₂ O X₁ X₃ ⊆ tshift (stp O X₂) (cutTet O X₁ X₂ X₃) ∧
+    cornerAt X₃ O X₁ X₂ ⊆ tshift (stp O X₃) (cutTet O X₁ X₂ X₃) := by
+  exact DictoHeptahedraProof.pit_covered O X₁ X₂ X₃
 
 /-- **Proposition 10.** The cut corner has `1/27` of the volume of its tetrahedron (any Haar measure in dimension 3). -/
 theorem volume_cornerAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]

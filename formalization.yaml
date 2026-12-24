@@ -169,7 +169,7 @@ sources:
     type: "paper"
     location: "Electronic Journal of Combinatorics 11 (2004) R20"
     relationship: "background"
-    note: "The chamfer and the leapfrog as the Goldberg-Coxeter operations GC(2,0) and GC(1,1), used to define C80, C240, C320, C960 and C180, C540."
+    note: "Background: the chamfer and the leapfrog as the Goldberg-Coxeter operations GC(2,0) and GC(1,1). No claim here depends on it: cages_GP proves that the eight cage graphs are GP(m, 0) and GP(m, m)."
   - title: "Euler's Polyhedron Formula"
     authors:
       - "L. C. Paulson"
@@ -208,10 +208,18 @@ status:
     tetrahedron equals the first half (cutTet_eq_half1); Corollary 2, tiling
     part, for every tetrahedron, with cover and disjoint interiors of different
     tiles (corollary2); the cone part of Theorem 7 (half1_shift_cone,
-    half2_shift_cone, window_cover). Not formalised: for a general convex
-    solid, that the cones of its tetrahedra fill space without overlap
-    (proved for the four builds below); the counts of
-    Theorem 7; the congruence clause of Corollary 2; Propositions 4, 5, 6 and 9.
+    half2_shift_cone, window_cover). The congruence clause of Corollary 2
+    (corollary2_congruent). Theorems 7 and 8 for every convex solid whose
+    faces that are not triangles are cut from a point of the face
+    (convex_closedFan, convex_fills, convex_skin_GC, tet_convex); the counts
+    of Theorem 7 (skin_counts); Proposition 6 (pit_covered). Not formalised:
+    convex solids with faces cut by diagonals (the fan need not be the radial
+    image of a strictly convex solid with triangular faces; a separation lemma
+    for two cones meeting in a ray is needed); Proposition 4 (Mathlib has no
+    Dehn invariant and no Debrunner theorem); Proposition 5 beyond one level
+    (the union over all words, and the Hausdorff dimension, which needs the
+    Moran-Hutchinson theorem); Proposition 9 (the modules are written for
+    three steps, not d).
     Theorem 8, formalised: contacts of positive area are kept both ways by the
     affine cone coordinates of three linearly independent steps
     (areaContact_image_iff); the pieces and second halves in
@@ -249,22 +257,27 @@ status:
     pentaDie_T_impossible, pentaDie_not_cage. The fair Penta-die of #35 is
     fixed by solid-angle equations; the member here has its faces and corners
     and is not claimed fair.
+    cages_GP (the eight cage graphs are GP(m, 0) and GP(m, m), m = 1 to 4, so
+    no cited fact about chamfer and leapfrog is used) and class_bodies (part
+    (b) for the classes (1,1), (2,0), (2,1), (3,1), (3,2), explicit solids).
     Theorem 8, not formalised: the lattice refinement for classes other than
-    (1, 0) and (1, 1), part (b) (for the classes (1,1), (2,0), (2,1), (3,1), (3,2)
-    proved in the library modules Builds2, GPNet, ClassData, ClassIsoData,
-    ClassBuilds but not compared), and Steinitz's theorem (cited); that chamfer and
-    leapfrog are GC(2,0) and GC(1,1) (cited).
+    (1, 0) and (1, 1) (the point map of CoxNet is written for these two), and
+    part (b) for other classes; Steinitz's theorem, which the paper cites, is
+    needed only for the existence of a convex solid in every class.
     Proposition 10, formalised: cornerAt_eq_third, tetra_eq_cut_union,
     volume_cornerAt, volume_cutTet, fcc_star_cover, fcc_star_disjoint,
     fcc_star_walls, fcc_star_card. Not formalised: part (b) for other
-    honeycombs and points, (d) and (e).
+    honeycombs and points, (d) and (e) (no structure of locally finite
+    face-to-face honeycombs with chosen centres is formalised).
     The Platonic types (classical, not a theorem of #126), formalised:
     platonic_types (counting step, Euler's formula as a hypothesis),
     platonic_types_of_polytope (actual convex polyhedra, no hypothesis beyond
     IsPolytope, affine dimension 3 and the regularity counts a and b), and
     the controls no_four_four_polytope and affDim_needed. Not formalised:
-    that each of the five types occurs, and that the polytope is
-    combinatorially or metrically the solid.
+    that each of the five types occurs (the face lattices of five explicit
+    polytopes in the vendored definitions, which have no decision procedure),
+    and that the polytope is combinatorially the solid (uniqueness of the
+    regular maps on the sphere); it is not metrically the solid in general.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -325,9 +338,8 @@ fidelity:
     of some skin, and two different members have disjoint interiors (in the
     topology of Fin 3 -> R). The
     Goldberg graphs C80 and C240 are defined as chamfers of the dodecahedron
-    and truncated icosahedron graphs (faces from exact outer normals); that the
-    chamfer is GP(2,0) and GP(2,2) is the Goldberg-Coxeter construction,
-    cited, not formalised. For every skin, GC(m, 0) of C20 and of C60 is stated as gcGraph (the
+    and truncated icosahedron graphs (faces from exact outer normals); that these
+    are GP(2,0) and GP(2,2) is proved (cages_GP). For every skin, GC(m, 0) of C20 and of C60 is stated as gcGraph (the
     dual graph of the m-fold subdivision of the build surface: small
     triangles as sets of integer combinations of the corner labels, joined
     when they have two common corners), and GP(h, k) as coxGraph (the
@@ -378,6 +390,51 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Cover and disjoint interiors of different tiles, for every tetrahedron."
+    - source: "#126 Corollary 2 (congruence clause)"
+      lean: "DictoHeptahedra.corollary2_congruent"
+      module: "Challenge"
+      status: "proved"
+      note: "Directly congruent to its point reflection exactly when the piece has a mirror plane; Euclidean three-space."
+    - source: "#126 Theorems 7 and 8 (convex solids, closed fan)"
+      lean: "DictoHeptahedra.convex_closedFan"
+      module: "Challenge"
+      status: "proved"
+      note: "Triangular faces whole, other faces cut from a point of the face."
+    - source: "#126 Theorems 7 and 8 (convex solids fill space)"
+      lean: "DictoHeptahedra.convex_fills"
+      module: "Challenge"
+      status: "proved"
+      note: "Cover and disjoint interiors, every such convex solid."
+    - source: "#126 Theorem 8 (convex solids, network)"
+      lean: "DictoHeptahedra.convex_skin_GC"
+      module: "Challenge"
+      status: "proved"
+      note: "Skin d has the dual graph of the subdivided surface."
+    - source: "#126 Theorem 8 (instance)"
+      lean: "DictoHeptahedra.tet_convex"
+      module: "Challenge"
+      status: "proved"
+      note: "The tetrahedron meets the hypothesis ConvexSolid."
+    - source: "#126 Theorem 7 (counts)"
+      lean: "DictoHeptahedra.skin_counts"
+      module: "Challenge"
+      status: "proved"
+      note: "Pieces and window pieces of depth d; pieces to depth d."
+    - source: "#126 Proposition 6"
+      lean: "DictoHeptahedra.pit_covered"
+      module: "Challenge"
+      status: "proved"
+      note: "Each pit is covered by the piece moved one step."
+    - source: "#126 Theorem 8 (a), cage graphs"
+      lean: "DictoHeptahedra.cages_GP"
+      module: "Challenge"
+      status: "proved"
+      note: "C20 to C320 and C60 to C960 are GP(m, 0) and GP(m, m), m = 1 to 4."
+    - source: "#126 Theorem 8 (b), five classes"
+      lean: "DictoHeptahedra.class_bodies"
+      module: "Challenge"
+      status: "proved"
+      note: "Explicit solids for (1,1), (2,0), (2,1), (3,1), (3,2)."
     - source: "#126 Proposition 3"
       lean: "DictoHeptahedra.par_eq_union"
       module: "Challenge"

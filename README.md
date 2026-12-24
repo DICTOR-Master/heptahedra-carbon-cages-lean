@@ -99,9 +99,9 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     C180, C320 (GP(1,0), GP(2,0), GP(3,0), GP(4,0)) and C60, C240, C540, C960 (GP(1,1), GP(2,2), GP(3,3), GP(4,4)). These
     are built independently: the dodecahedron and the truncated icosahedron from coordinates, then chamfers (C80, C240,
     C320 = chamfer of C80, C960 = chamfer of C240) and leapfrogs (C180 = leapfrog of C60, C540 = leapfrog of C180), each
-    stage tabulated and checked against its definition by the kernel. That the chamfer and the leapfrog are the
-    Goldberg–Coxeter operations GC(2,0) and GC(1,1), multiplying the class, is cited (Dutour Sikirić and Deza 2004), not
-    formalised. Each isomorphism is a permutation found by search and checked by the kernel.
+    stage tabulated and checked against its definition by the kernel. That these eight graphs are the Goldberg
+    graphs of their classes is proved, not cited: `cages_GP` gives an isomorphism of each with Coxeter's net (`coxGraph m 0`
+    and `coxGraph m m`, `m = 1, …, 4`). Each isomorphism is a permutation found by search and checked by the kernel.
   - **Every skin** (`AllSkins.lean`, `CoxNet.lean`). `ico_skin_GC`, `dod_skin_GC`: for every closed fan of the two builds
     (every positive placement `λ`) and every `d`, the bond graph of skin `d` is isomorphic to `gcGraph L (d + 1)`, the
     dual graph of the `(d + 1)`-fold subdivision of the build surface (small triangles, points written as integer
@@ -144,7 +144,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   body has the bond network of the cube, and the cube build's body that of the truncated octahedron (the permutohedron of
   order 4), both graphs from coordinates.
 
-* **Every class (h, k), M3 — in the library, not compared** (`Builds2.lean`, `GPNet.lean`, `ClassData.lean`, `ClassIsoData.lean`, `ClassBuilds.lean`). For
+* **Every class (h, k), M3 — the bodies compared as `class_bodies`, the rest in the library** (`Builds2.lean`, `GPNet.lean`, `ClassData.lean`, `ClassIsoData.lean`, `ClassBuilds.lean`). For
   the heptahedron sets of classes (1,1), (2,0), (2,1), (3,1), (3,2) (as in the paper's Figures 8, 9: the class-(h, k) lattice
   points on the icosahedron, projected to the sphere, cut from the centre over the faces of their convex hull):
   `c*_closedFan` (closed fans, by an exact convexity certificate, `closedFan_of_convex`), `c*_network`, `c*_bonds`, and
@@ -199,18 +199,42 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Addition: DICTO's Penta-die (#35), exact member of its family: a convex solid with 72 pentagon faces (12 regular, 60 congruent) and 110 corners; its build of 360 cones is a closed fan; every skin `d`: `360 (d + 1)²` members, the dual graph of the subdivided surface, 30 octagons, 72 pentagons, hexagons elsewhere | `pd_surface`, `pd_closedFan`, `pd_bonds`, `pd_skin_GC`, `pd_faces` |
 | Addition: Coxeter's net of class `(h, k)` has `20 (h² + hk + k²)` triangles; no skin of the Penta-die build, nor of any build of 360 cones, is GP(h, k) | `cox_card`, `pd_not_GP`, `cones360_not_GP`, `pentaDie_T_impossible`, `pentaDie_not_cage` |
 | Theorem 8 (a): the octahedron body is the truncated octahedron; the cube and octahedron networks (Figure 10) | `octBody`, `octBody_disjoint`, `oct_skin0_Q3`, `cub_skin0_truncOct`, `oct_bonds`, `cub_bonds` |
+| Corollary 2, congruence clause: the point reflection of the piece is directly congruent to the piece exactly when the piece has a mirror plane | `corollary2_congruent` |
+| Theorems 7 and 8 for every convex solid cut the paper's way (triangular faces whole, every other face cut from a point of the face): its build is a closed fan, fills space without overlap, and skin `d` has the dual graph of the subdivided surface; the tetrahedron as an instance | `convex_closedFan`, `convex_fills`, `convex_skin_GC`, `tet_convex` |
+| Theorem 7, counts: `(d + 1)(d + 2)/2` pieces and `d(d + 1)/2` window pieces of depth `d` in a cone, `(d + 1)(d + 2)(2d + 3)/6` pieces to depth `d` | `skin_counts` |
+| Proposition 6: the pit at each outer corner is covered by the pieces moved one step | `pit_covered` |
+| Theorem 8 (a): the cage graphs C20 to C320 and C60 to C960 are GP(m, 0) and GP(m, m) of Coxeter's net, `m = 1, …, 4` (no citation needed) | `cages_GP` |
+| Theorem 8 (b), classes (1,1), (2,0), (2,1), (3,1), (3,2): an explicit solid whose build is a closed fan and whose body has the network of GP(h, k) | `class_bodies` |
 | Proposition 10 (a), (c): the cut corner is the one-third homothety; 1/27 and 8/9 of the volume | `cornerAt_eq_third`, `tetra_eq_cut_union`, `volume_cornerAt`, `volume_cutTet` |
 | Proposition 10 (b), the close-packed vertex star: one solid star of 48 corners | `fcc_star_cover`, `fcc_star_disjoint`, `fcc_star_walls`, `fcc_star_card` |
 | A convex polyhedron with a edges per face and b per vertex has the counts of one of the five Platonic solids D, I, C, T, O of #126 (classical; not a theorem of #126) | `platonic_types_of_polytope`, `platonic_types`; controls `no_four_four_polytope`, `affDim_needed` |
 
-Not formalised: for the Platonic types, that each of the five types occurs, and that the polytope is combinatorially or
-metrically the solid; the congruence clause of Corollary 2; for a general convex solid, that the cones of its tetrahedra fill
-space without overlap (proved for the four builds), and the counts of Theorem 7; Propositions 4 (Dehn), 5 (fractal dissection), 6 (pits) and 9 (every dimension). From
-Theorem 8: the lattice refinement for classes other than `(1, 0)` and `(1, 1)` (class `(h, k)` cut into `(d + 1)²` gives
-class `((d + 1)h, (d + 1)k)`; proved here for the icosahedron and dodecahedron builds, every `d`); part (b) (for the five classes above only in the library, not compared; other classes not at all), and Steinitz's theorem for part (b), which the paper cites. The cone-adjacency hypothesis is proved
-for the icosahedron, dodecahedron, octahedron and cube builds (general convex solids: stated as the hypothesis `ClosedFan`).
-From Proposition 10: part (b) for honeycombs other than the tetrahedral-octahedral vertex star (the paper's proof, through the
-triangulation of space by the tetrahedra), and parts (d) (Vacuus fins) and (e) (Voronoi corners).
+Not formalised, with the obstacle for each.
+
+* **A convex solid whose faces are cut by diagonals.** `convex_fills` covers every convex solid whose faces that are not
+  triangles are cut from a point of the face, as in the paper's builds. When a face is cut by diagonals the fan need not be
+  the radial image of a strictly convex solid with triangular faces (the cube with its four side diagonals chosen cyclically
+  has none), so the cover needs a separation lemma for two cones that meet in a ray, which is not done.
+* **Theorem 8, other classes.** `convex_skin_GC` gives skin `d` of any such solid as `gcGraph L (d + 1)`, and `class_bodies`
+  gives part (b) for five classes with explicit solids, without Steinitz's theorem; Steinitz is needed only for the existence
+  of a convex solid in every class, which the paper cites. The identification of `gcGraph L (d + 1)` with
+  `coxGraph ((d + 1)h) ((d + 1)k)` is proved for classes `(1, 0)` and `(1, 1)` only: the point map of `CoxNet` is written
+  for these two, and its extension to a general class is not done.
+* **Proposition 4 (Dehn).** Mathlib has neither the Dehn invariant nor Debrunner's theorem that a polyhedron filling space
+  has Dehn invariant zero; both would have to be built first.
+* **Proposition 5 (fractal dissection).** One level is proved (`tetra_eq_cut_union`, `cornerAt_eq_third`); the union over
+  all words is a further induction, not done, and the Hausdorff dimension 1 of the attractor needs the Moran–Hutchinson
+  theorem, which Mathlib does not have.
+* **Proposition 9 (every dimension).** `Halves`, `Corollary` and `OctBody` are written for three steps; the statement needs
+  them for `d` steps, with the Voronoi cell of the body-centred lattice and the 24-cell identified, which is not done.
+* **Proposition 10 (b) in general, (d), (e).** These quantify over locally finite face-to-face honeycombs with chosen
+  centres; no such structure, with the triangulation of space by its tetrahedra, is formalised here or in Mathlib. Only the
+  vertex star of the tetrahedral-octahedral honeycomb is proved, from its 48 explicit corners.
+* **The Platonic types (not a theorem of #126).** That each type occurs needs the whole face lattice of five explicit
+  polytopes in the vendored definitions (extreme convex subsets, affine dimension), which have no decision procedure, the
+  icosahedron and dodecahedron over `ℚ(√5)`. That a polytope of a type is combinatorially the solid needs the uniqueness of
+  the five regular maps on the sphere, absent from the vendored library; it is not metrically the solid in general (any
+  tetrahedron has type T).
 
 ## Proof account
 
@@ -256,6 +280,19 @@ counting step). Euler's formula itself is `EulerPolyhedron.euler_polyhedron` fro
 bridge: `affDim_eq`, `facesOfDim_eq` (in `Solution.lean`, not compared); `IsPolytope` agrees by unfolding, `IsFaceOf` field
 by field inside `facesOfDim_eq`.
 
+Added modules: `ConvexFan` (a convex solid with triangular faces, given by a strict supporting form on each face, is a closed
+fan: the two cones on an edge supply the partner, and the supporting forms are the convex lifting used for the cover; a
+solid with face centres is reduced to this by moving each centre out along its ray by a small factor, which changes no
+cone), `Counts` (the counts of Theorem 7 and the pits of Proposition 6), `CagesGP` (`cages_GP`, composing the isomorphisms
+of skins 0 to 3 with `ico_skin_GP`, `dod_skin_GP`; `class_bodies` from `ClassBuilds`), `Mirror` and `Congruent` (the
+congruence clause of Corollary 2: a rotation and translation carrying the piece to its point reflection, followed by the
+point reflection, is an affine map of the piece onto itself with linear part of determinant -1; in cone coordinates it maps
+the half cube onto itself, so it fixes `0`, the only corner in no parallelogram of corners, and permutes `e₀, e₁, e₂`, the
+only other corners that are not a corner plus half a nonzero corner; a permutation of three things has cube 1 or is a
+transposition, and a linear map with cube the identity has determinant 1, so two steps are exchanged and the third fixed,
+and an isometry doing this is the reflection in the plane normal to their difference; conversely a mirror followed by the
+point reflection is a half turn and a translation).
+
 ## Why it is of interest
 
 * **A solid build whose skins have the networks of carbon cages.** Goldberg polyhedra and the class-(h, k) geodesic
@@ -280,8 +317,8 @@ by field inside `facesOfDim_eq`.
 
 As listed in the paper: Goldberg 1978 (Section 4, types 7-XVI and 7-XVII, read) and 1977 (Section 4); Conway and Torquato 2006;
 Gabbrielli, Jiao and Torquato 2012; OEIS A063497 (read 3 December 2026); Goldberg 1937, Caspar and Klug 1962 and Coxeter 1971
-are cited from secondary reports, not read; Dutour Sikirić and Deza 2004 for chamfer and leapfrog as Goldberg–Coxeter
-operations. A web search (3 December 2026) for heptahedra or tetrahedra cut from the centre of geodesic polyhedra and fullerenes
+are cited from secondary reports, not read; Dutour Sikirić and Deza 2004 (chamfer and leapfrog as Goldberg–Coxeter
+operations) is background only: no claim here depends on it (`cages_GP`). A web search (3 December 2026) for heptahedra or tetrahedra cut from the centre of geodesic polyhedra and fullerenes
 found none. As far as these sources show, the use of these pieces to build the cages' networks skin by skin, one piece per
 atom, is new; the pieces as a type and the cages are not. The related entry `dicto-heptahedra-networks-lean` (registered as
 PALOMAR-2026-12-18-000123; DICTO's paper #136, The DICTO Heptahedra networks) formalises other statements about the same heptahedra, in its own Lean code: whether the
@@ -303,7 +340,7 @@ upstream project at the vendored commits).
 
 ## Files
 
-- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 88 compared theorems; read this
+- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 97 compared theorems; read this
   first.
 - `Solution.lean`: the same definitions and statements with proofs, each transferred from the library by definitional
   unfolding.
@@ -311,7 +348,7 @@ upstream project at the vendored commits).
 - `vendor/`: Euler's formula for convex polyhedra, by Michal Wallace (eulers-gem) and Kim Morrison (euler-polyhedron),
   with their licences; sources, commits and the one change made (Lean module headers) in `vendor/NOTICE.md`.
 - `CLAIMS.md`: each claim and the compared theorems that prove it.
-- `comparator.json`: the 88 compared theorems and the permitted axioms.
+- `comparator.json`: the 97 compared theorems and the permitted axioms.
 - `formalization.yaml`: metadata (v0.4).
 
 ## Build and check

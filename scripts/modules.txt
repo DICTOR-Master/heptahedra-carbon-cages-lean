@@ -64,4 +64,9 @@ DictoHeptahedra.Faces
 DictoHeptahedra.PentaFaces
 DictoHeptahedra.PentaDie
 DictoHeptahedra.PentaCage
+DictoHeptahedra.ConvexFan
+DictoHeptahedra.Counts
+DictoHeptahedra.CagesGP
+DictoHeptahedra.Mirror
+DictoHeptahedra.Congruent
 DictoHeptahedra

@@ -44,3 +44,8 @@ public import DictoHeptahedra.Faces
 public import DictoHeptahedra.PentaFaces
 public import DictoHeptahedra.PentaDie
 public import DictoHeptahedra.PentaCage
+public import DictoHeptahedra.ConvexFan
+public import DictoHeptahedra.Counts
+public import DictoHeptahedra.CagesGP
+public import DictoHeptahedra.Mirror
+public import DictoHeptahedra.Congruent

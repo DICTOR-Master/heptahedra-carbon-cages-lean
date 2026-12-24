@@ -9,6 +9,7 @@
     "DictoHeptahedra.half2_shift_cone",
     "DictoHeptahedra.window_cover",
     "DictoHeptahedra.corollary2",
+    "DictoHeptahedra.corollary2_congruent",
     "DictoHeptahedra.areaContact_image_iff",
     "DictoHeptahedra.coordMap_piece",
     "DictoHeptahedra.coordMap_window",
@@ -89,7 +90,15 @@
     "DictoHeptahedra.pd_faces",
     "DictoHeptahedra.cox_card",
     "DictoHeptahedra.pd_not_GP",
-    "DictoHeptahedra.cones360_not_GP"
+    "DictoHeptahedra.cones360_not_GP",
+    "DictoHeptahedra.cages_GP",
+    "DictoHeptahedra.class_bodies",
+    "DictoHeptahedra.convex_closedFan",
+    "DictoHeptahedra.convex_fills",
+    "DictoHeptahedra.convex_skin_GC",
+    "DictoHeptahedra.tet_convex",
+    "DictoHeptahedra.skin_counts",
+    "DictoHeptahedra.pit_covered"
   ],
   "definition_names": [],
   "permitted_axioms": [

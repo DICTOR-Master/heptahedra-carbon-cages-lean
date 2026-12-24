@@ -1,24 +1,14 @@
 module
 public import Mathlib
 @[expose] public section
-
 /-!
 # The DICTO Heptahedra (DICTO, paper #126): statements
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean`.
-Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126,
-Version 4, 4 December 2026, DICTO DOI: 10.5281/zenodo.24830778 (all versions: 10.5281/zenodo.24698637): Corollary 2,
-Proposition 3, the cone part of Theorem 7, Theorem 8 and Proposition 10 (the star law)
-(the skins of a build have the networks of Goldberg cages; proved for every closed fan, for the icosahedron, dodecahedron,
-octahedron and cube builds from exact coordinates; every skin of the icosahedron and dodecahedron builds is GP(d + 1, 0),
-resp. GP(d + 1, d + 1), and the octahedron and cube bodies are matched; the four builds fill space without overlap).
-The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut each other corner off by the plane parallel to the
-opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the
-lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type
-found by Goldberg (Geom. Dedicata 1978); for the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
-Also: the build of an exact member of the family of DICTO's Penta-die (#35) from coordinates, every skin of it (30 octagons, 72 pentagons, hexagons elsewhere), Coxeter's net of class (h, k) has 20 (h² + hk + k²) triangles, so no skin of that build is a Goldberg polyhedron; (classical, last section) the five Platonic types D, I, C, T, O in ℝ³.
+Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126, Version 4, 4 December 2026, DICTO DOI: 10.5281/zenodo.24830778 (all versions: 10.5281/zenodo.24698637): Corollary 2, Propositions 3 and 6, Theorem 7, Theorem 8 and Proposition 10 (the star law); what each statement covers is listed in `README.md` and `CLAIMS.md`.
+The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut each other corner off by the plane parallel to the opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type found by Goldberg (Geom. Dedicata 1978); for the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
+Also: DICTO's Penta-die (#35), an exact member of its family built from coordinates, is at no skin a Goldberg polyhedron; (classical, last section) the five Platonic types D, I, C, T, O in ℝ³.
 With Claude (Anthropic).
 -/
-
 namespace DictoHeptahedra
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 /-- The point with parameters `s, t, r` of the parallelepiped with corner `o` and edges `a, b, c`. -/
@@ -60,7 +50,6 @@ theorem window_cover (o a b c : V) (d : ℕ) {s t r : ℝ} (hs : 0 ≤ s) (ht : 
     (hsum : s + t + r < d + 1) :
     (∃ i j k : ℕ, i + j + k ≤ d ∧ pt o a b c s t r - latv a b c i j k ∈ half1 o a b c) ∨
     (∃ i j k : ℕ, i + j + k + 1 ≤ d ∧ pt o a b c s t r - latv a b c i j k ∈ half2 o a b c) := by sorry
-
 section Topology
 variable [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V]
 /-- **Corollary 2 (every tetrahedron cut at three corners by a third tiles space).** For a tetrahedron `O, X₁, X₂, X₃` (edges from `O` independent and spanning), the lattice translates of the cut tetrahedron and of its point reflection cover space, and two different tiles have disjoint interiors. -/
@@ -83,14 +72,23 @@ theorem corollary2 (O X₁ X₂ X₃ : V)
       Disjoint (interior (tshift (latv (stp O X₁) (stp O X₂) (stp O X₃) i j k) (cutTet O X₁ X₂ X₃)))
         (interior (tshift (latv (stp O X₁) (stp O X₂) (stp O X₃) i' j' k')
           (refl O (stp O X₁) (stp O X₂) (stp O X₃) '' cutTet O X₁ X₂ X₃)))) := by sorry
-
 end Topology
-
 /-! ## Theorem 8 (skins have the networks of Goldberg cages): the cone part and the walls
 Cone coordinates: `coordMap o a b c x = o + x₀ a + x₁ b + x₂ c` with the steps `a, b, c = (2/3)(Xᵢ - O)`. The piece at
 `n ∈ ℤ³` is the half `∑ tᵢ ≤ 3/2` (`t = x - n`) of the unit cell at `n`, the window piece the other half (`coordMap_piece`,
 `coordMap_window`: the translates of `half1`, `half2`). A contact of positive area is three points not on a line in the
 intersection (`areaContact`); for these convex pieces and faces this is overlap in positive area. -/
+/-- Directly congruent: a rotation (linear isometry of determinant `1`) and a translation carry `A` onto `B`. -/
+def DirectlyCongruent (A B : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
+  ∃ (g : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3)) (v : EuclideanSpace ℝ (Fin 3)),
+    LinearMap.det (g.toLinearEquiv : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) = 1 ∧ (fun x => g x + v) '' A = B
+/-- A mirror plane (through `p`, normal `n`): the reflection in it carries `A` onto itself. -/
+def HasMirror (A : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
+  ∃ p n : EuclideanSpace ℝ (Fin 3), n ≠ 0 ∧ (fun x => x - (2 * inner ℝ (x - p) n / inner ℝ n n) • n) '' A = A
+/-- **Corollary 2, the congruence clause.** The point reflection of the piece is directly congruent to the piece exactly when the piece has a mirror plane. -/
+theorem corollary2_congruent (O X₁ X₂ X₃ : EuclideanSpace ℝ (Fin 3))
+    (hind : ∀ l₁ l₂ l₃ : ℝ, l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O) = 0 → l₁ = 0 ∧ l₂ = 0 ∧ l₃ = 0) :
+    DirectlyCongruent (cutTet O X₁ X₂ X₃) (refl O (stp O X₁) (stp O X₂) (stp O X₃) '' cutTet O X₁ X₂ X₃) ↔ HasMirror (cutTet O X₁ X₂ X₃) := by sorry
 /-- A set has positive area (in the sense used here) when it contains three points not on a line. -/ def areaSet (S : Set V) : Prop :=
   ∃ p ∈ S, ∃ q ∈ S, ∃ r ∈ S, LinearIndependent ℝ ![q - p, r - p]
 /-- Two sets have a contact of positive area when their intersection contains three points not on a line. -/
@@ -460,12 +458,7 @@ def gpC960 : SimpleGraph (Fin 960) := listGraph 960 (PG.chamfer (PG.chamfer tiPG
 noncomputable def octStep (ε : Fin 3 → Bool) (i : Fin 3) : Fin 3 → ℝ := Pi.single i (if ε i then -2 else 2)
 /-- The truncated octahedron. -/ def truncOct : Set (Fin 3 → ℝ) := {x | (∀ i, |x i| ≤ 2) ∧ |x 0| + |x 1| + |x 2| ≤ 3}
 /-- Corner directions (`a + b φ` per coordinate). -/ def octDirs : List ZV :=
-  [((1, 0), (0, 0), (0, 0)),
-   ((-1, 0), (0, 0), (0, 0)),
-   ((0, 0), (1, 0), (0, 0)),
-   ((0, 0), (-1, 0), (0, 0)),
-   ((0, 0), (0, 0), (1, 0)),
-   ((0, 0), (0, 0), (-1, 0))]
+  [((1, 0), (0, 0), (0, 0)), ((-1, 0), (0, 0), (0, 0)), ((0, 0), (1, 0), (0, 0)), ((0, 0), (-1, 0), (0, 0)), ((0, 0), (0, 0), (1, 0)), ((0, 0), (0, 0), (-1, 0))]
 /-- The triangles (cones), corner labels. -/ def octTri : List (ℕ × ℕ × ℕ) :=
   [(0, 2, 4), (0, 2, 5), (0, 3, 4), (0, 3, 5), (1, 2, 4), (1, 2, 5), (1, 3, 4), (1, 3, 5)]
 /-- The partner cone across the wall opposite position 0, 1, 2. -/ def octPart : List (ℕ × ℕ × ℕ) :=
@@ -475,20 +468,7 @@ noncomputable def octStep (ε : Fin 3 → Bool) (i : Fin 3) : Fin 3 → ℝ := P
 /-- The permutation (`perm6N`) of the partner at each wall. -/ def octSg' : List (ℕ × ℕ × ℕ) :=
   [(4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0)]
 /-- Corner directions (`a + b φ` per coordinate). -/ def cubDirs : List ZV :=
-  [((1, 0), (1, 0), (1, 0)),
-   ((1, 0), (1, 0), (-1, 0)),
-   ((1, 0), (-1, 0), (1, 0)),
-   ((1, 0), (-1, 0), (-1, 0)),
-   ((-1, 0), (1, 0), (1, 0)),
-   ((-1, 0), (1, 0), (-1, 0)),
-   ((-1, 0), (-1, 0), (1, 0)),
-   ((-1, 0), (-1, 0), (-1, 0)),
-   ((1, 0), (0, 0), (0, 0)),
-   ((-1, 0), (0, 0), (0, 0)),
-   ((0, 0), (1, 0), (0, 0)),
-   ((0, 0), (-1, 0), (0, 0)),
-   ((0, 0), (0, 0), (1, 0)),
-   ((0, 0), (0, 0), (-1, 0))]
+  [((1, 0), (1, 0), (1, 0)), ((1, 0), (1, 0), (-1, 0)), ((1, 0), (-1, 0), (1, 0)), ((1, 0), (-1, 0), (-1, 0)), ((-1, 0), (1, 0), (1, 0)), ((-1, 0), (1, 0), (-1, 0)), ((-1, 0), (-1, 0), (1, 0)), ((-1, 0), (-1, 0), (-1, 0)), ((1, 0), (0, 0), (0, 0)), ((-1, 0), (0, 0), (0, 0)), ((0, 0), (1, 0), (0, 0)), ((0, 0), (-1, 0), (0, 0)), ((0, 0), (0, 0), (1, 0)), ((0, 0), (0, 0), (-1, 0))]
 /-- The triangles (cones), corner labels. -/ def cubTri : List (ℕ × ℕ × ℕ) :=
   [(8, 0, 1), (8, 0, 2), (8, 1, 3), (8, 2, 3), (9, 4, 5), (9, 4, 6), (9, 5, 7), (9, 6, 7), (10, 0, 1), (10, 0, 4), (10, 1, 5), (10, 4, 5), (11, 2, 3), (11, 2, 6), (11, 3, 7), (11, 6, 7), (12, 0, 2), (12, 0, 4), (12, 2, 6), (12, 4, 6), (13, 1, 3), (13, 1, 5), (13, 3, 7), (13, 5, 7)]
 /-- The partner cone across the wall opposite position 0, 1, 2. -/ def cubPart : List (ℕ × ℕ × ℕ) :=
@@ -690,7 +670,6 @@ theorem cub_skin0_truncOct (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 2 ≃g gpC540) := by sorry
 /-- **Dodecahedron build, skin 3: C960 = GP(4,4).** -/ theorem dod_skin3_C960 (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) 3 ≃g gpC960) := by sorry
-
 /-! ## Theorem 8 for every skin: GC(d + 1, 0) of C20 and C60, and GP(d + 1, 0), GP(d + 1, d + 1) from Coxeter's net
 (Coxeter 1971) on the icosahedron; points as integer combinations of corner labels. The Penta-die by vertex count. -/
 /-- The point `∑ cᵢ Aᵢ` of a subdivided triangle with corner labels `A`, as a function on the labels. -/
@@ -774,6 +753,53 @@ theorem ico_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
 /-- **Theorem 8, dodecahedron build: every skin `d` is GP(d + 1, d + 1)**, for every positive placement `λ`. -/
 theorem dod_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g coxGraph ((d : ℤ) + 1) ((d : ℤ) + 1)) := by sorry
+/-- **The eight cages built by chamfer and leapfrog are the Goldberg polyhedra of Coxeter's net**, `GP(m, 0)` and `GP(m, m)`
+for `m = 1, 2, 3, 4`: no theorem about chamfer or leapfrog is taken from the literature. -/
+theorem cages_GP : Nonempty (gpC20 ≃g coxGraph 1 0) ∧ Nonempty (gpC80 ≃g coxGraph 2 0) ∧ Nonempty (gpC180 ≃g coxGraph 3 0) ∧
+    Nonempty (gpC320 ≃g coxGraph 4 0) ∧ Nonempty (gpC60 ≃g coxGraph 1 1) ∧ Nonempty (gpC240 ≃g coxGraph 2 2) ∧
+    Nonempty (gpC540 ≃g coxGraph 3 3) ∧ Nonempty (gpC960 ≃g coxGraph 4 4) := by sorry
+/-- There is a closed fan of `N` cones in `ℝ³` whose body (skin 0) has the bond network of GP(h, k). -/
+def HasBodyGP (h k : ℤ) (N : ℕ) : Prop :=
+  ∃ s : Fin N → Fin 3 → Pt3, (∃ partner σ σ', ClosedFan s partner σ σ') ∧ Nonempty (bondGraph s 0 ≃g gpNet h k N)
+/-- **Theorem 8 (b), five classes**: sets of heptahedra whose bodies have the networks of GP(1,1), GP(2,0), GP(2,1), GP(3,1)
+and GP(3,2) (C60, C80 and the chiral C140, C260, C380), from explicit convex solids; Steinitz's theorem is not used. -/
+theorem class_bodies : HasBodyGP 1 1 60 ∧ HasBodyGP 2 0 80 ∧ HasBodyGP 2 1 140 ∧ HasBodyGP 3 1 260 ∧ HasBodyGP 3 2 380 := by sorry
+/-- **A convex solid cut from its centre `0`** (Theorems 7 and 8, the general case): corners `c` (the corners of the solid, and
+a face centre, marked by `ctr`, for each face cut from one); triangles `L`, three different corners each, no two with the same
+corners. Every triangle lies in the plane `f = 1` of its face, every other corner on the side of the centre (`f < 1`) or on the
+same face (`f = 1`); `h` is `0` on the solid's corners of the triangle, `-1` on its face centre, negative on the other corners of
+the face (`h = 0` for a face left whole). Every side (opposite corner `k`) lies on another triangle without corner `k`. -/
+structure ConvexSolid {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) (ctr : Fin nV → Bool) : Prop where
+  inj : ∀ t, Function.Injective (L t)
+  ne : ∀ t t', (∀ i, ∃ j, L t' j = L t i) → t = t'
+  sup : ∀ t, ∃ f h : Pt3 →ₗ[ℝ] ℝ, (∀ i, f (c (L t i)) = 1 ∧ h (c (L t i)) = if ctr (L t i) then -1 else 0) ∧
+    ∀ v, (∀ i, L t i ≠ v) → f (c v) < 1 ∨ (f (c v) = 1 ∧ h (c v) < 0 ∧ ctr v = false)
+  adj : ∀ t (k : Fin 3), ∃ t', (∀ i, i ≠ k → ∃ j, L t' j = L t i) ∧ ∀ j, L t' j ≠ L t k
+/-- The steps of the build of a solid: corner `v` placed at `r v` times `c v`. -/
+def solidSteps {N nV : ℕ} (c : Fin nV → Pt3) (L : Fin N → Fin 3 → Fin nV) (r : Fin nV → ℝ) (t : Fin N) (i : Fin 3) : Pt3 :=
+  r (L t i) • c (L t i)
+/-- **Every convex solid cut from its centre is a closed fan**, for every positive placement of its corners along their rays. -/
+theorem convex_closedFan {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
+    (hS : ConvexSolid c L ctr) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) : ∃ partner σ σ', ClosedFan (solidSteps c L r) partner σ σ' := by sorry
+/-- **Theorem 7 for every convex solid cut from its centre: its build fills space** without overlap. -/
+theorem convex_fills {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
+    (hS : ConvexSolid c L ctr) (hN : 0 < N) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) : FillsSpace (solidSteps c L r) := by sorry
+/-- **Theorem 8 for every convex solid cut from its centre**: the bond network of skin `d` is the dual graph of its surface
+cut into `(d + 1)²` small triangles per triangle. -/
+theorem convex_skin_GC {N nV : ℕ} {c : Fin nV → Pt3} {L : Fin N → Fin 3 → Fin nV} {ctr : Fin nV → Bool}
+    (hS : ConvexSolid c L ctr) (r : Fin nV → ℝ) (hr : ∀ v, 0 < r v) (d : ℕ) :
+    Nonempty (bondGraph (solidSteps c L r) d ≃g gcGraph L (d + 1)) := by sorry
+/-- The corners of a regular tetrahedron round the centre `0`. -/
+def tetC : Fin 4 → Pt3 := ![![1, 1, 1], ![1, -1, -1], ![-1, 1, -1], ![-1, -1, 1]]
+/-- Its four faces: face `t` has the three corners other than corner `t`. -/
+def tetL : Fin 4 → Fin 3 → Fin 4 := ![![1, 2, 3], ![0, 2, 3], ![0, 1, 3], ![0, 1, 2]]
+/-- **The regular tetrahedron is such a solid** (so its build fills space, and the hypothesis can be met). -/
+theorem tet_convex : ConvexSolid tetC tetL fun _ => false := by sorry
+/-- **The counts of Theorem 7**, in one cone: shell `d` has `(d + 1)(d + 2)/2` pieces, `d (d + 1)/2` window pieces come in
+with it, and the filled build of depth `d` has `(d + 1)(d + 2)(2d + 3)/6` members (1, 5, 14, 30, 55, …). -/
+theorem skin_counts (d : ℕ) : 2 * ((skinFinset d).filter fun X => X.isLeft = true).card = (d + 1) * (d + 2) ∧
+    2 * ((skinFinset d).filter fun X => X.isRight = true).card = d * (d + 1) ∧
+    6 * ∑ e ∈ Finset.range (d + 1), (skinFinset e).card = (d + 1) * (d + 2) * (2 * d + 3) := by sorry
 /-- **The arithmetic behind `pd_not_GP`**: `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n` (the skin-`n`
 network of the Penta-die build has `360 (n + 1) ^ 2` members, Coxeter's net of class `(h, k)` has `20 (h ^ 2 + h k + k ^ 2)` triangles). -/
 theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n + 1) ^ 2 := by sorry
@@ -862,7 +888,6 @@ The corner cut at `v` (a third of the way along the edges from `v`) is the one-t
 tetrahedron; it has `1/27` of the volume, and the heptahedron keeps `8/9`. At an atom of the close-packed
 (tetrahedral-octahedral) honeycomb the 48 corners cut there (24 from tetrahedra, 24 from octahedra) form one solid star:
 they cover a neighbourhood of the atom, their open cones are disjoint, and each inner wall belongs to exactly two corners. -/
-
 section Stars
 open MeasureTheory
 /-- The tetrahedron with corners `v, P₁, P₂, P₃`. -/ def tetra (v P₁ P₂ P₃ : V) : Set V :=
@@ -875,6 +900,11 @@ theorem cornerAt_eq_third (v P₁ P₂ P₃ : V) : cornerAt v P₁ P₂ P₃ = t
 /-- **Proposition 10.** A tetrahedron is its heptahedron (kept corner `O`) and the corners cut at `X₁, X₂, X₃`. -/
 theorem tetra_eq_cut_union (O X₁ X₂ X₃ : V) :
     tetra O X₁ X₂ X₃ = cutTet O X₁ X₂ X₃ ∪ cornerAt X₁ O X₂ X₃ ∪ cornerAt X₂ O X₁ X₃ ∪ cornerAt X₃ O X₁ X₂ := by sorry
+/-- **Proposition 6 (pits are covered).** The corner cut from a tetrahedron at an outer corner lies in the piece of that
+tetrahedron moved by the step to that corner. -/
+theorem pit_covered (O X₁ X₂ X₃ : V) : cornerAt X₁ O X₂ X₃ ⊆ tshift (stp O X₁) (cutTet O X₁ X₂ X₃) ∧
+    cornerAt X₂ O X₁ X₃ ⊆ tshift (stp O X₂) (cutTet O X₁ X₂ X₃) ∧
+    cornerAt X₃ O X₁ X₂ ⊆ tshift (stp O X₃) (cutTet O X₁ X₂ X₃) := by sorry
 /-- **Proposition 10.** The cut corner has `1/27` of the volume of its tetrahedron (any Haar measure in dimension 3). -/
 theorem volume_cornerAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
     [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure] (h3 : Module.finrank ℝ E = 3) (v P₁ P₂ P₃ : E) :
@@ -910,9 +940,7 @@ theorem fcc_star_walls : ∀ i : SIdx, ∀ w : Fin 3,
     (Finset.univ.filter (fun j : SIdx => ∃ p q : Fin 3, p ≠ q ∧ starPt j p = starPt i (w + 1) ∧
       starPt j q = starPt i (w + 2))).card = 2 := by sorry
 /-- **Proposition 10, close-packed star.** There are 48 corners. -/ theorem fcc_star_card : Fintype.card SIdx = 48 := by sorry
-
 end Stars
-
 /-! The five Platonic types (classical: Euclid XIII; Euler, Schläfli): the counting step, and the theorem for actual
 convex polyhedra in real three-space, proved with Euler's formula from Wallace's eulers-gem and Morrison's
 euler-polyhedron (vendored in `vendor/` with their licences, see `vendor/NOTICE.md`). The four definitions are Wallace's
@@ -961,5 +989,4 @@ theorem affDim_needed : ¬ ∀ (p : Set (EuclideanSpace ℝ (Fin 3))) (a b : ℕ
     (a, b, (facesOfDim p 0).ncard, (facesOfDim p 1).ncard, (facesOfDim p 2).ncard) ∈
       [(3, 3, 4, 6, 4), (3, 4, 6, 12, 8), (4, 3, 8, 12, 6), (3, 5, 12, 30, 20), (5, 3, 20, 30, 12)] := by sorry
 end Platonic
-
 end DictoHeptahedra
