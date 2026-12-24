@@ -15,7 +15,7 @@ The piece: keep the corner `O` of a tetrahedron `O, X₁, X₂, X₃` and cut ea
 opposite face, a third of the way along its edges (`cutTet`). Corollary 2: it tiles space with its point reflection, by the
 lattice spanned by `(2/3)(Xᵢ - O)`. The piece is half of a parallelepiped cut through its centre, a space-filling type
 found by Goldberg (Geom. Dedicata 1978); for the regular tetrahedron this is the tiling of Conway and Torquato (PNAS 2006).
-Also: no skin of a 360-cone build (the cone count of DICTO's Penta-die, #35) has the `20 T` vertices of a Goldberg cage; (classical, last section) the five Platonic types D, I, C, T, O in ℝ³.
+Also: the build of an exact member of the family of DICTO's Penta-die (#35) from coordinates, every skin of it (30 octagons, 72 pentagons, hexagons elsewhere), Coxeter's net of class (h, k) has 20 (h² + hk + k²) triangles, so no skin of that build is a Goldberg polyhedron; (classical, last section) the five Platonic types D, I, C, T, O in ℝ³.
 With Claude (Anthropic).
 -/
 
@@ -774,8 +774,8 @@ theorem ico_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
 /-- **Theorem 8, dodecahedron build: every skin `d` is GP(d + 1, d + 1)**, for every positive placement `λ`. -/
 theorem dod_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g coxGraph ((d : ℤ) + 1) ((d : ℤ) + 1)) := by sorry
-/-- **DICTO's Penta-die (#35) is no Goldberg cage, by vertex count**: its skin-`n` network has `360 (n + 1) ^ 2` vertices,
-a cage GC(h, k)[C20] has `20 (h ^ 2 + h k + k ^ 2)`; `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n`. -/
+/-- **The arithmetic behind `pd_not_GP`**: `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n` (the skin-`n`
+network of the Penta-die build has `360 (n + 1) ^ 2` members, Coxeter's net of class `(h, k)` has `20 (h ^ 2 + h k + k ^ 2)` triangles). -/
 theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n + 1) ^ 2 := by sorry
 /-- **No 360-cone build (the Penta-die's) has at any skin `n` the network of a graph with `20 T` vertices.** -/
 theorem pentaDie_not_cage (s : Fin 360 → Fin 3 → V) (n h k : ℕ) {W : Type*} [Fintype W] (G : SimpleGraph W)
@@ -846,6 +846,17 @@ lie in eight small triangles, exactly 72 in five, every other one in six (a func
 theorem pd_faces (d : ℕ) : {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 8}.ncard = 30 ∧
     {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 5}.ncard = 72 ∧ ∀ p : Fin 182 → ℤ, faceSize pdL (d + 1) p = 0 ∨
       faceSize pdL (d + 1) p = 5 ∨ faceSize pdL (d + 1) p = 6 ∨ faceSize pdL (d + 1) p = 8 := by sorry
+/-- **Coxeter's net of class `(h, k)` has exactly `20 (h² + hk + k²)` triangles** (the vertices of `coxGraph h k`), for all
+integers `(h, k) ≠ (0, 0)`; counted from the definition, no theorem of Goldberg or Coxeter used. -/
+theorem cox_card (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) :
+    (Nat.card {S // IsCoxTri h k S} : ℤ) = 20 * (h * h + h * k + k * k) := by sorry
+/-- **The Penta-die build is no Goldberg polyhedron at any skin**: its skin-`d` bond network is isomorphic to Coxeter's net
+`coxGraph h k` of no class, for all integers `h`, `k`, every skin `d` and every placement `λ`. -/
+theorem pd_not_GP (lam : ℕ → ℝ) (d : ℕ) (h k : ℤ) :
+    IsEmpty (bondGraph (stepsOf pdDirs pdTri 360 lam) d ≃g coxGraph h k) := by sorry
+/-- **No build of 360 cones is a Goldberg polyhedron at any skin**, whatever its coordinates (so for every member of the
+Penta-die family, the fair one included): for any steps `s`, the skin-`d` bond network is isomorphic to no `coxGraph h k`. -/
+theorem cones360_not_GP (s : Fin 360 → Fin 3 → V) (d : ℕ) (h k : ℤ) : IsEmpty (bondGraph s d ≃g coxGraph h k) := by sorry
 /-! ## Proposition 10: the star law
 The corner cut at `v` (a third of the way along the edges from `v`) is the one-third homothety, centre `v`, of the
 tetrahedron; it has `1/27` of the volume, and the heptahedron keeps `8/9`. At an atom of the close-packed

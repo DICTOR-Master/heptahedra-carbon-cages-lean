@@ -86,7 +86,10 @@
     "DictoHeptahedra.pd_closedFan",
     "DictoHeptahedra.pd_bonds",
     "DictoHeptahedra.pd_skin_GC",
-    "DictoHeptahedra.pd_faces"
+    "DictoHeptahedra.pd_faces",
+    "DictoHeptahedra.cox_card",
+    "DictoHeptahedra.pd_not_GP",
+    "DictoHeptahedra.cones360_not_GP"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -6,11 +6,13 @@ public import DictoHeptahedra.Glue
 /-!
 # The Penta-die is not a Goldberg cage at any skin (arithmetic part)
 
-DICTO's Penta-die (#35): its skin `n` build network has `360 (n + 1) ^ 2` vertices, while a Goldberg cage
-`GC(h, k)[C20]` has `20 T` vertices with `T = h ^ 2 + h k + k ^ 2`. Equality would need
+DICTO's Penta-die (#35): the skin `n` network of its build has `360 (n + 1) ^ 2` members (`pd_bonds`), and Coxeter's net
+of class `(h, k)` has `20 T` triangles, `T = h ^ 2 + h k + k ^ 2` (`cox_card`). Equality would need
 `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2`, which has no solution: `x ^ 2 + x y + y ^ 2 = 2 c ^ 2` forces `c = 0`
 (2-adic descent). So no build of 360 cones, whatever its coordinates, has at any skin the bond network of a graph
-with `20 T` vertices (`pentaDie_not_cage`).
+with `20 T` vertices (`pentaDie_not_cage`); against Coxeter's net itself: `PentaCage.lean`.
+
+With Claude (Anthropic).
 -/
 
 @[expose] public section

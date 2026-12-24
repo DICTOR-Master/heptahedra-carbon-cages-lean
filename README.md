@@ -114,13 +114,27 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     neighbouring face centres span a lattice triangle of side `m`, and the 60 such triangles are the faces of the
     pentakis dodecahedron. `ico_skin_GP`, `dod_skin_GP` combine them: skin `d` is GP(d + 1, 0), resp. GP(d + 1, d + 1),
     for every `d`. Exact integer proofs for all `m`, not finite checks.
-  - **DICTO's Penta-die (#35), an addition** (`PentaDie.lean`). The Penta-die build has 360 cones (72 faces × 5), so its
-    skin `n` has `360 (n + 1)²` members; a Goldberg cage GC(h, k)[C20] has `20 (h² + hk + k²)` vertices
-    (classical: Goldberg 1937; Coxeter 1971; cited, not formalised here for general `(h, k)`).
+  - **DICTO's Penta-die (#35), an addition** (`PentaData.lean` to `PentaBuild.lean`, `Faces.lean`, `PentaFaces.lean`,
+    `CoxBox.lean` to `CoxCount.lean`, `PentaDie.lean`, `PentaCage.lean`). The Penta-die has 72 pentagon faces (12 regular,
+    60 congruent) and 110 corners. The fair Penta-die of #35 is fixed by solid-angle equations, not by exact coordinates;
+    the build here is the member of its family with exact coordinates in `ℚ(√5)`: 12 faces on the planes
+    `g c · y = φ²`, `c = (0, φ, 1)`, and 60 on `g (c + μ (1, φ², 0)) · y = ρ φ²` (`g` the 60 rotations of the
+    icosahedron), `μ = 7√5/12`, `ρ = 23/16 + 29√5/48`. It has the faces and corners of the Penta-die and is not claimed
+    fair. `pd_surface`: it is a convex solid with 110 corners and 72 pentagon faces, 12 regular and 60 congruent (finite
+    checks in `ℤ[φ]`). The build has one cone per face side, 360 cones (the centre of a face and two neighbouring
+    corners). `pd_closedFan`: it is a closed fan, from the coordinates. `pd_bonds`: skin `d` has `360 (d + 1)²` members,
+    three bonds each, `540 (d + 1)²` bonds. `pd_skin_GC`: for every skin `d` the bond network is the dual graph of the
+    `(d + 1)`-fold subdivision of the surface. `pd_faces`: for every skin `d` that network has exactly 30 octagons and 72
+    pentagons, and hexagons elsewhere (a point of the subdivision lies in as many small triangles as its corner has cones,
+    8 at the 30 corners where 4 faces meet, 6 at the other 80 corners, 5 at the 72 face centres, and in 6 at every other
+    point: `faceSize_corner`, `faceSize_other` for any closed fan, the corner counts by `decide +kernel`).
+    `cox_card`: Coxeter's net of class `(h, k)`, as defined here (`coxGraph`), has exactly `20 (h² + hk + k²)` triangles,
+    for all integers `(h, k) ≠ (0, 0)`; proved from the definition, with no theorem of Goldberg or Coxeter.
     `pentaDie_T_impossible`: `h² + hk + k² = 18 (n + 1)²` has no solution in natural numbers for any `n` (2-adic descent:
-    `x² + xy + y² = 2c²` forces `c = 0`). `pentaDie_not_cage`: for every build of 360 cones (any steps), every skin `n`
-    and every graph with `20 (h² + hk + k²)` vertices, the bond graph is not isomorphic to it. So, granted its 360 cones and the
-    classical vertex count, the Penta-die is never a Goldberg cage, whatever its faces.
+    `x² + xy + y² = 2c²` forces `c = 0`). `pd_not_GP`: no skin of the Penta-die build is isomorphic to `coxGraph h k`, for
+    all integers `h`, `k`. `cones360_not_GP`: the same for every build of 360 cones, whatever its coordinates, so for every
+    member of the family, the fair one included. `pentaDie_not_cage`: the same against every graph with
+    `20 (h² + hk + k²)` vertices.
 * **The octahedron and cube builds (the swap)** (`OctBody.lean`, `OcBuilds.lean`). `octBody`: the 8 half cubes of the
   octahedron with vertices `±3 e_i` make exactly the truncated octahedron `|xᵢ| ≤ 2, |x₀| + |x₁| + |x₂| ≤ 3`, and two of
   them meet only on a coordinate plane (`octBody_disjoint`). `oct_closedFan`, `cub_closedFan`, `oct_surface`,
@@ -182,7 +196,8 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Theorem 8 (a): C20, C80, C180, C320 (icosahedron), C60, C240, C540, C960 (dodecahedron) | `ico_skin0_C20` … `ico_skin3_C320`, `dod_skin0_C60` … `dod_skin3_C960` |
 | Theorem 8 (a), every skin `d`: GC(d + 1, 0) of C20 and of C60 (any closed fan of the two builds) | `ico_skin_GC`, `dod_skin_GC` |
 | Theorem 8 (a), every skin `d`: GP(d + 1, 0) and GP(d + 1, d + 1), from Coxeter's net; GC(m, 0)[C20] = GP(m, 0), GC(m, 0)[C60] = GP(m, m) for every `m ≥ 1` | `ico_skin_GP`, `dod_skin_GP`, `gc_GP_ico`, `gc_GP_dod` |
-| Addition: DICTO's Penta-die (#35): no skin of a 360-cone build is a Goldberg cage, `360 (n + 1)² ≠ 20 T` | `pentaDie_T_impossible`, `pentaDie_not_cage` |
+| Addition: DICTO's Penta-die (#35), exact member of its family: a convex solid with 72 pentagon faces (12 regular, 60 congruent) and 110 corners; its build of 360 cones is a closed fan; every skin `d`: `360 (d + 1)²` members, the dual graph of the subdivided surface, 30 octagons, 72 pentagons, hexagons elsewhere | `pd_surface`, `pd_closedFan`, `pd_bonds`, `pd_skin_GC`, `pd_faces` |
+| Addition: Coxeter's net of class `(h, k)` has `20 (h² + hk + k²)` triangles; no skin of the Penta-die build, nor of any build of 360 cones, is GP(h, k) | `cox_card`, `pd_not_GP`, `cones360_not_GP`, `pentaDie_T_impossible`, `pentaDie_not_cage` |
 | Theorem 8 (a): the octahedron body is the truncated octahedron; the cube and octahedron networks (Figure 10) | `octBody`, `octBody_disjoint`, `oct_skin0_Q3`, `cub_skin0_truncOct`, `oct_bonds`, `cub_bonds` |
 | Proposition 10 (a), (c): the cut corner is the one-third homothety; 1/27 and 8/9 of the volume | `cornerAt_eq_third`, `tetra_eq_cut_union`, `volume_cornerAt`, `volume_cutTet` |
 | Proposition 10 (b), the close-packed vertex star: one solid star of 48 corners | `fcc_star_cover`, `fcc_star_disjoint`, `fcc_star_walls`, `fcc_star_card` |
@@ -195,10 +210,7 @@ Theorem 8: the lattice refinement for classes other than `(1, 0)` and `(1, 1)` (
 class `((d + 1)h, (d + 1)k)`; proved here for the icosahedron and dodecahedron builds, every `d`); part (b) (for the five classes above only in the library, not compared; other classes not at all), and Steinitz's theorem for part (b), which the paper cites. The cone-adjacency hypothesis is proved
 for the icosahedron, dodecahedron, octahedron and cube builds (general convex solids: stated as the hypothesis `ClosedFan`).
 From Proposition 10: part (b) for honeycombs other than the tetrahedral-octahedral vertex star (the paper's proof, through the
-triangulation of space by the tetrahedra), and parts (d) (Vacuus fins) and (e) (Voronoi corners). For the Penta-die
-(an addition): its build data (that it has 360 cones is used as the hypothesis of `pentaDie_not_cage`), the vertex count `20 (h² + hk + k²)` of
-GC(h, k)[C20] for general `(h, k)` (classical, cited; `pentaDie_not_cage` is stated for every graph with that many vertices)
-and its network's 30 octagonal faces at skins 0 to 3 (checked in the study, not here).
+triangulation of space by the tetrahedra), and parts (d) (Vacuus fins) and (e) (Voronoi corners).
 
 ## Proof account
 
@@ -217,7 +229,15 @@ lifting, one linear form per cone, checked in `ℤ[φ]` by `decide +kernel`, and
 the three bond partners with the three side-sharing small triangles), `CoxNet` (Coxeter's net: for class `(m, 0)` the
 lattice triangles of a face are the small triangles of its subdivision; for class `(m, m)` the point map from the
 pentakis labels to the icosahedron labels, linear with a correction by minima, and its left inverse; tables of the 120
-half-triangles checked by `decide +kernel`), `PentaDie` (2-adic descent). The large kernel certificates (the dodecahedron build's closed fan, the isomorphisms of skins 1 to 3, the
+half-triangles checked by `decide +kernel`), `PentaData`, `PentaCore`, `PentaConv1`, `PentaConv2`, `PentaBuild` (the
+Penta-die member: corners and faces in `ℤ[φ]`, the closed fan by the convex-solid certificate, in blocks), `Faces`
+(the small triangles at a point of the subdivision: at a corner as many as its cones, elsewhere six or none), `PentaFaces`
+(the corner counts of the Penta-die build), `CoxBox` (an ideal of the triangular lattice of norm `n` has `n` points in a
+box of side `n`), `CoxLattice` (a face has `2 I + E = 2 T` triangle centres, `I` inside and `E` on its sides; a triangle
+with its centre in the face is across at most one side), `CoxPoints`, `CoxCharts`, `CoxPair` (the point of the net in one
+formula; turning a chart and crossing a side give the same triangle; the centre is recovered from the sum of the three
+points), `CoxCount` (one centre, one triangle; a centre inside belongs to one face, on a side to exactly two;
+`20 T` triangles), `PentaDie` (2-adic descent), `PentaCage` (no build of 360 cones is GP(h, k)). The large kernel certificates (the dodecahedron build's closed fan, the isomorphisms of skins 1 to 3, the
 chamfer and leapfrog tables of C540 and C960) are split into blocks, each its own declaration evaluated by `decide +kernel`
 and combined by `all_range_of_blocks` and `list_eq_of_blocks`, so that each stays near 1 GB in the independent checkers.
 `Solution.lean` transfers each theorem by definitional unfolding.
@@ -273,8 +293,8 @@ icosahedron (there `cones_cover`; here a part of `ico_fills`). Specific to this 
 Theorem 8 (the unit-cell contact lemma, the walls, `global_network`, the counts, the cage isomorphisms and, new in this
 version, every skin as GC(d + 1, 0) and as GP from Coxeter's net), the filling of
 space without overlap by the icosahedron, dodecahedron, octahedron and cube builds (`fan_disjoint`, `ico_fills`,
-`dod_fills`, `oct_fills`, `cub_fills`), Proposition 10, the Platonic types and the Penta-die vertex count (new in this
-version). We know of no other formalisation of these
+`dod_fills`, `oct_fills`, `cub_fills`), Proposition 10, the Platonic types, and the Penta-die build with the count of
+Coxeter's net (new in this version). We know of no other formalisation of these
 statements.
 For the Platonic types: the classification is classical, and Wallace's eulers-gem already proves it in Lean
 (`schlafli_pair_mem_of_regular_polytope`) with every edge in two faces and a halfspace presentation as hypotheses; Morrison's
@@ -283,7 +303,7 @@ upstream project at the vendored commits).
 
 ## Files
 
-- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 80 compared theorems; read this
+- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 88 compared theorems; read this
   first.
 - `Solution.lean`: the same definitions and statements with proofs, each transferred from the library by definitional
   unfolding.
@@ -291,7 +311,7 @@ upstream project at the vendored commits).
 - `vendor/`: Euler's formula for convex polyhedra, by Michal Wallace (eulers-gem) and Kim Morrison (euler-polyhedron),
   with their licences; sources, commits and the one change made (Lean module headers) in `vendor/NOTICE.md`.
 - `CLAIMS.md`: each claim and the compared theorems that prove it.
-- `comparator.json`: the 80 compared theorems and the permitted axioms.
+- `comparator.json`: the 88 compared theorems and the permitted axioms.
 - `formalization.yaml`: metadata (v0.4).
 
 ## Build and check

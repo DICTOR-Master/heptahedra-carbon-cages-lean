@@ -44,8 +44,12 @@ project:
     skin d the bond graphs are GC(d + 1, 0) of C20 and of C60, and these are
     GP(d + 1, 0) and GP(d + 1, d + 1), built structurally from Coxeter's net
     on the icosahedron (proofs for all d). As an addition, DICTO's Penta-die
-    (#35): no skin of a 360-cone build is a Goldberg cage (360 (n + 1)^2 is
-    never 20 T, since h^2 + hk + k^2 = 18 (n + 1)^2 has no solution). For the
+    (#35): the member of its family with exact coordinates is a convex solid
+    with 72 pentagon faces and 110 corners, its build of 360 cones is a closed
+    fan, every skin has 30 octagons, 72 pentagons and hexagons elsewhere;
+    Coxeter's net of class (h, k) has 20 (h^2 + hk + k^2) triangles, and no
+    skin of a 360-cone build is GP(h, k) (h^2 + hk + k^2 = 18 (n + 1)^2 has
+    no solution). For the
     octahedron and cube builds: the octahedron body is the truncated
     octahedron (8 half cubes), and the bodies' networks are the graphs of the
     cube and of the truncated octahedron. For Proposition 10 (the star law): the
@@ -234,11 +238,17 @@ status:
     Theorems 7 and 8, the builds fill space: fan_disjoint (any closed fan:
     different members have disjoint interiors), ico_fills, dod_fills,
     oct_fills, cub_fills (the four builds cover R^3 and do not overlap).
-    Addition, DICTO's Penta-die (#35): pentaDie_T_impossible,
-    pentaDie_not_cage (every 360-cone build, every skin, every graph with
-    20 (h^2 + hk + k^2) vertices); its build data, the classical vertex
-    count 20 (h^2 + hk + k^2) of GC(h, k)[C20] for general (h, k) (cited)
-    and its 30 octagonal faces are not formalised.
+    Addition, DICTO's Penta-die (#35), formalised: pd_surface (the member
+    with exact coordinates, mu = 7 sqrt 5 / 12, rho = 23/16 + 29 sqrt 5 / 48:
+    a convex solid with 110 corners and 72 pentagon faces, 12 regular and 60
+    congruent), pd_closedFan (its build of 360 cones), pd_bonds, pd_skin_GC,
+    pd_faces (every skin: 30 octagons, 72 pentagons, hexagons elsewhere),
+    cox_card (Coxeter's net of class (h, k) has 20 (h^2 + hk + k^2)
+    triangles, all integers (h, k) other than (0, 0)), pd_not_GP,
+    cones360_not_GP (no skin is GP(h, k); every build of 360 cones),
+    pentaDie_T_impossible, pentaDie_not_cage. The fair Penta-die of #35 is
+    fixed by solid-angle equations; the member here has its faces and corners
+    and is not claimed fair.
     Theorem 8, not formalised: the lattice refinement for classes other than
     (1, 0) and (1, 1), part (b) (for the classes (1,1), (2,0), (2,1), (3,1), (3,2)
     proved in the library modules Builds2, GPNet, ClassData, ClassIsoData,
@@ -269,7 +279,7 @@ automation:
         session, compiling with Lake against Mathlib v4.35.0-rc2 on a Linux
         workstation; plain Mathlib tactics (linarith, nlinarith, module, omega).
       cost:
-        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026; Proposition 10 and the version 2 work (the Platonic types) on 20-22 December 2026; the space filling of the builds on 23 December 2026; every skin as a Goldberg cage and the Penta-die count on 23-24 December 2026"
+        wall_time: "about one day (30 November - 1 December 2026); Theorem 8 core and whole build on 3 December 2026; Proposition 10 and the version 2 work (the Platonic types) on 20-22 December 2026; the space filling of the builds on 23 December 2026; every skin as a Goldberg cage, the Penta-die build and the count of Coxeter's net on 23-24 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux workstation"
       prompting_notes: >-
@@ -325,8 +335,11 @@ fidelity:
     in a face, unfolded across one edge, joined when they have two common
     corners); with the compared theorems for skins 0 to 3 these graphs are
     isomorphic to the independently built C20, C80, C180, C320 and C60,
-    C240, C540, C960. For the Penta-die a Goldberg cage enters only through
-    its vertex count 20 (h^2 + hk + k^2). (6) The Platonic types: the definitions of
+    C240, C540, C960. For the Penta-die GP(h, k) is the same coxGraph, and its
+    number of triangles 20 (h^2 + hk + k^2) is proved (cox_card); the solid is
+    stated by its corners and faces in Z[phi] (pdCorners, pdFaces) with the
+    finite checks of pentaSurfOk, and a face of a network by the small
+    triangles at a point of the subdivision (faceSize). (6) The Platonic types: the definitions of
     polytope (convex hull of a finite set), face (convex extreme subset),
     affine dimension and the faces of dimension d are Wallace's
     (EulersGem.affDim, EulersGem.IsPolytope, EulersGem.IsFaceOf,
@@ -415,11 +428,16 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "With ico_skin_GP; ico_skin_GC, dod_skin_GC (GC(d + 1, 0) of C20 and C60); gc_GP_ico, gc_GP_dod (GC(m, 0)[C20] = GP(m, 0), GC(m, 0)[C60] = GP(m, m), GP from Coxeter's net, coxGraph)."
-    - source: "Addition (DICTO's Penta-die, #35): no skin of the 360-cone Penta-die build is a Goldberg cage"
-      lean: "DictoHeptahedra.pentaDie_not_cage"
+    - source: "Addition (DICTO's Penta-die, #35): the build of the exact member of its family; every skin has 30 octagons, 72 pentagons, hexagons elsewhere"
+      lean: "DictoHeptahedra.pd_faces"
       module: "Challenge"
       status: "proved"
-      note: "With pentaDie_T_impossible (h^2 + hk + k^2 = 18 (n + 1)^2 has no solution). The cone count 360 is the hypothesis; the Penta-die build data are not encoded."
+      note: "With pd_surface, pd_closedFan, pd_bonds, pd_skin_GC. The member has exact coordinates (mu = 7 sqrt 5 / 12, rho = 23/16 + 29 sqrt 5 / 48), the faces and corners of the Penta-die, and is not claimed fair."
+    - source: "Addition (DICTO's Penta-die, #35): no skin of the Penta-die build is a Goldberg polyhedron GP(h, k)"
+      lean: "DictoHeptahedra.pd_not_GP"
+      module: "Challenge"
+      status: "proved"
+      note: "With cox_card (Coxeter's net of class (h, k) has 20 (h^2 + hk + k^2) triangles), cones360_not_GP (every build of 360 cones), pentaDie_T_impossible, pentaDie_not_cage."
     - source: "#126 Proposition 10 (a), (c): the corner is the one-third homothety; 1/27 and 8/9 of the volume"
       lean: "DictoHeptahedra.volume_cutTet"
       module: "Challenge"

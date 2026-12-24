@@ -1186,8 +1186,8 @@ theorem dod_skin_GP (lam : ℕ → ℝ) (hlam : ∀ v, 0 < lam v) (d : ℕ) :
     Nonempty (bondGraph (stepsOf dodDirs dodTri 60 lam) d ≃g coxGraph ((d : ℤ) + 1) ((d : ℤ) + 1)) := by
   exact DictoHeptahedraProof.dod_skin_GP lam hlam d
 
-/-- **DICTO's Penta-die (#35) is no Goldberg cage, by vertex count**: its skin-`n` network has `360 (n + 1) ^ 2` vertices,
-a cage GC(h, k)[C20] has `20 (h ^ 2 + h k + k ^ 2)`; `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n`. -/
+/-- **The arithmetic behind `pd_not_GP`**: `h ^ 2 + h k + k ^ 2 = 18 (n + 1) ^ 2` has no solution, for any `n` (the skin-`n`
+network of the Penta-die build has `360 (n + 1) ^ 2` members, Coxeter's net of class `(h, k)` has `20 (h ^ 2 + h k + k ^ 2)` triangles). -/
 theorem pentaDie_T_impossible (n h k : ℕ) : h ^ 2 + h * k + k ^ 2 ≠ 18 * (n + 1) ^ 2 := by
   exact DictoHeptahedraProof.pentaDie_T_impossible n h k
 
@@ -1273,6 +1273,23 @@ theorem pd_faces (d : ℕ) : {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 8}.
     {p : Fin 182 → ℤ | faceSize pdL (d + 1) p = 5}.ncard = 72 ∧ ∀ p : Fin 182 → ℤ, faceSize pdL (d + 1) p = 0 ∨
       faceSize pdL (d + 1) p = 5 ∨ faceSize pdL (d + 1) p = 6 ∨ faceSize pdL (d + 1) p = 8 := by
   exact DictoHeptahedraProof.pd_faces d
+
+/-- **Coxeter's net of class `(h, k)` has exactly `20 (h² + hk + k²)` triangles** (the vertices of `coxGraph h k`), for all
+integers `(h, k) ≠ (0, 0)`; counted from the definition, no theorem of Goldberg or Coxeter used. -/
+theorem cox_card (h k : ℤ) (hk : h ≠ 0 ∨ k ≠ 0) :
+    (Nat.card {S // IsCoxTri h k S} : ℤ) = 20 * (h * h + h * k + k * k) := by
+  exact DictoHeptahedraProof.cox_card h k hk
+
+/-- **The Penta-die build is no Goldberg polyhedron at any skin**: its skin-`d` bond network is isomorphic to Coxeter's net
+`coxGraph h k` of no class, for all integers `h`, `k`, every skin `d` and every placement `λ`. -/
+theorem pd_not_GP (lam : ℕ → ℝ) (d : ℕ) (h k : ℤ) :
+    IsEmpty (bondGraph (stepsOf pdDirs pdTri 360 lam) d ≃g coxGraph h k) := by
+  exact DictoHeptahedraProof.pd_not_GP lam d h k
+
+/-- **No build of 360 cones is a Goldberg polyhedron at any skin**, whatever its coordinates (so for every member of the
+Penta-die family, the fair one included): for any steps `s`, the skin-`d` bond network is isomorphic to no `coxGraph h k`. -/
+theorem cones360_not_GP (s : Fin 360 → Fin 3 → V) (d : ℕ) (h k : ℤ) : IsEmpty (bondGraph s d ≃g coxGraph h k) := by
+  exact DictoHeptahedraProof.cones360_not_GP s d h k
 
 /-! ## Proposition 10: the star law
 
