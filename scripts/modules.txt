@@ -71,4 +71,7 @@ DictoHeptahedra.Mirror
 DictoHeptahedra.Congruent
 DictoHeptahedra.Fractal
 DictoHeptahedra.EveryDim
+DictoHeptahedra.CoxRefineA
+DictoHeptahedra.CoxRefineB
+DictoHeptahedra.CoxRefineC
 DictoHeptahedra
