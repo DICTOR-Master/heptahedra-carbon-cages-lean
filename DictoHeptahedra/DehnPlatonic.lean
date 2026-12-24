@@ -26,7 +26,7 @@ tetrahedron the three edges from the centre have the angle `2π/5` and the three
 five edges have the angles `2π/5`, `π/3`, `π/3`, `π/2`, `π/2` and the edge of the dodecahedron the angle `arccos c`,
 `c² = (3 - gold)/5` (half the dihedral angle of the dodecahedron). `cos (4 arccos c)` is `1/9`, resp. `-3/5`, a
 rational number other than `0, ±1/2, ±1`, so `arccos c` is not a rational multiple of `π` by Niven's theorem
-(Mathlib `Real.niven`). So one angle only has to be shown irrational, and the method of independence at a prime
+(Mathlib `niven`). So one angle only has to be shown irrational, and the method of independence at a prime
 (Conway, Radin and Sadun; as in #96, reading-the-voids-lean, PALOMAR-2026-12-21-000041) is not needed here.
 
 With Claude (Anthropic).

@@ -449,7 +449,7 @@ and the cube has Dehn invariant zero), `DehnPlatonic` (not compared: the Dehn in
 over its six edges, from the Dehn Canon's `IsTetraData.dehnSet_eq`; for the centre tetrahedron of the icosahedron three
 edges have the angle `2π/5` and three the angle `arccos c` with `c² = (2 − φ)/3`; for that of the dodecahedron five edges
 have the angles `2π/5`, `π/3`, `π/3`, `π/2`, `π/2` and one the angle `arccos c` with `c² = (3 − φ)/5`; `cos (4 arccos c)`
-is `1/9`, resp. `−3/5`, so `arccos c` is not a rational multiple of `π` by Niven's theorem, Mathlib's `Real.niven`. Only
+is `1/9`, resp. `−3/5`, so `arccos c` is not a rational multiple of `π` by Niven's theorem, Mathlib's `niven`. Only
 one angle has to be shown irrational, so the method of independence at a prime of Conway, Radin and Sadun, as in
 PALOMAR-2026-12-21-000041, is not needed), `Prop4Examples` (not compared: in the coordinates along the half edges the two
 kinds of sets are given by inequalities, and the proof takes the whole parts of the coordinates; for the cube's
