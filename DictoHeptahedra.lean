@@ -49,3 +49,4 @@ public import DictoHeptahedra.Counts
 public import DictoHeptahedra.CagesGP
 public import DictoHeptahedra.Mirror
 public import DictoHeptahedra.Congruent
+public import DictoHeptahedra.Fractal

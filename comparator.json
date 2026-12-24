@@ -98,7 +98,9 @@
     "DictoHeptahedra.convex_skin_GC",
     "DictoHeptahedra.tet_convex",
     "DictoHeptahedra.skin_counts",
-    "DictoHeptahedra.pit_covered"
+    "DictoHeptahedra.pit_covered",
+    "DictoHeptahedra.fractal_dissection",
+    "DictoHeptahedra.fractal_disjoint"
   ],
   "definition_names": [],
   "permitted_axioms": [

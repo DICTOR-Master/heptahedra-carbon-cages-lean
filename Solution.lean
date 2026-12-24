@@ -1431,6 +1431,38 @@ theorem tetra_eq_cut_union (O X₁ X₂ X₃ : V) :
     tetra O X₁ X₂ X₃ = cutTet O X₁ X₂ X₃ ∪ cornerAt X₁ O X₂ X₃ ∪ cornerAt X₂ O X₁ X₃ ∪ cornerAt X₃ O X₁ X₂ := by
   exact DictoHeptahedraProof.tetra_eq_cut_union O X₁ X₂ X₃
 
+/-- The homothety of a word `w` in three letters: `h_w = h_{w₁} ∘ h_{w₂} ∘ ⋯`, `hᵢ` of centre `X i` and ratio `1/3`. -/
+noncomputable def hw (X : Fin 3 → V) : List (Fin 3) → V → V
+  | [] => id
+  | i :: w => third (X i) ∘ hw X w
+/-- The copies `h_w(T)` of the tetrahedron for the words of length `n`. -/ def fracR (O : V) (X : Fin 3 → V) (n : ℕ) : Set V :=
+  {x | ∃ w : List (Fin 3), w.length = n ∧ x ∈ hw X w '' tetra O (X 0) (X 1) (X 2)}
+/-- **Proposition 5 (the fractal dissection).** A tetrahedron is the union of the heptahedra `h_w(H)`, one for each word, and of a remainder of volume zero (the points in a copy of every length). -/
+theorem fractal_dissection {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure] (h3 : Module.finrank ℝ E = 3) (O : E) (X : Fin 3 → E) :
+    tetra O (X 0) (X 1) (X 2) = (⋃ w, hw X w '' cutTet O (X 0) (X 1) (X 2)) ∪ ⋂ n, fracR O X n ∧ μ (⋂ n, fracR O X n) = 0 := by
+  have e : ∀ w, hw X w = DictoHeptahedraProof.hw X w := by
+    intro w
+    induction w with
+    | nil => rfl
+    | cons i u ih =>
+      show third (X i) ∘ hw X u = DictoHeptahedraProof.third (X i) ∘ DictoHeptahedraProof.hw X u
+      rw [ih]; rfl
+  have eR : ∀ n, fracR O X n = DictoHeptahedraProof.fracR O X n := fun n => by
+    unfold fracR DictoHeptahedraProof.fracR; simp only [e]; rfl
+  simp only [e, eR]
+  exact DictoHeptahedraProof.fractal_dissection μ h3 O X
+/-- **Proposition 5, no overlap.** The pieces of two different words have no common interior point. -/
+theorem fractal_disjoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] (h3 : Module.finrank ℝ E = 3) (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) (w w' : List (Fin 3)) (hne : w ≠ w') :
+    Disjoint (interior (hw X w '' cutTet O (X 0) (X 1) (X 2))) (interior (hw X w' '' cutTet O (X 0) (X 1) (X 2))) := by
+  have e : ∀ w : List (Fin 3), hw X w = DictoHeptahedraProof.hw X w := by
+    intro w
+    induction w with
+    | nil => rfl
+    | cons i u ih =>
+      show third (X i) ∘ hw X u = DictoHeptahedraProof.third (X i) ∘ DictoHeptahedraProof.hw X u
+      rw [ih]; rfl
+  rw [e, e]
+  exact DictoHeptahedraProof.fractal_disjoint h3 O X hind w w' hne
 /-- **Proposition 6 (pits are covered).** The corner cut from a tetrahedron at an outer corner lies in the piece of that
 tetrahedron moved by the step to that corner. -/
 theorem pit_covered (O X₁ X₂ X₃ : V) : cornerAt X₁ O X₂ X₃ ⊆ tshift (stp O X₁) (cutTet O X₁ X₂ X₃) ∧

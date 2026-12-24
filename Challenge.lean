@@ -21,8 +21,7 @@ def par (o a b c : V) : Set V := {x | ∃ s t r : ℝ, 0 ≤ s ∧ s ≤ 1 ∧ 0
   {x | ∃ s t r : ℝ, 0 ≤ s ∧ s ≤ 1 ∧ 0 ≤ t ∧ t ≤ 1 ∧ 0 ≤ r ∧ r ≤ 1 ∧ 3 / 2 ≤ s + t + r ∧ x = pt o a b c s t r}
 /-- The point reflection through the centre of the parallelepiped. -/
 noncomputable def refl (o a b c : V) (x : V) : V := (2 : ℝ) • (o + (1 / 2 : ℝ) • (a + b + c)) - x
-/-- The tetrahedron `O, X₁, X₂, X₃` with its three outer corners cut at a third (kept corner `O`): barycentric coordinate at each
-`Xᵢ` at most `2/3`. -/
+/-- The tetrahedron `O, X₁, X₂, X₃` with its three outer corners cut at a third (kept corner `O`): barycentric coordinate at each `Xᵢ` at most `2/3`. -/
 def cutTet (O X₁ X₂ X₃ : V) : Set V :=
   {x | ∃ l₁ l₂ l₃ : ℝ, 0 ≤ l₁ ∧ 0 ≤ l₂ ∧ 0 ≤ l₃ ∧ l₁ + l₂ + l₃ ≤ 1 ∧ l₁ ≤ 2 / 3 ∧ l₂ ≤ 2 / 3 ∧ l₃ ≤ 2 / 3 ∧
     x = O + l₁ • (X₁ - O) + l₂ • (X₂ - O) + l₃ • (X₃ - O)}
@@ -102,8 +101,7 @@ def lineContact (A B : Set V) : Prop := ∃ p ∈ A ∩ B, ∃ q ∈ A ∩ B, p 
     ((n 2 : ℝ) ≤ x 2 ∧ x 2 ≤ n 2 + 1)}
 /-- The sum of the coordinates of `x` measured from the corner `n`. -/
 def tsum (n : Z3) (x : Pt3) : ℝ := (x 0 - n 0) + (x 1 - n 1) + (x 2 - n 2)
-/-- The piece at `n`: the half `∑ tᵢ ≤ 3/2` of the cell (a heptahedron: three pentagons on the planes `sᵢ = nᵢ`, three
-triangles on `sᵢ = nᵢ + 1`, one hexagon). -/
+/-- The piece at `n`: the half `∑ tᵢ ≤ 3/2` of the cell (a heptahedron: three pentagons on the planes `sᵢ = nᵢ`, three triangles on `sᵢ = nᵢ + 1`, one hexagon). -/
 def piece (n : Z3) : Set Pt3 := {x | x ∈ cell n ∧ tsum n x ≤ 3 / 2}
 /-- The window piece at `m`: the other half `∑ tᵢ ≥ 3/2` (three pentagons on `sᵢ = mᵢ + 1`, three triangles on `sᵢ = mᵢ`). -/
 def window (m : Z3) : Set Pt3 := {x | x ∈ cell m ∧ 3 / 2 ≤ tsum m x}
@@ -142,8 +140,7 @@ theorem coordMap_piece (o a b c : V) (n : Z3) :
 /-- The window piece at `m` is the second half of the parallelepiped (`half2`) moved by the lattice vector `m`. -/
 theorem coordMap_window (o a b c : V) (m : Z3) :
     coordMap o a b c '' window m = tshift (latv a b c (m 0) (m 1) (m 2)) (half2 o a b c) := by sorry
-/-- **Unit-cube contact lemma (pentagons).** In the lattice tiling by pieces and window pieces, a pentagon face of the piece
-at `n` and a pentagon face of the window piece at `m` overlap in positive area exactly when `m = n - e_k` for some `k`. -/
+/-- **Unit-cube contact lemma (pentagons).** In the lattice tiling by pieces and window pieces, a pentagon face of the piece at `n` and a pentagon face of the window piece at `m` overlap in positive area exactly when `m = n - e_k` for some `k`. -/
 theorem pent_contact_iff (n m : Z3) :
     (∃ k l, areaContact (pentPiece n k) (pentWindow m l)) ↔ ∃ k, m = n - eIdx k := by sorry
 /-- Two different pieces of the tiling never have overlapping pentagon faces. -/
@@ -154,19 +151,16 @@ theorem pent_window_window {m m' : Z3} {k l : Fin 3} (hc : areaContact (pentWind
 /-- The whole contact of the piece at `n` and the window piece at `n - e_k` lies in their pentagon faces on `s_k = n_k`. -/
 theorem contact_in_pentagons (n : Z3) (k : Fin 3) :
     piece n ∩ window (n - eIdx k) ⊆ pentPiece n k ∩ pentWindow (n - eIdx k) k := by sorry
-/-- **The overlap is a hexagon**: the pentagon of the piece at `n` on `s_k = n_k` and the pentagon of the window piece at
-`n - e_k` overlap in the points of the cell on that plane with `1/2 ≤ ∑ tᵢ ≤ 3/2` (`t = s - n`). -/
+/-- **The overlap is a hexagon**: the pentagon of the piece at `n` on `s_k = n_k` and the pentagon of the window piece at `n - e_k` overlap in the points of the cell on that plane with `1/2 ≤ ∑ tᵢ ≤ 3/2` (`t = s - n`). -/
 theorem pent_overlap (n : Z3) (k : Fin 3) (x : Pt3) :
     x ∈ pentPiece n k ∩ pentWindow (n - eIdx k) k ↔
       x ∈ cell n ∧ x k = n k ∧ 1 / 2 ≤ tsum n x ∧ tsum n x ≤ 3 / 2 := by sorry
-/-- In a skin, the piece at `n` and the window piece at `m` (shell numbers `d` and `d - 1`) meet in positive area exactly when
-`m = n - e_k`. -/
+/-- In a skin, the piece at `n` and the window piece at `m` (shell numbers `d` and `d - 1`) meet in positive area exactly when `m = n - e_k`. -/
 theorem skin_piece_window {n m : Z3} (hs : isum m + 1 = isum n) :
     areaContact (piece n) (window m) ↔ ∃ k, m = n - eIdx k := by sorry
 /-- **Sections.** The section of a member of skin `d` by the plane `∑ sᵢ = d + 1` is its small triangle. -/
 theorem section_eq (d : ℕ) {X : Tile} (hX : inSkin d X) : solid X ∩ level ((d : ℝ) + 1) = sect X := by sorry
-/-- **The sections cover the triangle** `sᵢ ≥ 0, ∑ sᵢ = d + 1`: every point of it lies in the up triangle of a piece of skin
-`d` or in the down triangle of a window piece of skin `d`. -/
+/-- **The sections cover the triangle** `sᵢ ≥ 0, ∑ sᵢ = d + 1`: every point of it lies in the up triangle of a piece of skin `d` or in the down triangle of a window piece of skin `d`. -/
 theorem skin_sections_cover (d : ℕ) {x : Pt3} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) (h2 : 0 ≤ x 2)
     (hs : x 0 + x 1 + x 2 = d + 1) : ∃ X : Tile, inSkin d X ∧ x ∈ sect X := by sorry
 /-- **No overlaps**: two different small triangles of skin `d` meet in no positive area. -/
@@ -178,8 +172,7 @@ skin `d` in a cone is the dual graph of the triangle cut into `(d + 1)²` small 
 theorem skin_network (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
     (pentContact X Y ↔ lineContact (sect X) (sect Y)) ∧
       (areaContact (solid X) (solid Y) ↔ lineContact (sect X) (sect Y)) := by sorry
-/-- **Theorem 8, one cone, real pieces.** The same statement for the real pieces of the cone of any tetrahedron (edges from
-`o` independent). -/
+/-- **Theorem 8, one cone, real pieces.** The same statement for the real pieces of the cone of any tetrahedron (edges from `o` independent). -/
 theorem skin_network_real (o a b c : V) (hind : ∀ s t r : ℝ, s • a + t • b + r • c = 0 → s = 0 ∧ t = 0 ∧ r = 0)
     (d : ℕ) {X Y : Tile} (hX : inSkin d X) (hY : inSkin d Y) (hXY : X ≠ Y) :
     ((∃ k l, areaContact (coordMap o a b c '' pent X k) (coordMap o a b c '' pent Y l)) ↔
@@ -278,8 +271,7 @@ def zv0 : ZV := ((0, 0), (0, 0), (0, 0))
   [(4, 3, 0), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 3, 0), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3), (4, 0, 0), (4, 3, 0), (4, 3, 0), (4, 3, 0), (4, 3, 3)]
 /-- Corner `i` of triangle `t` of a triangle table. -/ def triAt (tri : List (ℕ × ℕ × ℕ)) (t i : ℕ) : ℕ := g3 (tri.getD t (0, 0, 0)) i
 /-- Direction `v` of a direction table. -/ def dirAt (dirs : List ZV) (v : ℕ) : ZV := dirs.getD v zv0
-/-- The steps of the build with directions `dirs` and triangles `tri` (`N` cones from the centre `0`), corner `v` placed at
-`λ_v` times its direction: two thirds of the edges. -/
+/-- The steps of the build with directions `dirs` and triangles `tri` (`N` cones from the centre `0`), corner `v` placed at `λ_v` times its direction: two thirds of the edges. -/
 noncomputable def stepsOf (dirs : List ZV) (tri : List (ℕ × ℕ × ℕ)) (N : ℕ) (lam : ℕ → ℝ) (t : Fin N) (i : Fin 3) :
     Fin 3 → ℝ :=
   (2 / 3 : ℝ) • (lam (g3 (tri.getD t (0, 0, 0)) i) • evV (dirs.getD (g3 (tri.getD t (0, 0, 0)) i) zv0))
@@ -900,6 +892,18 @@ theorem cornerAt_eq_third (v P₁ P₂ P₃ : V) : cornerAt v P₁ P₂ P₃ = t
 /-- **Proposition 10.** A tetrahedron is its heptahedron (kept corner `O`) and the corners cut at `X₁, X₂, X₃`. -/
 theorem tetra_eq_cut_union (O X₁ X₂ X₃ : V) :
     tetra O X₁ X₂ X₃ = cutTet O X₁ X₂ X₃ ∪ cornerAt X₁ O X₂ X₃ ∪ cornerAt X₂ O X₁ X₃ ∪ cornerAt X₃ O X₁ X₂ := by sorry
+/-- The homothety of a word `w` in three letters: `h_w = h_{w₁} ∘ h_{w₂} ∘ ⋯`, `hᵢ` of centre `X i` and ratio `1/3`. -/
+noncomputable def hw (X : Fin 3 → V) : List (Fin 3) → V → V
+  | [] => id
+  | i :: w => third (X i) ∘ hw X w
+/-- The copies `h_w(T)` of the tetrahedron for the words of length `n`. -/ def fracR (O : V) (X : Fin 3 → V) (n : ℕ) : Set V :=
+  {x | ∃ w : List (Fin 3), w.length = n ∧ x ∈ hw X w '' tetra O (X 0) (X 1) (X 2)}
+/-- **Proposition 5 (the fractal dissection).** A tetrahedron is the union of the heptahedra `h_w(H)`, one for each word, and of a remainder of volume zero (the points in a copy of every length). -/
+theorem fractal_dissection {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure] (h3 : Module.finrank ℝ E = 3) (O : E) (X : Fin 3 → E) :
+    tetra O (X 0) (X 1) (X 2) = (⋃ w, hw X w '' cutTet O (X 0) (X 1) (X 2)) ∪ ⋂ n, fracR O X n ∧ μ (⋂ n, fracR O X n) = 0 := by sorry
+/-- **Proposition 5, no overlap.** The pieces of two different words have no common interior point. -/
+theorem fractal_disjoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] (h3 : Module.finrank ℝ E = 3) (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) (w w' : List (Fin 3)) (hne : w ≠ w') :
+    Disjoint (interior (hw X w '' cutTet O (X 0) (X 1) (X 2))) (interior (hw X w' '' cutTet O (X 0) (X 1) (X 2))) := by sorry
 /-- **Proposition 6 (pits are covered).** The corner cut from a tetrahedron at an outer corner lies in the piece of that
 tetrahedron moved by the step to that corner. -/
 theorem pit_covered (O X₁ X₂ X₃ : V) : cornerAt X₁ O X₂ X₃ ⊆ tshift (stp O X₁) (cutTet O X₁ X₂ X₃) ∧

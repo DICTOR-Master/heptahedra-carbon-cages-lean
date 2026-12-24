@@ -202,6 +202,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
 | Corollary 2, congruence clause: the point reflection of the piece is directly congruent to the piece exactly when the piece has a mirror plane | `corollary2_congruent` |
 | Theorems 7 and 8 for every convex solid cut the paper's way (triangular faces whole, every other face cut from a point of the face): its build is a closed fan, fills space without overlap, and skin `d` has the dual graph of the subdivided surface; the tetrahedron as an instance | `convex_closedFan`, `convex_fills`, `convex_skin_GC`, `tet_convex` |
 | Theorem 7, counts: `(d + 1)(d + 2)/2` pieces and `d(d + 1)/2` window pieces of depth `d` in a cone, `(d + 1)(d + 2)(2d + 3)/6` pieces to depth `d` | `skin_counts` |
+| Proposition 5: the tetrahedron is the union of the heptahedra `h_w(H)` over all words `w` in three letters and of a remainder of volume zero; the pieces of two different words have no common interior point | `fractal_dissection`, `fractal_disjoint` |
 | Proposition 6: the pit at each outer corner is covered by the pieces moved one step | `pit_covered` |
 | Theorem 8 (a): the cage graphs C20 to C320 and C60 to C960 are GP(m, 0) and GP(m, m) of Coxeter's net, `m = 1, …, 4` (no citation needed) | `cages_GP` |
 | Theorem 8 (b), classes (1,1), (2,0), (2,1), (3,1), (3,2): an explicit solid whose build is a closed fan and whose body has the network of GP(h, k) | `class_bodies` |
@@ -214,17 +215,20 @@ Not formalised, with the obstacle for each.
 * **A convex solid whose faces are cut by diagonals.** `convex_fills` covers every convex solid whose faces that are not
   triangles are cut from a point of the face, as in the paper's builds. When a face is cut by diagonals the fan need not be
   the radial image of a strictly convex solid with triangular faces (the cube with its four side diagonals chosen cyclically
-  has none), so the cover needs a separation lemma for two cones that meet in a ray, which is not done.
+  has none), so the convex lifting used for the cover does not exist; the statement is still true, and its proof needs two levels
+  (the face met by the ray, then the triangle within the face), with the closed-fan clauses redone for coplanar triangles.
 * **Theorem 8, other classes.** `convex_skin_GC` gives skin `d` of any such solid as `gcGraph L (d + 1)`, and `class_bodies`
   gives part (b) for five classes with explicit solids, without Steinitz's theorem; Steinitz is needed only for the existence
   of a convex solid in every class, which the paper cites. The identification of `gcGraph L (d + 1)` with
   `coxGraph ((d + 1)h) ((d + 1)k)` is proved for classes `(1, 0)` and `(1, 1)` only: the point map of `CoxNet` is written
   for these two, and its extension to a general class is not done.
-* **Proposition 4 (Dehn).** Mathlib has neither the Dehn invariant nor Debrunner's theorem that a polyhedron filling space
-  has Dehn invariant zero; both would have to be built first.
-* **Proposition 5 (fractal dissection).** One level is proved (`tetra_eq_cut_union`, `cornerAt_eq_third`); the union over
-  all words is a further induction, not done, and the Hausdorff dimension 1 of the attractor needs the Moran–Hutchinson
-  theorem, which Mathlib does not have.
+* **Proposition 4 (Dehn).** The formula `(1 − c₁ − c₂ − c₃) D(T)` needs the Dehn invariant of general polyhedra with its
+  additivity under dissection and its scaling; Mathlib has none, and this entry does not contain one. The clause "can fill
+  space only if" rests on Debrunner's theorem (a polyhedron that tiles space has Dehn invariant zero), which the paper cites.
+* **Proposition 5, the dimension of the dust.** The dissection is proved (`fractal_dissection`, `fractal_disjoint`). That
+  the remainder has Hausdorff dimension 1 is not: Mathlib has `dimH` with its Lipschitz and Hölder bounds but no theorem on
+  self-similar sets (Moran, Hutchinson), and the upper bound needs a covering estimate for Hausdorff measure built from
+  the definition.
 * **Proposition 9 (every dimension).** `Halves`, `Corollary` and `OctBody` are written for three steps; the statement needs
   them for `d` steps, with the Voronoi cell of the body-centred lattice and the 24-cell identified, which is not done.
 * **Proposition 10 (b) in general, (d), (e).** These quantify over locally finite face-to-face honeycombs with chosen
@@ -283,7 +287,9 @@ by field inside `facesOfDim_eq`.
 Added modules: `ConvexFan` (a convex solid with triangular faces, given by a strict supporting form on each face, is a closed
 fan: the two cones on an edge supply the partner, and the supporting forms are the convex lifting used for the cover; a
 solid with face centres is reduced to this by moving each centre out along its ray by a small factor, which changes no
-cone), `Counts` (the counts of Theorem 7 and the pits of Proposition 6), `CagesGP` (`cages_GP`, composing the isomorphisms
+cone), `Fractal` (Proposition 5: one step is `tetra_eq_cut_union`; by induction on `n` the tetrahedron is the pieces of the
+words shorter than `n` and the copies of the words of length `n`, which have together `9⁻ⁿ` of the volume; two pieces are
+separated by a barycentric coordinate), `Counts` (the counts of Theorem 7 and the pits of Proposition 6), `CagesGP` (`cages_GP`, composing the isomorphisms
 of skins 0 to 3 with `ico_skin_GP`, `dod_skin_GP`; `class_bodies` from `ClassBuilds`), `Mirror` and `Congruent` (the
 congruence clause of Corollary 2: a rotation and translation carrying the piece to its point reflection, followed by the
 point reflection, is an affine map of the piece onto itself with linear part of determinant -1; in cone coordinates it maps
@@ -340,7 +346,7 @@ upstream project at the vendored commits).
 
 ## Files
 
-- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 97 compared theorems; read this
+- `Challenge.lean`: the statement surface (definitions and statements, every proof `sorry`), 99 compared theorems; read this
   first.
 - `Solution.lean`: the same definitions and statements with proofs, each transferred from the library by definitional
   unfolding.
@@ -348,7 +354,7 @@ upstream project at the vendored commits).
 - `vendor/`: Euler's formula for convex polyhedra, by Michal Wallace (eulers-gem) and Kim Morrison (euler-polyhedron),
   with their licences; sources, commits and the one change made (Lean module headers) in `vendor/NOTICE.md`.
 - `CLAIMS.md`: each claim and the compared theorems that prove it.
-- `comparator.json`: the 97 compared theorems and the permitted axioms.
+- `comparator.json`: the 99 compared theorems and the permitted axioms.
 - `formalization.yaml`: metadata (v0.4).
 
 ## Build and check

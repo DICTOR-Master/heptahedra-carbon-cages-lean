@@ -216,9 +216,9 @@ status:
     convex solids with faces cut by diagonals (the fan need not be the radial
     image of a strictly convex solid with triangular faces; a separation lemma
     for two cones meeting in a ray is needed); Proposition 4 (Mathlib has no
-    Dehn invariant and no Debrunner theorem); Proposition 5 beyond one level
-    (the union over all words, and the Hausdorff dimension, which needs the
-    Moran-Hutchinson theorem); Proposition 9 (the modules are written for
+    Dehn invariant and no Debrunner theorem); the Hausdorff dimension of the remainder in
+    Proposition 5 (Mathlib has dimH but no theorem on self-similar sets;
+    the dissection itself is fractal_dissection, fractal_disjoint); Proposition 9 (the modules are written for
     three steps, not d).
     Theorem 8, formalised: contacts of positive area are kept both ways by the
     affine cone coordinates of three linearly independent steps
@@ -425,6 +425,16 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Each pit is covered by the piece moved one step."
+    - source: "#126 Proposition 5 (dissection)"
+      lean: "DictoHeptahedra.fractal_dissection"
+      module: "Challenge"
+      status: "proved"
+      note: "Union over all words and a remainder of volume zero."
+    - source: "#126 Proposition 5 (no overlap)"
+      lean: "DictoHeptahedra.fractal_disjoint"
+      module: "Challenge"
+      status: "proved"
+      note: "Pieces of different words have disjoint interiors."
     - source: "#126 Theorem 8 (a), cage graphs"
       lean: "DictoHeptahedra.cages_GP"
       module: "Challenge"
