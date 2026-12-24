@@ -75,7 +75,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     their small triangles share a side; the bond network of skin `d` is the dual graph of the surface cut into `(d + 1)²`
     small triangles per face.
   - `ico_closedFan`, `dod_closedFan`: the icosahedron build (20 cones over the faces of the icosahedron) and the
-    dodecahedron build (60 cones over the triangles of the pentakis dodecahedron) are closed fans, proved from exact
+    dodecahedron build (60 cones over the cone triangulation of the dodecahedron; pentakis dodecahedron as a combinatorial name only) are closed fans, proved from exact
     coordinates in `ℤ[φ]` by kernel-checked certificates (wall coefficients by Cramer's rule, a separating plane for every
     other pair), for any positive placement `λ` of the corners along their directions. `ico_surface`, `dod_surface` are
     finite coordinate checks: 12 (32) directions, 20 (60) different triangles whose corners are at the edge distance (for
@@ -112,8 +112,8 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
     face (scaled by `T = h² + hk + k²`, unfolded across an edge into the neighbouring face as in `gpNet`) whose centre
     lies in the face, joined when they share a side. `gc_GP_ico`, `gc_GP_dod`: GC(m, 0)[C20] = GP(m, 0) and
     GC(m, 0)[C60] = GP(m, m) as graph isomorphisms for every `m ≥ 1`; for class `(m, m)` a corner and the two
-    neighbouring face centres span a lattice triangle of side `m`, and the 60 such triangles are the faces of the
-    pentakis dodecahedron. `ico_skin_GP`, `dod_skin_GP` combine them: skin `d` is GP(d + 1, 0), resp. GP(d + 1, d + 1),
+    neighbouring face centres span a lattice triangle of side `m`, and the 60 such triangles are the triangles of the
+    cone triangulation of the dodecahedron (pentakis dodecahedron as a combinatorial name). `ico_skin_GP`, `dod_skin_GP` combine them: skin `d` is GP(d + 1, 0), resp. GP(d + 1, d + 1),
     for every `d`. Exact integer proofs for all `m`, not finite checks.
   - **DICTO's Penta-die (#35), an addition** (`PentaData.lean` to `PentaBuild.lean`, `Faces.lean`, `PentaFaces.lean`,
     `CoxBox.lean` to `CoxCount.lean`, `PentaDie.lean`, `PentaCage.lean`). The Penta-die has 72 pentagon faces (12 regular,
@@ -306,7 +306,7 @@ piece of the build of depth `d` in the tetrahedron scaled by `(2d + 4)/3`, and b
 `build_in_scaled`, `window_in_scaled`, `piece_reach`, `window_reach`; the inner bound is `window_cover`); Theorem 7 (d)
 (the window piece is a translate of the piece of the tetrahedron reflected in the centre, which belongs to the solid when
 the solid is centrally symmetric: `window_translate`); in Theorem 8 (a), every skin `d` of the cube build is the dual
-graph of the subdivided tetrakis hexahedron, with six squares, `12 (d + 1)² − 4` hexagons and no other face, so 44 and
+graph of the subdivided face-centre subdivision of the cube (tetrakis hexahedron as a combinatorial name), with six squares, `12 (d + 1)² − 4` hexagons and no other face, so 44 and
 104 hexagons at skins 1 and 2 (`cub_skin_GC`, `cub_faces`, `cub_hexagons`; the `24 (d + 1)²` members and three bonds each
 are `cub_bonds`). Not formalised: in Proposition 9 (a), that every zonotope is a union of such halves (Shephard, cited by
 the paper).

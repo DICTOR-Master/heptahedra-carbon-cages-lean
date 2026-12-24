@@ -107,8 +107,8 @@ sources:
       is zero); Theorems 7 and 8 for every convex solid cut from its centre,
       each face cut by diagonals or from a point inside it, and for the
       icosahedron, dodecahedron, octahedron and cube builds; Theorem 8 for the
-      subdivided net of every class (h, k), and part (b) for five classes by
-      explicit solids; Proposition 10 (a), the one-tetrahedron part of (c) and the close-packed vertex
+      subdivided net of every class (h, k), and part (b) for five classes (closed fans whose
+      body graphs are isomorphic to gpNet h k N); Proposition 10 (a), the one-tetrahedron part of (c) and the close-packed vertex
       star of part (b). Not formalised: the existence of a convex solid in
       every class (Steinitz's theorem, cited by the paper); Debrunner's
       theorem, cited by the paper for Proposition 4; Proposition 10 (b) in
@@ -286,7 +286,7 @@ status:
     cutSimplex_eq_half1N, halvesN_cover, halvesN_tile (the halves of a
     parallelotope with d edges); crossBody, crossBody_disjoint,
     bccCell_voronoi, bccCell_cover, bccCell_disjoint (the body is the Voronoi
-    cell of the body-centred cubic lattice and tiles), truncOct_eq_bccCell,
+    cell of the generalized body-centred cubic lattice and tiles), truncOct_eq_bccCell,
     truncOct_hull (d = 3, the truncated octahedron by its corners),
     bccCell_four (d = 4, the 24-cell by its corners).
     Theorem 8, formalised: contacts of positive area are kept both ways by the
@@ -536,7 +536,7 @@ alignment:
       lean: "DictoHeptahedra.class_bodies"
       module: "Challenge"
       status: "proved"
-      note: "Explicit solids for (1,1), (2,0), (2,1), (3,1), (3,2)."
+      note: "Classes (1,1), (2,0), (2,1), (3,1), (3,2); no particular solid, no convexity predicate, no relation to coxGraph; the explicit solids are in the proof."
     - source: "#126 Proposition 3"
       lean: "DictoHeptahedra.par_eq_union"
       module: "Challenge"
@@ -682,7 +682,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Every d."
-    - source: "#126 Proposition 9: the cell is the Voronoi cell of the body-centred cubic lattice"
+    - source: "#126 Proposition 9: the cell is the Voronoi cell of the generalized body-centred cubic lattice"
       lean: "DictoHeptahedra.bccCell_voronoi"
       module: "Challenge"
       status: "proved"

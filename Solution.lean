@@ -1210,7 +1210,7 @@ def HasBodyGP (h k : ℤ) (N : ℕ) : Prop :=
   ∃ s : Fin N → Fin 3 → Pt3, (∃ partner σ σ', ClosedFan s partner σ σ') ∧ Nonempty (bondGraph s 0 ≃g gpNet h k N)
 
 /-- **Theorem 8 (b), five classes**: sets of heptahedra whose bodies have the networks of GP(1,1), GP(2,0), GP(2,1), GP(3,1)
-and GP(3,2) (C60, C80 and the chiral C140, C260, C380), from explicit convex solids; Steinitz's theorem is not used. -/
+and GP(3,2) (C60, C80 and the chiral C140, C260, C380): for each, cone steps forming a closed fan whose body bond graph is isomorphic to `gpNet h k N`; the explicit convex solids are in the proof, not the statement; Steinitz's theorem is not used. -/
 theorem class_bodies : HasBodyGP 1 1 60 ∧ HasBodyGP 2 0 80 ∧ HasBodyGP 2 1 140 ∧ HasBodyGP 3 1 260 ∧ HasBodyGP 3 2 380 := by
   have e : ∀ (h k : ℤ) (n : ℕ), DictoHeptahedra.gpNet h k n = DictoHeptahedraProof.gpNet h k n := by
     intro h k n
@@ -1289,7 +1289,7 @@ theorem tet_convex : ConvexSolid tetC tetL fun _ => false := by
   exact ⟨h.inj, h.ne, h.sup, h.adj⟩
 
 /-- **The counts of Theorem 7**, in one cone: shell `d` has `(d + 1)(d + 2)/2` pieces, `d (d + 1)/2` window pieces come in
-with it, and the filled build of depth `d` has `(d + 1)(d + 2)(2d + 3)/6` members (1, 5, 14, 30, 55, …). -/
+with it, and the filled build of depth `d` has `(d + 1)(d + 2)(2d + 3)/6` members, including window pieces (1, 5, 14, 30, 55, …). -/
 theorem skin_counts (d : ℕ) : 2 * ((skinFinset d).filter fun X => X.isLeft = true).card = (d + 1) * (d + 2) ∧
     2 * ((skinFinset d).filter fun X => X.isRight = true).card = d * (d + 1) ∧
     6 * ∑ e ∈ Finset.range (d + 1), (skinFinset e).card = (d + 1) * (d + 2) * (2 * d + 3) := by
