@@ -50,3 +50,4 @@ public import DictoHeptahedra.CagesGP
 public import DictoHeptahedra.Mirror
 public import DictoHeptahedra.Congruent
 public import DictoHeptahedra.Fractal
+public import DictoHeptahedra.EveryDim

@@ -70,4 +70,5 @@ DictoHeptahedra.CagesGP
 DictoHeptahedra.Mirror
 DictoHeptahedra.Congruent
 DictoHeptahedra.Fractal
+DictoHeptahedra.EveryDim
 DictoHeptahedra
