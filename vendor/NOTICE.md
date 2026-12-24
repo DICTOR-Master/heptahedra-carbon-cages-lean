@@ -48,3 +48,14 @@ two 2-faces), a 3-dimensional polytope has at least four vertices (Krein-Milman)
 excluded. `DictoHeptahedra/EulerBridge.lean`: the counting step and the completed classification
 `EulerBridge.platonic_types_of_polytope'`, which assumes only `IsPolytope p`, `affDim p = 3`, `a` edges in every 2-face
 and `b` edges at every vertex.
+
+## `DictoHeptahedra/Canon/` (ours: The Dehn Canon)
+
+Not a third-party source. Twelve modules of DICTO's own library *The Dehn Canon*
+(<https://github.com/DICTOR-Master/dehn-canon-lean>, commit `5839a825f67e59e524db5bc7223d284ccb379eee`; Palomar
+PALOMAR-2026-11-20-000003; Zenodo, DICTO DOI: 10.5281/zenodo.24383552) are included rather than required as a Git
+dependency: `DehnCanon1`, `Dehn2Poly`, `Dehn2Local`, `Dehn2Sum`, `Dehn2Cut`, `Dehn2Motion`, `DehnCanon2`, `Dehn2Edges`,
+`Dehn2R3`, `Dehn3Sector`, `Dehn3Solids`, `Dehn4Similar` (the import closure of what Proposition 4 uses: the invariant
+`dehnSet` of a set, its additivity over dissections, its invariance under rigid motions, its scaling, and that it is not
+zero for the regular tetrahedron). They are unchanged except that their imports read `DictoHeptahedra.Canon`; the
+namespace is `DehnCanon.Library`. `DictoHeptahedra/DehnCut.lean` (new in this entry) proves Proposition 4 from them.
