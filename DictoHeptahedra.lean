@@ -59,3 +59,9 @@ public import DictoHeptahedra.EveryDim
 public import DictoHeptahedra.CoxRefineA
 public import DictoHeptahedra.CoxRefineB
 public import DictoHeptahedra.CoxRefineC
+public import DictoHeptahedra.FractalDim
+public import DictoHeptahedra.PolyMask
+public import DictoHeptahedra.PolyFaces
+public import DictoHeptahedra.PolyCert
+public import DictoHeptahedra.PlatonicData
+public import DictoHeptahedra.PlatonicOccur
