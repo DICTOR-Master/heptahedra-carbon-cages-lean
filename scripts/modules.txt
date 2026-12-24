@@ -87,4 +87,8 @@ DictoHeptahedra.ConvexFanDiag
 DictoHeptahedra.DiagSolids
 DictoHeptahedra.CutSolid
 DictoHeptahedra.MixSolid
+DictoHeptahedra.EveryDim
+DictoHeptahedra.CoxRefineA
+DictoHeptahedra.CoxRefineB
+DictoHeptahedra.CoxRefineC
 DictoHeptahedra

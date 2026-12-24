@@ -55,3 +55,7 @@ public import DictoHeptahedra.ConvexFanDiag
 public import DictoHeptahedra.DiagSolids
 public import DictoHeptahedra.CutSolid
 public import DictoHeptahedra.MixSolid
+public import DictoHeptahedra.EveryDim
+public import DictoHeptahedra.CoxRefineA
+public import DictoHeptahedra.CoxRefineB
+public import DictoHeptahedra.CoxRefineC
