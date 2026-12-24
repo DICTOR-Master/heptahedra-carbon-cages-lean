@@ -50,3 +50,9 @@ public import DictoHeptahedra.CagesGP
 public import DictoHeptahedra.Mirror
 public import DictoHeptahedra.Congruent
 public import DictoHeptahedra.Fractal
+public import DictoHeptahedra.FractalDim
+public import DictoHeptahedra.PolyMask
+public import DictoHeptahedra.PolyFaces
+public import DictoHeptahedra.PolyCert
+public import DictoHeptahedra.PlatonicData
+public import DictoHeptahedra.PlatonicOccur

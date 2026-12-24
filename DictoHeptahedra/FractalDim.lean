@@ -1,0 +1,206 @@
+module
+
+public import Mathlib
+public import DictoHeptahedra.Fractal
+
+@[expose] public section
+/-!
+# The dimension of the dust (Proposition 5 of #126)
+
+The remainder `A = ⋂ n, fracR O X n` of the fractal dissection of a tetrahedron `O, X₀, X₁, X₂` has Hausdorff dimension 1
+(`fractal_dimH`). Mathlib has no theorem on self-similar sets, so both bounds are proved from the definition.
+
+* Upper bound (`dust_dimH_le`, any `O`, `X`): `A` lies in the `3ⁿ` copies `h_w(T)` of the words of length `n`, each of
+  diameter at most `3⁻ⁿ diam T`; so the 1-dimensional Hausdorff measure of `A` is at most `diam T`, which is finite.
+* Lower bound (`dust_dimH_ge`, non-flat tetrahedron): take the linear form `φ` with `φ(Xᵢ − O) = i/2`. Then
+  `φ(hᵢ(y)) − φ(O) = (φ(y) − φ(O)) / 3 + i/3`, so the copies of length `n` are mapped onto the whole interval
+  `[φ(O), φ(O) + 1]` (digits in base 3); the copies are compact and decrease with `n`, so `φ` maps `A` onto that interval,
+  and a Lipschitz map does not raise the dimension.
+
+With Claude (Anthropic).
+-/
+
+namespace DictoHeptahedraProof
+
+open MeasureTheory MeasureTheory.Measure Filter Topology Metric
+open scoped ENNReal NNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+lemma tetra_isCompact (v P₁ P₂ P₃ : E) : IsCompact (tetra v P₁ P₂ P₃) := by
+  have hK : IsCompact {p : ℝ × ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ p.1 + p.2.1 + p.2.2 ≤ 1} := by
+    refine (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)).of_isClosed_subset
+      (s := Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1) ?_ ?_
+    · have h1 : IsClosed {p : ℝ × ℝ × ℝ | 0 ≤ p.1} := isClosed_le continuous_const (by fun_prop)
+      have h2 : IsClosed {p : ℝ × ℝ × ℝ | 0 ≤ p.2.1} := isClosed_le continuous_const (by fun_prop)
+      have h3 : IsClosed {p : ℝ × ℝ × ℝ | 0 ≤ p.2.2} := isClosed_le continuous_const (by fun_prop)
+      have h4 : IsClosed {p : ℝ × ℝ × ℝ | p.1 + p.2.1 + p.2.2 ≤ 1} := isClosed_le (by fun_prop) continuous_const
+      exact h1.inter (h2.inter (h3.inter h4))
+    · rintro ⟨a, b, c⟩ ⟨ha, hb, hc, hs⟩
+      simp only at ha hb hc hs
+      exact ⟨⟨ha, by linarith⟩, ⟨hb, by linarith⟩, ⟨hc, by linarith⟩⟩
+  have hc := hK.image (f := fun p : ℝ × ℝ × ℝ => v + p.1 • (P₁ - v) + p.2.1 • (P₂ - v) + p.2.2 • (P₃ - v))
+    (by fun_prop)
+  convert hc using 1
+  ext x
+  constructor
+  · rintro ⟨a, b, c, ha, hb, hc', hs, rfl⟩
+    exact ⟨(a, b, c), ⟨ha, hb, hc', hs⟩, rfl⟩
+  · rintro ⟨⟨a, b, c⟩, ⟨ha, hb, hc', hs⟩, rfl⟩
+    exact ⟨a, b, c, ha, hb, hc', hs, rfl⟩
+
+lemma third_sub (v x y : E) : third v x - third v y = (1 / 3 : ℝ) • (x - y) := by
+  simp only [third]; module
+
+lemma third_lipschitz (v : E) : LipschitzWith (3⁻¹ : ℝ≥0) (third v) :=
+  LipschitzWith.of_dist_le_mul fun x y => by
+    rw [dist_eq_norm, dist_eq_norm, third_sub, norm_smul]
+    simp
+
+lemma hw_lipschitz (X : Fin 3 → E) (w : List (Fin 3)) : LipschitzWith ((3⁻¹ : ℝ≥0) ^ w.length) (hw X w) := by
+  induction w with
+  | nil => simpa [hw] using (LipschitzWith.id : LipschitzWith 1 (id : E → E))
+  | cons i w ih =>
+    have h := (third_lipschitz (X i)).comp ih
+    simpa [hw, pow_succ'] using h
+
+lemma third_mem_tetra (O : E) (X : Fin 3 → E) (i : Fin 3) {y : E} (hy : y ∈ tetra O (X 0) (X 1) (X 2)) :
+    third (X i) y ∈ tetra O (X 0) (X 1) (X 2) := by
+  rw [fractal_step O X]; exact Or.inr (Set.mem_iUnion.mpr ⟨i, y, hy, rfl⟩)
+
+lemma fracR_zero (O : E) (X : Fin 3 → E) : fracR O X 0 = tetra O (X 0) (X 1) (X 2) := by
+  ext x
+  constructor
+  · rintro ⟨w, hw0, z, hz, rfl⟩
+    rw [List.length_eq_zero_iff.mp hw0]; exact hz
+  · intro hx; exact ⟨[], rfl, x, hx, rfl⟩
+
+lemma fracR_anti (O : E) (X : Fin 3 → E) (n : ℕ) : fracR O X (n + 1) ⊆ fracR O X n := by
+  induction n with
+  | zero =>
+    rw [fracR_succ, fracR_zero]
+    intro x hx
+    obtain ⟨i, y, hy, rfl⟩ := Set.mem_iUnion.mp hx
+    exact third_mem_tetra O X i hy
+  | succ n ih =>
+    have h2 := fracR_succ O X n
+    rw [fracR_succ O X (n + 1)]
+    intro x hx
+    obtain ⟨i, y, hy, rfl⟩ := Set.mem_iUnion.mp hx
+    rw [h2]; exact Set.mem_iUnion.mpr ⟨i, y, ih hy, rfl⟩
+
+lemma third_continuous (v : E) : Continuous (third v) := (third_lipschitz v).continuous
+
+lemma fracR_isCompact (O : E) (X : Fin 3 → E) (n : ℕ) : IsCompact (fracR O X n) := by
+  induction n with
+  | zero => rw [fracR_zero]; exact tetra_isCompact _ _ _ _
+  | succ n ih => rw [fracR_succ]; exact isCompact_iUnion fun i => ih.image (third_continuous (X i))
+
+/-- **Proposition 5, the dimension, upper bound.** The remainder has Hausdorff dimension at most 1. -/
+theorem dust_dimH_le (O : E) (X : Fin 3 → E) : dimH (⋂ n, fracR O X n) ≤ 1 := by
+  borelize E
+  set T := tetra O (X 0) (X 1) (X 2) with hT
+  have hD : ediam T ≠ ⊤ := (tetra_isCompact _ _ _ _).isBounded.ediam_ne_top
+  have hdiam : ∀ (n : ℕ) (w : List.Vector (Fin 3) n), ediam (hw X w.1 '' T) ≤ (3⁻¹ : ℝ≥0∞) ^ n * ediam T :=
+    fun n w => by
+      have h := (hw_lipschitz X w.1).ediam_image_le T
+      rw [w.2, ENNReal.coe_pow, ENNReal.coe_inv (by norm_num), ENNReal.coe_ofNat] at h
+      exact h
+  have hmeas : μH[1] (⋂ n, fracR O X n) ≤ ediam T := by
+    refine (hausdorffMeasure_le_liminf_sum (l := atTop) 1 _ (fun n : ℕ => (3⁻¹ : ℝ≥0∞) ^ n * ediam T) ?_
+      (fun n (w : List.Vector (Fin 3) n) => hw X w.1 '' T) (Eventually.of_forall hdiam)
+      (Eventually.of_forall fun n => ?_)).trans ?_
+    · have h := ENNReal.Tendsto.mul_const
+        (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := (3⁻¹ : ℝ≥0∞)) (by
+          rw [ENNReal.inv_lt_one]; norm_num)) (Or.inr hD)
+      simpa using h
+    · intro x hx
+      obtain ⟨w, hwl, hxw⟩ := Set.mem_iInter.mp hx n
+      exact Set.mem_iUnion.mpr ⟨⟨w, hwl⟩, hxw⟩
+    · have hle : ∀ n : ℕ, ∑ w : List.Vector (Fin 3) n, ediam (hw X w.1 '' T) ^ (1 : ℝ) ≤ ediam T := fun n => by
+        calc ∑ w : List.Vector (Fin 3) n, ediam (hw X w.1 '' T) ^ (1 : ℝ)
+            ≤ ∑ _w : List.Vector (Fin 3) n, (3⁻¹ : ℝ≥0∞) ^ n * ediam T :=
+              Finset.sum_le_sum fun w _ => by rw [ENNReal.rpow_one]; exact hdiam n w
+          _ = ediam T := by
+              rw [Finset.sum_const, Finset.card_univ, card_vector, Fintype.card_fin, nsmul_eq_mul, ← mul_assoc,
+                Nat.cast_pow, ← mul_pow]
+              have h3 : ((3 : ℕ) : ℝ≥0∞) * 3⁻¹ = 1 := by
+                rw [Nat.cast_ofNat]; exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num)
+              rw [h3, one_pow, one_mul]
+      exact (liminf_le_liminf (Eventually.of_forall hle)).trans_eq (liminf_const _)
+  have h := dimH_le_of_hausdorffMeasure_ne_top (d := 1) (s := ⋂ n, fracR O X n)
+    (by simpa using (hmeas.trans_lt hD.lt_top).ne)
+  simpa using h
+
+/-- A linear form with the values `0, 1/2, 1` on the three edges from `O`. -/
+lemma exists_edge_form [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
+    ∃ φ : E →ₗ[ℝ] ℝ, ∀ i : Fin 3, φ (X i - O) = ((i : ℕ) : ℝ) / 2 := by
+  let b := Module.Basis.span hind
+  obtain ⟨φ, hφ⟩ := LinearMap.exists_extend (b.constr ℝ fun i : Fin 3 => ((i : ℕ) : ℝ) / 2)
+  refine ⟨φ, fun i => ?_⟩
+  have h1 : (b i : E) = X i - O := congrArg Subtype.val (Module.Basis.span_apply hind i)
+  have h2 := congrArg (fun g => g (b i)) hφ
+  simp only [LinearMap.comp_apply, Submodule.subtype_apply, Module.Basis.constr_basis] at h2
+  rw [← h1]; exact h2
+
+/-- The copies of every length are mapped onto the whole interval. -/
+lemma fracR_form_onto (O : E) (X : Fin 3 → E) (φ : E →ₗ[ℝ] ℝ) (hφ : ∀ i : Fin 3, φ (X i - O) = ((i : ℕ) : ℝ) / 2)
+    (n : ℕ) : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∃ x ∈ fracR O X n, φ x = φ O + t := by
+  have hX : ∀ i : Fin 3, φ (X i) = φ O + ((i : ℕ) : ℝ) / 2 := fun i => by
+    have := hφ i; rw [map_sub] at this; linarith
+  have hthird : ∀ (i : Fin 3) (y : E), φ (third (X i) y) = φ O + ((i : ℕ) : ℝ) / 3 + (φ y - φ O) / 3 := fun i y => by
+    simp only [third, map_add, map_smul, map_sub, smul_eq_mul, hX i]; ring
+  induction n with
+  | zero =>
+    intro t h0 h1
+    refine ⟨O + (1 - t) • (X 0 - O) + (0 : ℝ) • (X 1 - O) + t • (X 2 - O), ?_, ?_⟩
+    · rw [fracR_zero]; exact ⟨1 - t, 0, t, by linarith, le_refl _, h0, by linarith, rfl⟩
+    · simp only [map_add, map_smul, smul_eq_mul, hφ]; norm_num
+  | succ n ih =>
+    intro t h0 h1
+    have key : ∀ (i : Fin 3) (s : ℝ), 0 ≤ s → s ≤ 1 → t = ((i : ℕ) : ℝ) / 3 + s / 3 →
+        ∃ x ∈ fracR O X (n + 1), φ x = φ O + t := fun i s hs0 hs1 hts => by
+      obtain ⟨y, hy, hys⟩ := ih s hs0 hs1
+      refine ⟨third (X i) y, ?_, ?_⟩
+      · rw [fracR_succ]; exact Set.mem_iUnion.mpr ⟨i, y, hy, rfl⟩
+      · rw [hthird, hys, hts]; ring
+    by_cases h13 : t ≤ 1 / 3
+    · exact key 0 (3 * t) (by linarith) (by linarith) (by norm_num)
+    · by_cases h23 : t ≤ 2 / 3
+      · exact key 1 (3 * t - 1) (by linarith) (by linarith) (by norm_num; ring)
+      · exact key 2 (3 * t - 2) (by linarith) (by linarith) (by norm_num; ring)
+
+/-- **Proposition 5, the dimension, lower bound.** For a non-flat tetrahedron the remainder has Hausdorff dimension at
+least 1. -/
+theorem dust_dimH_ge [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
+    1 ≤ dimH (⋂ n, fracR O X n) := by
+  obtain ⟨φ, hφ⟩ := exists_edge_form O X hind
+  set φc : E →L[ℝ] ℝ := LinearMap.toContinuousLinearMap φ with hφc
+  have honto : Set.Icc (φ O) (φ O + 1) ⊆ φc '' ⋂ n, fracR O X n := by
+    intro c hc
+    have hne := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
+      (fun n => fracR O X n ∩ φc ⁻¹' {c})
+      (fun n => Set.inter_subset_inter_left _ (fracR_anti O X n))
+      (fun n => by
+        obtain ⟨x, hx, hxc⟩ := fracR_form_onto O X φ hφ n (c - φ O) (by linarith [hc.1]) (by linarith [hc.2])
+        exact ⟨x, hx, by simp [hφc, hxc]⟩)
+      ((fracR_isCompact O X 0).inter_right (isClosed_singleton.preimage φc.continuous))
+      (fun n => (fracR_isCompact O X n).isClosed.inter (isClosed_singleton.preimage φc.continuous))
+    obtain ⟨x, hx⟩ := hne
+    refine ⟨x, Set.mem_iInter.mpr fun n => (Set.mem_iInter.mp hx n).1, ?_⟩
+    exact (Set.mem_iInter.mp hx 0).2
+  have hI : dimH (Set.Icc (φ O) (φ O + 1)) = 1 := by
+    have h := Real.dimH_of_mem_nhds (x := φ O + 1 / 2) (s := Set.Icc (φ O) (φ O + 1))
+      (Icc_mem_nhds (by linarith) (by linarith))
+    simpa using h
+  calc (1 : ℝ≥0∞) = dimH (Set.Icc (φ O) (φ O + 1)) := hI.symm
+    _ ≤ dimH (φc '' ⋂ n, fracR O X n) := dimH_mono honto
+    _ ≤ dimH (⋂ n, fracR O X n) := φc.lipschitzWith.dimH_image_le _
+
+/-- **Proposition 5, the dimension of the dust.** The remainder of the fractal dissection of a non-flat tetrahedron has
+Hausdorff dimension 1. -/
+theorem fractal_dimH [FiniteDimensional ℝ E] (O : E) (X : Fin 3 → E) (hind : LinearIndependent ℝ fun i => X i - O) :
+    dimH (⋂ n, fracR O X n) = 1 :=
+  le_antisymm (dust_dimH_le O X) (dust_dimH_ge O X hind)
+
+end DictoHeptahedraProof
