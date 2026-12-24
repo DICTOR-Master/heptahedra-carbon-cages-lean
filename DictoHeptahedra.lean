@@ -67,3 +67,5 @@ public import DictoHeptahedra.PlatonicData
 public import DictoHeptahedra.PlatonicOccur
 public import DictoHeptahedra.Clauses
 public import DictoHeptahedra.DehnCentre
+public import DictoHeptahedra.DehnPlatonic
+public import DictoHeptahedra.Prop4Examples

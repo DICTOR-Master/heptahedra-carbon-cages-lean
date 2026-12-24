@@ -108,19 +108,21 @@ sources:
       every class (Steinitz's theorem, cited by the paper); Debrunner's
       theorem, cited by the paper for Proposition 4; Proposition 10 (b) in
       general, (c) for a honeycomb, (d) and (e). Proved in the library, not
-      compared (the Challenge is at Palomar's size limit; modules Clauses and
-      DehnCentre): Theorem 1 as the instance of Corollary 2
+      compared (the Challenge is at Palomar's size limit; modules Clauses,
+      DehnCentre, DehnPlatonic and Prop4Examples): Theorem 1 as the instance of Corollary 2
       (theorem1_regular); the last clause of Proposition 3
       (halves_interior_disjoint); the outer bounds of Theorem 7 (c)
       (build_in_scaled, window_in_scaled) and Theorem 7 (d)
       (window_translate); D(T) not zero for the centre tetrahedra of the
-      tetrahedron and of the octahedron (dehn_centreT_ne_zero,
-      dehn_centreO_ne_zero); the squares and hexagon counts of the cube
+      tetrahedron, octahedron, icosahedron and dodecahedron
+      (dehn_centreT_ne_zero, dehn_centreO_ne_zero, dehn_centreI_ne_zero,
+      dehn_centreD_ne_zero; the last two by Niven's theorem of Mathlib); the
+      two examples of Proposition 4 (half_half_zero_tiles: the cuts 1/2, 1/2,
+      0 of any tetrahedron tile with the point reflection;
+      cubeTet_cover, cubeTet_disjoint, cubeTet_congruent: the cube's
+      tetrahedron tiles uncut); the squares and hexagon counts of the cube
       build's skins in Theorem 8 (a) (cub_faces, cub_hexagons). Not
-      formalised either: D(T) not zero for the centre tetrahedra of the
-      dodecahedron and icosahedron (their dihedral angles are not shown to
-      be no rational multiples of pi), the two examples of Proposition 4
-      (separate tilings), and the zonotope remark of Proposition 9 (a)
+      formalised either: the zonotope remark of Proposition 9 (a)
       (Shephard, cited).
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
@@ -239,7 +241,7 @@ related_formalizations:
       DICTO's own library The Dehn Canon (PALOMAR-2026-11-20-000003): the Dehn
       invariant dehnSet of a set of points, its additivity over dissections,
       its invariance under rigid motions, its scaling, and that it is not zero
-      for the regular tetrahedron. Twelve of its modules are included in
+      for the regular tetrahedron. Thirteen of its modules are included in
       DictoHeptahedra/Canon, unchanged except for their import lines
       (vendor/NOTICE.md); Proposition 4 is proved from them in
       DictoHeptahedra/DehnCut.lean.

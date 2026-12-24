@@ -191,7 +191,7 @@ opposite face, a third of the way along its edges (`cutTet`). The piece is a hep
   three-space the Dehn invariant of the piece is `(1 − c₁ − c₂ − c₃) D(T)`, and when `D(T) ≠ 0` it is zero exactly when
   `c₁ + c₂ + c₃ = 1`; for the regular tetrahedron, whose invariant is not zero, the equivalence holds outright
   (`regular_cut`). The Dehn invariant is `dehnSet` of DICTO's library *The Dehn Canon* (PALOMAR-2026-11-20-000003), defined
-  from the solid as a set of points; twelve of its modules are included in `DictoHeptahedra/Canon/` (`vendor/NOTICE.md`),
+  from the solid as a set of points; thirteen of its modules are included in `DictoHeptahedra/Canon/` (`vendor/NOTICE.md`),
   and its definitions are restated in `Challenge.lean`. The step from "fills space" to "Dehn invariant zero" is Debrunner's
   theorem, cited by the paper and not proved here.
 
@@ -287,18 +287,20 @@ Not formalised, with the obstacle for each.
 * **Proposition 4, "can fill space only if".** `dehn_cut` proves the formula and that the invariant is zero exactly when
   the cuts sum to one. That a polyhedron that tiles space has Dehn invariant zero is Debrunner's theorem (Arch. Math. 35,
   1980), cited by the paper and not proved here. `D(T) ≠ 0` is proved for the regular tetrahedron (`regular_cut`) and,
-  in the library, for the centre tetrahedra of the tetrahedron and of the octahedron (`dehn_centreT_ne_zero`,
-  `dehn_centreO_ne_zero`, with `centreT_cut_zero_iff`, `centreO_cut_zero_iff`; proved in the library, not compared (the Challenge is at Palomar's size limit)).
-  It is not proved for the centre tetrahedra of the dodecahedron and the icosahedron: the Dehn Canon shows only that
-  `arccos (1/3)` is not a rational multiple of `π`, and these two need the same for their own dihedral angles (a
-  statement of the kind of Conway, Radin and Sadun), which is not in this entry. The paper's two examples (the cuts
-  `1/2, 1/2, 0`; the cube's tetrahedron uncut) are not formalised: each is a tiling by a piece that is not a half
-  parallelepiped and needs its own proof.
+  in the library, for the centre tetrahedra of the tetrahedron, the octahedron, the icosahedron and the dodecahedron
+  (`dehn_centreT_ne_zero`, `dehn_centreO_ne_zero`, `dehn_centreI_ne_zero`, `dehn_centreD_ne_zero`, each with its
+  `…_cut_zero_iff`; proved in the library, not compared (the Challenge is at Palomar's size limit)). The paper's two examples are proved in the
+  library as well, not compared: the cuts `1/2, 1/2, 0` (`half_half_zero_tiles`, for every tetrahedron with
+  independent spanning edges: the piece moved by `i a + j b + 2k c` and its point reflection moved by
+  `i a + j b + (2k + 1) c`, with `a, b, c` the halves of the edges from `O`, cover the space without a common interior
+  point; `regular_half_half_zero_tiles`), and the cube's tetrahedron uncut (`cubeTet_eq`, `cubeTet_cover`,
+  `cubeTet_disjoint`, `cubeTet_congruent`: its images under the permutations of the coordinates, two changes of sign
+  and the translations by `2ℤ³` cover the space, no two with a common interior point, each an isometric image).
 * **Proposition 10 (b) in general, (c) for a honeycomb, (d), (e).** These quantify over locally finite face-to-face honeycombs with chosen
   centres; no such structure, with the triangulation of space by its tetrahedra, is formalised here or in Mathlib. Only the
   vertex star of the tetrahedral-octahedral honeycomb is proved, from its 48 explicit corners.
 
-Smaller clauses of these statements, proved in the library, not compared (the Challenge is at Palomar's size limit), modules `Clauses` and `DehnCentre`: the
+Smaller clauses of these statements, proved in the library, not compared (the Challenge is at Palomar's size limit), modules `Clauses`, `DehnCentre`, `DehnPlatonic` and `Prop4Examples`: the
 outer bounds of Theorem 7 (c) (a build piece of depth at most `d` lies in the tetrahedron scaled by `(2d + 3)/3`, a window
 piece of the build of depth `d` in the tetrahedron scaled by `(2d + 4)/3`, and both bounds are reached:
 `build_in_scaled`, `window_in_scaled`, `piece_reach`, `window_reach`; the inner bound is `window_cover`); Theorem 7 (d)
@@ -443,7 +445,15 @@ parallelepiped with the opposite edges, moved by the sum of the edges; the faces
 it), `DehnCentre` (not compared: the regular tetrahedron is cut from its centre into four tetrahedra, each the image of
 the first under a half turn about a coordinate axis, so its Dehn invariant is four times theirs; the cube `[-1, 1]³` is
 the regular tetrahedron and four corners, each the point reflection of twice the centre tetrahedron of the octahedron,
-and the cube has Dehn invariant zero).
+and the cube has Dehn invariant zero), `DehnPlatonic` (not compared: the Dehn invariant of a tetrahedron as the sum
+over its six edges, from the Dehn Canon's `IsTetraData.dehnSet_eq`; for the centre tetrahedron of the icosahedron three
+edges have the angle `2π/5` and three the angle `arccos c` with `c² = (2 − φ)/3`; for that of the dodecahedron five edges
+have the angles `2π/5`, `π/3`, `π/3`, `π/2`, `π/2` and one the angle `arccos c` with `c² = (3 − φ)/5`; `cos (4 arccos c)`
+is `1/9`, resp. `−3/5`, so `arccos c` is not a rational multiple of `π` by Niven's theorem, Mathlib's `Real.niven`. Only
+one angle has to be shown irrational, so the method of independence at a prime of Conway, Radin and Sadun, as in
+PALOMAR-2026-12-21-000041, is not needed), `Prop4Examples` (not compared: in the coordinates along the half edges the two
+kinds of sets are given by inequalities, and the proof takes the whole parts of the coordinates; for the cube's
+tetrahedron `|x₀| ≤ x₁ ≤ x₂ ≤ 1` the coordinates are reduced to `[-1, 1]` and sorted by absolute value).
 
 ## Why it is of interest
 

@@ -82,6 +82,7 @@ DictoHeptahedra.Canon.Dehn2R3
 DictoHeptahedra.Canon.Dehn3Sector
 DictoHeptahedra.Canon.Dehn3Solids
 DictoHeptahedra.Canon.Dehn4Similar
+DictoHeptahedra.Canon.Dehn4Simplex
 DictoHeptahedra.DehnCut
 DictoHeptahedra.ConvexFanDiag
 DictoHeptahedra.DiagSolids
@@ -99,4 +100,6 @@ DictoHeptahedra.PlatonicData
 DictoHeptahedra.PlatonicOccur
 DictoHeptahedra.Clauses
 DictoHeptahedra.DehnCentre
+DictoHeptahedra.DehnPlatonic
+DictoHeptahedra.Prop4Examples
 DictoHeptahedra
