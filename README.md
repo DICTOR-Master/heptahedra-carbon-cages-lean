@@ -1,5 +1,7 @@
 # The DICTO Heptahedra in Lean
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-04-000069.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000069)
+
 A Lean 4 / Mathlib formalisation of **Corollary 2, Propositions 3, 4, 5, 6 and 9, Theorems 7 and 8 (for every convex
 solid cut from its centre, its faces cut by diagonals or from a point; every skin of the icosahedron and dodecahedron
 builds a Goldberg cage; the subdivided net of every class), and Proposition 10 (the star law: parts (a), the one-tetrahedron part of (c) and the
